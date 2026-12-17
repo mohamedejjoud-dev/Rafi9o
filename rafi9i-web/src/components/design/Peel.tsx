@@ -3,25 +3,37 @@ import { useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import { RF } from "./space";
 
+export type PeelSheet = { title: string; body: string; chips: string[] };
+
 /**
- * Behind-the-Scenes peel (space BehindScenes): three stacked sheets —
- * answers (orange) → rules (surface) → score (ink) — clipped apart by
- * one slider so the method is literally uncovered. The range input
- * covers the stage; stage captions below track the lit sheet.
+ * Behind-the-Scenes peel — 1:1 with space BehindScenes: three stacked
+ * sheets (answers orange → rules surface → score ink), each carrying
+ * title + body + chips, vertically centered in a 21rem/20rem stage,
+ * clipped apart by one slider. Captions + drag hint below.
  */
-export default function Peel({ labels, title }: { labels: [string, string, string]; title: string }) {
+export default function Peel({
+  sheets,
+  ariaLabel,
+  hint,
+  rtl = false,
+}: {
+  sheets: [PeelSheet, PeelSheet, PeelSheet];
+  ariaLabel: string;
+  hint: string;
+  rtl?: boolean;
+}) {
   const [value, setValue] = useState(0);
   const peel1 = Math.min(100, value * 2);
   const peel2 = Math.max(0, value * 2 - 100);
   const stage = value < 34 ? 0 : value < 72 ? 1 : 2;
-  const sheets = [
-    { label: labels[0], cls: "bg-orange-500 text-[#111613]", clip: peel1 },
+  const clips = [peel1, peel2, 0];
+  const styles = [
+    { cls: "bg-orange-500 text-[#111613]", chipCls: "border-[#111613]/30" },
     {
-      label: labels[1],
-      cls: "bg-white text-foreground dark:bg-[#263126] dark:text-[#f5f6f3]",
-      clip: peel2,
+      cls: "bg-white text-[#111613] dark:bg-[#263126] dark:text-[#f5f6f3]",
+      chipCls: "border-[#bcc7ae] dark:border-[#45543f]",
     },
-    { label: labels[2], cls: `${RF.panelBg} ${RF.onPanel}`, clip: 0 },
+    { cls: "bg-[#111613] text-[#f5f6f3] dark:bg-[#1d271e]", chipCls: "border-[#f5f6f3]/30" },
   ];
   const edge = value < 50 ? peel1 : peel2;
   return (
@@ -33,17 +45,30 @@ export default function Peel({ labels, title }: { labels: [string, string, strin
         >
           {[2, 1, 0].map((i) => {
             const sheet = sheets[i]!;
+            const st = styles[i]!;
             return (
               <div
-                key={sheet.label}
-                className={`absolute inset-0 ${sheet.cls}`}
-                style={{ clipPath: `inset(0 0 0 ${sheet.clip}%)` }}
+                key={sheet.title}
+                dir={rtl ? "rtl" : "ltr"}
+                className={`absolute inset-0 ${st.cls}`}
+                style={{ clipPath: `inset(0 0 0 ${clips[i]}%)` }}
                 aria-hidden={stage !== i}
               >
                 <div className="flex h-full flex-col justify-center p-7 text-start sm:p-10">
-                  <span className={`${RF.h2} block`}>
-                    {i + 1} · {sheet.label}
-                  </span>
+                  <h3 className={`${RF.h2} font-extrabold ${i === 0 ? "!text-[#111613]" : i === 2 ? "!text-[#f5f6f3]" : ""}`}>
+                    {sheet.title}
+                  </h3>
+                  <p className={`${RF.body} mt-4 max-w-xl font-medium`}>{sheet.body}</p>
+                  <p className="mt-6 flex flex-wrap gap-2">
+                    {sheet.chips.map((chip) => (
+                      <span
+                        key={chip}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-extrabold ${st.chipCls}`}
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                  </p>
                 </div>
               </div>
             );
@@ -64,26 +89,27 @@ export default function Peel({ labels, title }: { labels: [string, string, strin
             step={1}
             value={value}
             onChange={(e) => setValue(Number(e.target.value))}
-            aria-label={title}
-            aria-valuetext={labels[stage]}
+            aria-label={ariaLabel}
+            aria-valuetext={sheets[stage]?.title}
             className="absolute inset-0 z-20 h-full w-full cursor-ew-resize appearance-none bg-transparent opacity-0 [&::-moz-range-thumb]:h-48 [&::-moz-range-thumb]:w-12 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-full [&::-webkit-slider-thumb]:min-h-48 [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-transparent"
           />
         </div>
       </div>
       <div className="mt-4 flex items-center justify-between gap-3" aria-hidden>
-        {labels.map((label, i) => (
+        {sheets.map((sheet, i) => (
           <span
-            key={label}
+            key={sheet.title}
             className={`text-xs font-extrabold transition-colors duration-200 sm:text-sm ${
               stage === i
                 ? "text-orange-700 dark:text-orange-300"
                 : "text-muted-foreground opacity-70"
             }`}
           >
-            {i + 1} · {label}
+            {sheet.title}
           </span>
         ))}
       </div>
+      <p className="mt-2 text-xs font-semibold text-muted-foreground">{hint}</p>
     </div>
   );
 }

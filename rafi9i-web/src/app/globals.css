@@ -632,6 +632,16 @@ html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
   .qe-spotlight-group .qe-spotlight-item:hover,.qe-spotlight-group .qe-spotlight-item:focus-within{opacity:1}
 }
 .qe-spotlight-item{transition:opacity .25s ease}
+/* spotlight fields (space rf-spot): lit field full, others recede */
+.qe-spot>*{transition:opacity .3s var(--qe-ease-out),filter .3s var(--qe-ease-out),transform .3s var(--qe-ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .qe-spot:hover>*:not(:hover),.qe-spot:focus-within>*:not(:focus-within){opacity:.62;filter:saturate(.6)}
+}
+.qe-spot[data-focus]>*:not([data-lit="true"]){opacity:.66;filter:saturate(.65)}
+@media (prefers-reduced-motion:reduce){
+  .qe-spot>*{transition:none}
+  .qe-spot:hover>*:not(:hover),.qe-spot:focus-within>*:not(:focus-within),.qe-spot[data-focus]>*:not([data-lit="true"]){opacity:1;filter:none}
+}
 /* skeleton shimmer, theme-adaptive */
 @keyframes qe-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .qe-skeleton{border-radius:.375rem;background:linear-gradient(90deg,var(--muted) 25%,var(--secondary) 50%,var(--muted) 75%);background-size:200% 100%;animation:qe-shimmer 1.4s linear infinite}
