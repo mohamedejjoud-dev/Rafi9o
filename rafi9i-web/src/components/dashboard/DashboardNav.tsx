@@ -1,54 +1,44 @@
 /**
- * Rafi9i — Dashboard navigation
+ * Rafi9i — Dashboard navigation: space ruled text tabs with the orange
+ * trail under the active tab (rafi9i-space DashboardPage nav). Text only,
+ * wraps on mobile like the space; the agent entry is the header button.
  */
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bookmark,
-  Bot,
-  Brain,
-  Compass,
-  LayoutDashboard,
-  Map,
-  Settings,
-  ShieldCheck,
-  TrendingUp,
-} from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
+import { RF } from "@/components/design/space";
 
 const DASHBOARD_NAV = [
-  { href: "/dashboard", key: "dash.home", icon: LayoutDashboard },
-  { href: "/dashboard/orientation", key: "dash.orientation", icon: Compass },
-  { href: "/dashboard/soft-skills", key: "dash.soft", icon: Brain },
-  { href: "/dashboard/roadmap", key: "dash.roadmap", icon: Map },
-  { href: "/dashboard/progress", key: "dash.progress", icon: TrendingUp },
-  { href: "/dashboard/saved", key: "dash.saved", icon: Bookmark },
-  { href: "/agent", key: "nav.agent", icon: Bot },
-  { href: "/dashboard/settings", key: "dash.settings", icon: Settings },
+  { href: "/dashboard", key: "dash.home" },
+  { href: "/dashboard/orientation", key: "dash.orientation" },
+  { href: "/dashboard/soft-skills", key: "dash.soft" },
+  { href: "/dashboard/roadmap", key: "dash.roadmap" },
+  { href: "/dashboard/progress", key: "dash.progress" },
+  { href: "/dashboard/saved", key: "dash.saved" },
+  { href: "/dashboard/settings", key: "dash.settings" },
 ] as const;
 
-const ADMIN_NAV_ITEM = { href: "/dashboard/admin", key: "admin.nav", icon: ShieldCheck };
-
-/** Admins also get the Premium management page. */
-function useNavItems() {
-  const { session } = useSession();
-  return session?.user.role === "admin" ? [...DASHBOARD_NAV, ADMIN_NAV_ITEM] : DASHBOARD_NAV;
-}
+const ADMIN_NAV_ITEM = { href: "/dashboard/admin", key: "admin.nav" };
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/dashboard") return pathname === "/dashboard";
   return pathname.startsWith(href);
 }
 
-export function SidebarNav() {
+export default function DashboardNav() {
   const pathname = usePathname();
   const { t } = useI18n();
-  const items = useNavItems();
+  const { session } = useSession();
+  const items =
+    session?.user.role === "admin" ? [...DASHBOARD_NAV, ADMIN_NAV_ITEM] : DASHBOARD_NAV;
   return (
-    <nav aria-label={t("dash.home")} className="space-y-1">
+    <nav
+      aria-label={t("dash.space")}
+      className={`mt-12 flex flex-wrap gap-x-8 gap-y-1 border-b ${RF.hairline}`}
+    >
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -56,48 +46,19 @@ export function SidebarNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={[
-              "qe-press group flex items-center gap-2.5 border-b border-[var(--qe-hairline)] px-2 py-3 text-sm",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400",
+            className={`qe-press relative pb-3 pt-1 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
               active
-                ? "font-bold text-foreground shadow-[inset_3px_0_0_var(--qe-signal)]"
-                : "font-medium text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300",
-            ].join(" ")}
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300"
+            }`}
           >
-            <item.icon
-              className={["h-4.5 w-4.5 shrink-0 transition-transform duration-200", !active && "group-hover:scale-110"].join(" ")}
+            {t(item.key)}
+            <span
               aria-hidden
+              className={`absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange-500 transition-transform duration-200 rtl:origin-right ${
+                active ? "scale-x-100" : "scale-x-0"
+              }`}
             />
-            {t(item.key)}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-export function MobileNav() {
-  const pathname = usePathname();
-  const { t } = useI18n();
-  const items = useNavItems();
-  return (
-    <nav aria-label={t("dash.home")} className="flex gap-1.5 overflow-x-auto pb-1">
-      {items.map((item) => {
-        const active = isActive(pathname, item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={[
-              "qe-press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs",
-              active
-                ? "border-foreground bg-foreground font-bold text-background"
-                : "border-[var(--qe-hairline)] font-medium text-muted-foreground hover:border-orange-500 hover:text-foreground",
-            ].join(" ")}
-          >
-            <item.icon className="h-3.5 w-3.5" aria-hidden />
-            {t(item.key)}
           </Link>
         );
       })}

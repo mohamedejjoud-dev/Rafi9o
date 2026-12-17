@@ -1,5 +1,6 @@
 /**
- * Rafi9i — Trial status chip with self-fetch (Developer 2)
+ * Rafi9i — Trial status chip with self-fetch. Space chip treatment:
+ * orange-filled pill for Premium, quiet hairline pill otherwise.
  */
 "use client";
 
@@ -27,9 +28,15 @@ export default function TrialChip() {
 
   if (!trial) return null;
   const badge = trialBadge(trial, t);
+  const tone =
+    trial.status === "subscribed"
+      ? "bg-orange-500 text-[#111613]"
+      : trial.status === "active" || trial.status === "pending"
+        ? "bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200"
+        : "border border-[var(--qe-hairline)] text-muted-foreground";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${tone}`}
     >
       {trial.status === "subscribed" && <Crown className="h-3.5 w-3.5" aria-hidden />}
       {badge.label}

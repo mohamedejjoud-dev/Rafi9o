@@ -1,17 +1,20 @@
 /**
- * Rafi9i — Dashboard layout: sidebar + mobile header
+ * Rafi9i — Dashboard layout, mirrored from the space dashboard shell:
+ * slim top bar, greeting header with the Rafi IA action, ruled text-tab
+ * nav with orange trail, then the tab content. No sidebar, no demo badge.
  */
 "use client";
 
 import Link from "next/link";
+import { Bot } from "lucide-react";
 import { useRequireAuth } from "@/lib/auth-client";
-import { MobileNav, SidebarNav } from "@/components/dashboard/DashboardNav";
+import DashboardNav from "@/components/dashboard/DashboardNav";
 import TrialChip from "@/components/dashboard/TrialChip";
 import PageLoader from "@/components/shared/PageLoader";
-import DemoBadge from "@/components/shared/DemoBadge";
 import RafiLogo from "@/components/ui/RafiLogo";
 import LanguageSwitcher from "@/components/navigation/LanguageSwitcher";
 import ThemeToggle from "@/components/navigation/ThemeToggle";
+import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -26,50 +29,51 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
+  const firstName = session.user.name.split(" ")[0] ?? "";
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-border/70 bg-sidebar px-4 py-6 lg:flex">
-        <Link href="/dashboard" className="flex items-center gap-2 px-1" aria-label="Rafi9i">
-          <RafiLogo size={32} className="text-stone-900 dark:text-white" />
-        </Link>
-        <p className="rafi-eyebrow mt-3 px-2">{t("dash.space")}</p>
-
-        <div className="mt-6 border-y border-border/60 py-4">
-          <SidebarNav />
-        </div>
-
-        <div className="mt-auto space-y-3 px-1">
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher compact />
-            <ThemeToggle />
-          </div>
-          <TrialChip />
-          <div className="rounded-2xl border border-border/60 bg-white/60 dark:bg-slate-900 p-3 backdrop-blur-sm">
-            <p className="text-xs font-bold text-stone-800 dark:text-slate-100">{session.user.name}</p>
-            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{session.user.email}</p>
-          </div>
-          <DemoBadge className="w-full justify-center" />
-        </div>
-      </aside>
-
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-sidebar/90 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="flex items-center justify-between gap-2">
-          <Link href="/dashboard" className="flex items-center" aria-label="Rafi9i">
-            <RafiLogo size={28} className="text-stone-900 dark:text-white" />
+      <header className="sticky top-0 z-40 border-b border-transparent bg-background/70 backdrop-blur-xl">
+        <div className="qe-shell flex h-[4.5rem] items-center justify-between gap-3">
+          <Link href="/dashboard" className="qe-press shrink-0 rounded-full" aria-label="Rafi9i">
+            <RafiLogo size={38} />
           </Link>
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <div className="hidden min-w-0 text-end lg:block">
+              <p className="truncate text-sm font-extrabold text-foreground">{session.user.name}</p>
+              <p className="truncate text-xs font-semibold text-muted-foreground">
+                {session.user.email}
+              </p>
+            </div>
+            <span className="hidden min-[480px]:inline-flex">
+              <TrialChip />
+            </span>
             <LanguageSwitcher compact />
             <ThemeToggle />
-            <TrialChip />
           </div>
-        </div>
-        <div className="mt-2.5">
-          <MobileNav />
         </div>
       </header>
 
-      <main className="px-4 py-5 sm:px-6 lg:ms-64 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-4xl">{children}</div>
+      <main className={`qe-shell ${RF.pagepad}`}>
+        <div className="qe-rise flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-extrabold text-orange-700 dark:text-orange-300">
+              <span className="h-2 w-2 rounded-full bg-orange-500" aria-hidden />
+              {t("dash.space")}
+            </p>
+            <h1 className={`${RF.h1} mt-3 text-foreground`}>
+              {t("dsh.home.greeting", { name: firstName })}
+            </h1>
+          </div>
+          <Link href="/agent" className={`${RF.btnStd} ${RF.btnInk}`}>
+            <Bot className="h-5 w-5" aria-hidden />
+            {t("nav.agent")}
+          </Link>
+        </div>
+
+        <DashboardNav />
+
+        <div className="mt-10">{children}</div>
       </main>
     </div>
   );

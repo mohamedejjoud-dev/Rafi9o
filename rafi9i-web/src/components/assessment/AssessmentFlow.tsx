@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ClipboardList, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, PawPrint, RotateCcw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -26,7 +26,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import FoxGuide from "@/components/fox/FoxGuide";
 import QuestionCard from "@/components/assessment/QuestionCard";
 import ReviewSummary from "@/components/assessment/ReviewSummary";
@@ -34,6 +33,8 @@ import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import DemoBadge from "@/components/shared/DemoBadge";
 import BackButton from "@/components/shared/BackButton";
+import { RF } from "@/components/design/space";
+import RafiLogo from "@/components/ui/RafiLogo";
 import { useAssessmentStore } from "@/lib/assessment-store";
 import type { AssessmentQuestion } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
@@ -48,10 +49,56 @@ interface ZodLike {
 
 /** Question slide: enters from the reading direction, leaves the other way. */
 const QUESTION_SLIDE = {
-  enter: (dir: number) => ({ opacity: 0, x: 28 * dir }),
+  enter: (dir: number) => ({ opacity: 0, x: 18 * dir }),
   center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: -28 * dir }),
+  exit: (dir: number) => ({ opacity: 0, x: -18 * dir }),
 };
+
+/** Animated counter, space AnimatedNumber (650ms ease-out-expo). */
+function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [display, setDisplay] = useState(0);
+  const fromRef = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(value);
+      fromRef.current = value;
+      return;
+    }
+    const from = fromRef.current;
+    if (from === value) {
+      setDisplay(value);
+      return;
+    }
+    let raf = 0;
+    let start = 0;
+    const dur = 650;
+    const settle = window.setTimeout(() => {
+      setDisplay(value);
+      fromRef.current = value;
+    }, dur + 150);
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const k = Math.max(0, Math.min(1, (now - start) / dur));
+      const eased = 1 - Math.pow(2, -10 * k);
+      const current = from + (value - from) * (k === 1 ? 1 : eased);
+      setDisplay(Math.round(current));
+      fromRef.current = current;
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else fromRef.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
+    };
+  }, [value]);
+  return (
+    <span className="tabular-nums">
+      {display}
+      {suffix}
+    </span>
+  );
+}
 
 export interface AssessmentFlowProps {
   variant: "basic" | "advanced";
@@ -115,6 +162,9 @@ export default function AssessmentFlow({
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [resumed, setResumed] = useState(false);
+  /* Furthest question reached: its paws stay tappable to revisit
+     (space maxIndex), even after stepping back. */
+  const [maxStep, setMaxStep] = useState(0);
   const [confirmRestart, setConfirmRestart] = useState(false);
 
   const form = useForm<Record<string, unknown>>({ defaultValues: {} });
@@ -126,7 +176,9 @@ export default function AssessmentFlow({
     form.reset({ ...answers });
     const saved = state.progress[variant];
     if (saved && Object.keys(answers).length > 0 && questions.length > 0) {
-      setStep(Math.min(Math.max(saved.step, 0), questions.length - 1));
+      const restored = Math.min(Math.max(saved.step, 0), questions.length - 1);
+      setStep(restored);
+      setMaxStep(restored);
       setPhase(saved.phase);
       setResumed(true);
     }
@@ -150,7 +202,6 @@ export default function AssessmentFlow({
 
   const total = questions.length;
   const currentQuestion: AssessmentQuestion | undefined = questions[step];
-  const progress = Math.round((step / Math.max(1, total)) * 100);
 
   /* Single-choice and scale answers advance on their own after a short pause
      so the student sees the selection; multi-select questions keep "Next". */
@@ -176,6 +227,7 @@ export default function AssessmentFlow({
         if (answeredIndex >= questions.length - 1) {
           setPhase("review");
         } else {
+          setMaxStep((m) => Math.max(m, answeredIndex + 1));
           setStep(answeredIndex + 1);
         }
       }, 350);
@@ -215,6 +267,7 @@ export default function AssessmentFlow({
     setStepError(undefined);
     setDirection(1);
     if (step < total - 1) {
+      setMaxStep((m) => Math.max(m, step + 1));
       setStep(step + 1);
     } else {
       setPhase("review");
@@ -237,6 +290,7 @@ export default function AssessmentFlow({
     resetDraft();
     form.reset({});
     setStep(0);
+    setMaxStep(0);
     setDirection(1);
     setStepError(undefined);
     setResumed(false);
@@ -353,34 +407,42 @@ export default function AssessmentFlow({
             : "Rafi en déduit tes filières et forces prioritaires.";
 
     return (
-      <div className="mx-auto w-full max-w-2xl" dir={dir}>
-        <DemoBadge className="mb-4" />
-        <div className="rounded-3xl border border-orange-100 dark:border-stone-800 bg-white dark:bg-stone-900 p-6  sm:p-8">
-          <FoxGuide stage="assessment" mood="encouraging" message={introMessage} />
-          <h1 className="mt-6 text-2xl font-bold text-stone-900 dark:text-stone-100 sm:text-3xl">{title}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-            {introDesc}
-          </p>
-          <ul className="mt-4 space-y-2 text-sm text-stone-600 dark:text-stone-300">
-            <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950/60 text-[10px] font-bold text-orange-700 dark:text-orange-400">1</span>
-              {point1}
+      <div className="qe-rise pb-28 pt-4 text-center sm:pt-8" dir={dir}>
+        <div className="flex justify-center">
+          <DemoBadge />
+        </div>
+        <span className="qe-mood-happy mt-6 inline-flex" aria-hidden>
+          <RafiLogo iconOnly size={112} className="h-28 w-28" />
+        </span>
+        <h1 className={`${RF.h2} mt-6 text-foreground`}>{title}</h1>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">{introMessage}</p>
+        <p className={`${RF.small} mx-auto mt-3 max-w-md text-muted-foreground`}>{introDesc}</p>
+        <ul className={`mx-auto mt-10 max-w-md border-t ${RF.hairline} text-start`}>
+          {[point1, point2, point3].map((point, i) => (
+            <li
+              key={point}
+              className={`flex items-baseline gap-4 border-b ${RF.hairline} py-4 text-sm font-semibold text-[#414c3d] dark:text-[#c9d2c0]`}
+            >
+              <span
+                className="font-display w-8 shrink-0 text-sm font-extrabold tabular-nums text-orange-600 dark:text-orange-400"
+                aria-hidden
+              >
+                0{i + 1}
+              </span>
+              {point}
             </li>
-            <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950/60 text-[10px] font-bold text-orange-700 dark:text-orange-400">2</span>
-              {point2}
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950/60 text-[10px] font-bold text-orange-700 dark:text-orange-400">3</span>
-              {point3}
-            </li>
-          </ul>
-          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
-            <BackButton size="lg" />
-            <Button size="lg" onClick={() => setPhase("questions")} className="w-full gap-2 sm:w-auto">
-              {startText} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-            </Button>
-          </div>
+          ))}
+        </ul>
+        <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
+          <button
+            type="button"
+            onClick={() => setPhase("questions")}
+            className={`${RF.btnStd} ${RF.btnInk}`}
+          >
+            {startText}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          </button>
+          <BackButton />
         </div>
       </div>
     );
@@ -411,8 +473,8 @@ export default function AssessmentFlow({
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center" role="status" aria-live="polite" dir={dir}>
         <FoxGuide stage="assessment" mood="thinking" message={submitMessages[loadingMsgIndex]} />
-        <p className="mt-6 text-sm text-stone-500 dark:text-stone-400">{loadingMessage}</p>
-        <div className="mt-4 h-1.5 w-56 overflow-hidden rounded-full bg-orange-100 dark:bg-stone-800">
+        <p className="mt-6 text-sm text-muted-foreground">{loadingMessage}</p>
+        <div className="mt-4 h-1.5 w-56 overflow-hidden rounded-full bg-[#d8ded0] dark:bg-[#263126]">
           <motion.div
             className="h-full w-1/3 rounded-full bg-orange-500"
             animate={{ x: ["-100%", "300%"] }}
@@ -443,167 +505,179 @@ export default function AssessmentFlow({
   }
 
   /* ------------------------- Questions --------------------------- */
-  const questionNumLabel =
-    locale === "ar"
-      ? `السؤال ${step + 1} / ${total}`
-      : locale === "en"
-          ? `Question ${step + 1} / ${total}`
-          : `Question ${step + 1} / ${total}`;
-
-  const foxHint = stepError
-    ? locale === "ar"
-      ? "لا تقلق: اختر إجابة وسنكمل فوراً!"
-      : locale === "en"
-          ? "No worries: pick an answer and let's keep going!"
-          : "Pas d'inquiétude : choisis une réponse et on continue !"
-    : step > total / 2
-      ? locale === "ar"
-        ? "تجاوزت النصف، رائع! واصل هكذا."
-        : locale === "en"
-            ? "Already halfway through, great job! Keep it up."
-            : "Déjà la moitié, tu gères ! Continue comme ça."
-      : locale === "ar"
-        ? "خذ وقتك، لا توجد إجابات خاطئة."
-        : locale === "en"
-            ? "Take your time, there are no wrong answers."
-            : "Prends ton temps, il n'y a pas de mauvaise réponse.";
-
-  const backLabel =
-    locale === "ar" ? "رجوع" : locale === "en" ? "Back" : "Retour";
-
-  const nextLabel =
-    locale === "ar" ? "التالي" : locale === "en" ? "Next" : "Suivant";
-
-  const reviewLabel =
-    locale === "ar"
-      ? "عرض الملخص"
-      : locale === "en"
-          ? "Review Summary"
-          : "Voir le récapitulatif";
+  /* Space AssessmentPage header copy, exact FR/EN/AR. */
+  const pick = (fr: string, en: string, ar: string) =>
+    locale === "ar" ? ar : locale === "en" ? en : fr;
+  const questionNumLabel = pick(
+    `Question ${step + 1} sur ${total}`,
+    `Question ${step + 1} of ${total}`,
+    `السؤال ${step + 1} من ${total}`,
+  );
+  const multiHint =
+    currentQuestion?.type === "multi" && currentQuestion.maxSelections
+      ? ` · ${pick(
+          `jusqu'à ${currentQuestion.maxSelections} choix`,
+          `up to ${currentQuestion.maxSelections} choices`,
+          `حتى ${currentQuestion.maxSelections} اختيارات`,
+        )}`
+      : "";
+  const currentValue = currentQuestion ? form.watch(currentQuestion.id) : undefined;
+  const answered =
+    currentQuestion?.type === "multi"
+      ? Array.isArray(currentValue) && currentValue.length > 0
+      : currentValue !== undefined && currentValue !== "";
+  const trailPct = total > 1 ? (step / (total - 1)) * 100 : 0;
 
   return (
-    <div className="mx-auto w-full max-w-2xl" dir={dir}>
+    <div dir={dir}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <DemoBadge />
-          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400" aria-live="polite">
-            {questionNumLabel}
-          </span>
-        </div>
-        <Button variant="ghost" size="sm" onClick={() => setConfirmRestart(true)} className="gap-1.5 text-xs">
+        <DemoBadge />
+        <button
+          type="button"
+          onClick={() => setConfirmRestart(true)}
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-extrabold text-[#5b6654] transition-colors duration-200 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-[#a9b59e] dark:hover:text-orange-300"
+        >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden />
           {t("asm.restart")}
-        </Button>
+        </button>
       </div>
       {resumed && (
-        <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-400" role="status">
+        <p className="mt-2 text-xs font-semibold text-[#4c8067] dark:text-[#77a58b]" role="status">
           {t("asm.resumed")}
         </p>
       )}
 
-      {/* Paw-trail progress: answered paws are tappable to revisit */}
-      <div
-        className="mt-4 flex items-center justify-between"
-        role="progressbar"
-        aria-valuenow={Math.round(((step + 1) / total) * 100)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={t("asm.progressLabel")}
-      >
-        {questions.map((q, i) => (
-          <button
-            key={q.id}
-            type="button"
-            disabled={i > step}
-            onClick={() => { setStepError(undefined); setStep(i); }}
-            aria-label={`${i + 1} / ${total}`}
-            aria-current={i === step ? "step" : undefined}
-            className={`qe-press flex h-9 w-9 items-center justify-center rounded-full text-xs ${
-              i === step
-                ? "bg-orange-500 text-stone-950 qe-pulse-confirm"
-                : i < step
-                  ? "bg-foreground text-background"
-                  : "border border-[var(--qe-hairline)] text-muted-foreground opacity-70"
-            }`}
-          >
-            <span aria-hidden className="qe-numeral">{i + 1}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--qe-hairline)]" aria-hidden>
-        <motion.div
-          className="h-full origin-left rounded-full bg-orange-500 rtl:origin-right"
-          initial={false}
-          animate={{ scaleX: (step + 1) / Math.max(1, total) }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        />
+      {/* Space header: mascot reaction, title, question count, % */}
+      <div className="mt-4 flex items-center gap-4">
+        <span
+          key={`${step}-${answered}`}
+          className={`${answered ? "qe-mood-happy" : ""} inline-flex shrink-0`}
+          aria-hidden
+        >
+          <RafiLogo iconOnly size={56} className="h-14 w-14" />
+        </span>
+        <div className="min-w-0">
+          <h1 className={`${RF.h3} text-foreground`}>{title}</h1>
+          <p className="mt-0.5 text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]" aria-live="polite">
+            {questionNumLabel}
+            {multiHint}
+          </p>
+        </div>
+        <span className="font-display ms-auto text-2xl font-extrabold text-orange-600 dark:text-orange-400">
+          <AnimatedNumber value={Math.round(((step + 1) / Math.max(1, total)) * 100)} suffix="%" />
+        </span>
       </div>
 
-      <div className="mt-6">
-        <FoxGuide
-          stage="assessment"
-          mood={stepError ? "concerned" : step > total / 2 ? "celebrating" : "encouraging"}
-          progress={progress}
-          compact
-          message={foxHint}
-        />
+      {/* Paw trail: fox rides the line, reached paws revisit */}
+      <div className="relative mt-10">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 z-[2] -translate-x-1/2 -translate-y-[118%] transition-[left] duration-500 [transition-timing-function:cubic-bezier(0.34,1.25,0.64,1)] rtl:translate-x-1/2"
+          style={{ left: `${dir === "rtl" ? 100 - trailPct : trailPct}%` }}
+        >
+          <span key={step} className="qe-mood-happy inline-flex">
+            <RafiLogo iconOnly size={34} className="h-[34px] w-[34px]" />
+          </span>
+        </span>
+        <div
+          className={`flex items-center justify-between border-y ${RF.hairline} py-3`}
+          role="progressbar"
+          aria-valuenow={step + 1}
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-label={questionNumLabel}
+        >
+          {questions.map((q, i) => (
+            <button
+              key={q.id}
+              type="button"
+              disabled={i > maxStep}
+              onClick={() => {
+                cancelAutoAdvance();
+                setStepError(undefined);
+                setDirection(i < step ? -1 : 1);
+                setStep(i);
+              }}
+              aria-label={pick(`Question ${i + 1}`, `Question ${i + 1}`, `السؤال ${i + 1}`)}
+              aria-current={i === step ? "step" : undefined}
+              className={`flex h-8 w-6 shrink-0 items-center justify-center transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.25,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 sm:w-8 ${
+                i <= maxStep ? "cursor-pointer hover:scale-[1.3] active:scale-105" : "cursor-default"
+              }`}
+            >
+              <PawPrint
+                aria-hidden
+                className={`h-4 w-4 transition-all duration-300 sm:h-5 sm:w-5 ${
+                  i % 2 ? "rotate-12" : "-rotate-12"
+                } ${
+                  i < step
+                    ? "text-[#4c8067] dark:text-[#77a58b]"
+                    : i === step
+                      ? "scale-150 text-orange-600 dark:text-orange-400"
+                      : "text-[#d8ded0] dark:text-[#263126]"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
       </div>
 
       <AnimatePresence mode="wait" initial={false} custom={direction * (dir === "rtl" ? -1 : 1)}>
-      {currentQuestion && (
-        <motion.div
-          key={currentQuestion.id}
-          custom={direction * (dir === "rtl" ? -1 : 1)}
-          variants={QUESTION_SLIDE}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 border-t-2 border-foreground pt-6">
-          <h1
-            id={`q-${currentQuestion.id}`}
-            className="font-display text-2xl font-extrabold leading-snug text-foreground sm:text-3xl"
+        {currentQuestion && (
+          <motion.div
+            key={currentQuestion.id}
+            custom={direction * (dir === "rtl" ? -1 : 1)}
+            variants={QUESTION_SLIDE}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+            className="mt-12"
           >
-            {currentQuestion.question}
-          </h1>
-          {currentQuestion.helper && (
-            <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">{currentQuestion.helper}</p>
-          )}
-          <div className="mt-5">
-            <QuestionCard
-              question={currentQuestion}
-              value={form.watch(currentQuestion.id)}
-              error={stepError}
-              onChange={(v) => handleChange(currentQuestion, v)}
-            />
-          </div>
-        </motion.div>
-      )}
+            <h2 id={`q-${currentQuestion.id}`} className={`${RF.h2} text-foreground`}>
+              {currentQuestion.question}
+            </h2>
+            {currentQuestion.helper && (
+              <p className={`${RF.lead} mt-4 text-muted-foreground`}>{currentQuestion.helper}</p>
+            )}
+            <div className={currentQuestion.type === "scale" ? "mt-12" : "mt-10"}>
+              <QuestionCard
+                question={currentQuestion}
+                value={currentValue}
+                error={stepError}
+                onChange={(v) => handleChange(currentQuestion, v)}
+              />
+            </div>
+          </motion.div>
+        )}
       </AnimatePresence>
 
-      {/* Navigation */}
-      <div className="sticky bottom-4 mt-5 flex items-center justify-between gap-3 rounded-full border border-[var(--qe-hairline)] bg-background/90 p-2 shadow-xl shadow-black/10 backdrop-blur">
-        <Button variant="outline" onClick={goBack} className="gap-1.5">
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
-          {backLabel}
-        </Button>
-        <Button
-          onClick={goNext}
-          className="qe-pulse-confirm min-h-12 gap-1.5 rounded-full px-6"
-          aria-label={step === total - 1 ? reviewLabel : nextLabel}
+      {/* Fitts: sticky thumb action bar, Next pulses once armed */}
+      <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-20 mt-10 flex items-center justify-between gap-4 rounded-full border border-[var(--qe-hairline)] bg-[#f5f6f3]/85 px-3 py-2.5 backdrop-blur-md dark:bg-[#1d271e]/85">
+        <button
+          type="button"
+          onClick={goBack}
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold text-[#5b6654] transition-colors duration-200 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-[#a9b59e] dark:hover:text-orange-300"
         >
-          {step === total - 1 ? (
-            <>
-              <ClipboardList className="h-4 w-4" aria-hidden />
-              {reviewLabel}
-            </>
-          ) : (
-            <>
-              {nextLabel} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-            </>
-          )}
-        </Button>
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          {t("common.back")}
+        </button>
+        <button
+          type="button"
+          disabled={!answered}
+          onClick={goNext}
+          className={`${RF.btnStd} ${RF.btnOrange} min-w-40 disabled:cursor-not-allowed disabled:opacity-60 ${
+            answered ? "qe-pulse-confirm" : ""
+          }`}
+        >
+          {step === total - 1
+            ? pick("Voir le récapitulatif", "Review Summary", "عرض الملخص")
+            : pick("Suivant", "Next", "التالي")}
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        </button>
       </div>
+      <p className="mt-10 text-center text-xs leading-relaxed text-[#5b6654] dark:text-[#a9b59e]">
+        {t("footer.disclaimer")}
+      </p>
 
       <AlertDialog open={confirmRestart} onOpenChange={setConfirmRestart}>
         <AlertDialogContent>

@@ -15,23 +15,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import {
-  Loader2,
-  Eye,
-  EyeOff,
-  Check,
-  Mail,
-  ArrowLeft,
-  ShieldCheck,
-  RefreshCw,
-  AlertCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Check, Mail, ArrowLeft, RefreshCw } from "lucide-react";
 import AuthShell from "@/components/shared/AuthShell";
-import FoxGuide from "@/components/fox/FoxGuide";
-import DemoBadge from "@/components/shared/DemoBadge";
+import {
+  AuthSubmitButton,
+  EyeToggle,
+  bodyCls,
+  errorBannerCls,
+  fieldErrorCls,
+  hairlineCls,
+  headingCls,
+  inputCls,
+  labelCls,
+  leadCls,
+  linkCls,
+  mutedCls,
+} from "@/components/auth/auth-ui";
 import { register, sendVerificationCode, useRedirectIfAuthenticated } from "@/lib/auth-client";
 import { ApiError } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
@@ -253,395 +252,303 @@ export default function RegisterPage() {
     }
   };
 
+  const passwordRules = [
+    { ok: hasMinLength, label: t("auth.register.pwdRule.min") },
+    { ok: hasLetter, label: t("auth.register.pwdRule.letter") },
+    { ok: hasNumber, label: t("auth.register.pwdRule.number") },
+    { ok: passwordsMatch, label: t("auth.register.pwdRule.match") },
+  ];
+
   return (
     <AuthShell>
-      <FoxGuide
-        stage="auth"
-        mood={step === 1 ? "celebrating" : "encouraging"}
-        compact
-        message={
-          step === 1
-            ? t("auth.register.welcome")
-            : t("auth.register.step2Desc") + " " + watchedEmail
-        }
-      />
-
-      <div className="rafi-card mt-5 rounded-3xl border border-border bg-card/95 p-5 shadow-xl shadow-orange-950/5 backdrop-blur sm:p-8">
-        {/* Header & Steps Indicator */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
-              {step === 1 ? t("auth.register.title") : t("auth.register.step2")}
-            </h1>
-            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-              <span
-                className={`flex items-center gap-1 font-medium ${
-                  step === 1
-                    ? "text-orange-700 dark:text-orange-400"
-                    : "text-emerald-700 dark:text-emerald-400"
-                }`}
-              >
-                {step === 2 && <Check className="h-3 w-3" />}
-                1. {t("auth.register.step1")}
-              </span>
-              <span>•</span>
-              <span
-                className={`font-medium ${
-                  step === 2 ? "text-orange-700 dark:text-orange-400" : "text-muted-foreground"
-                }`}
-              >
-                2. {t("auth.register.step2")}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {step === 1 && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("auth.register.haveAccount")}{" "}
-            <Link
-              href="/auth/login"
-              className="font-semibold text-orange-700 hover:underline dark:text-orange-400"
-            >
-              {t("auth.register.signIn")}
-            </Link>
-          </p>
-        )}
-
-        {/* Global form error banner (for system/network errors only) */}
-        {formError && (
-          <div
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-            role="alert"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div className="flex-1">{formError}</div>
-          </div>
-        )}
-
-        {/* ================= STEP 1: ACCOUNT DETAILS ================= */}
+      <h2 className={headingCls}>
+        {step === 1 ? t("auth.register.title") : t("auth.register.step2")}
+      </h2>
+      <p className={leadCls}>
         {step === 1 ? (
-          <form onSubmit={onStep1Submit} className="mt-6 space-y-4" noValidate>
-            {/* Full Name */}
-            <div className="space-y-1.5">
-              <Label htmlFor="name">{t("auth.register.name")}</Label>
-              <Input
-                id="name"
-                autoComplete="name"
-                placeholder={t("auth.register.namePlaceholder")}
-                {...form.register("name")}
-              />
-              {form.formState.errors.name && (
-                <p className="text-xs text-red-600 dark:text-red-400" role="alert">
-                  {form.formState.errors.name.message?.startsWith("pub.")
-                    ? t(form.formState.errors.name.message)
-                    : form.formState.errors.name.message}
-                </p>
-              )}
-            </div>
-
-            {/* Email */}
-            <div className="space-y-1.5">
-              <Label htmlFor="email">{t("auth.register.email")}</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder={t("auth.register.emailPlaceholder")}
-                {...form.register("email")}
-              />
-              {form.formState.errors.email && (
-                <div className="flex flex-wrap items-center gap-1 text-xs text-red-600 dark:text-red-400" role="alert">
-                  <span>
-                    {form.formState.errors.email.message?.startsWith("pub.")
-                      ? t(form.formState.errors.email.message)
-                      : form.formState.errors.email.message}
-                  </span>
-                  {(form.formState.errors.email.message?.includes("already registered") ||
-                    form.formState.errors.email.message?.includes("déjà") ||
-                    form.formState.errors.email.message?.includes("مسجل")) && (
-                    <Link
-                      href="/auth/login"
-                      className="font-bold underline text-orange-700 hover:text-orange-800 dark:text-orange-400"
-                    >
-                      {t("auth.register.signIn")}
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Password & Confirm */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="password">{t("auth.register.password")}</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="••••••••"
-                    className="pr-10 rtl:pl-10 rtl:pr-3"
-                    {...form.register("password")}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground rtl:left-3 rtl:right-auto"
-                    aria-label={
-                      showPassword
-                        ? t("auth.register.hidePassword")
-                        : t("auth.register.showPassword")
-                    }
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-                {form.formState.errors.password && (
-                  <p className="text-xs text-red-600 dark:text-red-400" role="alert">
-                    {form.formState.errors.password.message?.startsWith("pub.")
-                      ? t(form.formState.errors.password.message)
-                      : form.formState.errors.password.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="confirm">{t("auth.register.confirm")}</Label>
-                <div className="relative">
-                  <Input
-                    id="confirm"
-                    type={showConfirm ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="••••••••"
-                    className="pr-10 rtl:pl-10 rtl:pr-3"
-                    {...form.register("confirm")}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirm(!showConfirm)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground rtl:left-3 rtl:right-auto"
-                    aria-label={
-                      showConfirm
-                        ? t("auth.register.hidePassword")
-                        : t("auth.register.showPassword")
-                    }
-                  >
-                    {showConfirm ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-                {form.formState.errors.confirm && (
-                  <p className="text-xs text-red-600 dark:text-red-400" role="alert">
-                    {form.formState.errors.confirm.message?.startsWith("pub.")
-                      ? t(form.formState.errors.confirm.message)
-                      : form.formState.errors.confirm.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Password security checklist */}
-            <div className="rounded-2xl border border-border/70 bg-muted/30 p-3.5 text-xs space-y-2">
-              <p className="font-medium text-foreground text-[11px] uppercase tracking-wider">
-                Exigences de sécurité :
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div
-                  className={`flex items-center gap-2 transition-colors ${
-                    hasMinLength
-                      ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                      hasMinLength
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                        : "bg-muted"
-                    }`}
-                  >
-                    <Check className="h-2.5 w-2.5" />
-                  </div>
-                  <span>{t("auth.register.pwdRule.min")}</span>
-                </div>
-
-                <div
-                  className={`flex items-center gap-2 transition-colors ${
-                    hasLetter
-                      ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                      hasLetter
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                        : "bg-muted"
-                    }`}
-                  >
-                    <Check className="h-2.5 w-2.5" />
-                  </div>
-                  <span>{t("auth.register.pwdRule.letter")}</span>
-                </div>
-
-                <div
-                  className={`flex items-center gap-2 transition-colors ${
-                    hasNumber
-                      ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                      hasNumber
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                        : "bg-muted"
-                    }`}
-                  >
-                    <Check className="h-2.5 w-2.5" />
-                  </div>
-                  <span>{t("auth.register.pwdRule.number")}</span>
-                </div>
-
-                <div
-                  className={`flex items-center gap-2 transition-colors ${
-                    passwordsMatch
-                      ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                      passwordsMatch
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                        : "bg-muted"
-                    }`}
-                  >
-                    <Check className="h-2.5 w-2.5" />
-                  </div>
-                  <span>{t("auth.register.pwdRule.match")}</span>
-                </div>
-              </div>
-            </div>
-
-            <Button type="submit" disabled={busy} className="h-11 w-full gap-2">
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <Mail className="h-4 w-4" aria-hidden />
-              )}
-              {t("auth.register.step1Btn")}
-            </Button>
-          </form>
+          t("auth.register.welcome")
         ) : (
-          /* ================= STEP 2: EMAIL VERIFICATION CODE ================= */
-          <form onSubmit={onStep2Submit} className="mt-6 space-y-5" noValidate>
-            {/* Email recap banner */}
-            <div className="flex items-center justify-between rounded-2xl border border-orange-200/80 bg-orange-50/70 p-3.5 dark:border-orange-900/40 dark:bg-orange-950/30">
-              <div className="flex items-center gap-2.5 text-xs">
-                <Mail className="h-4 w-4 text-orange-700 dark:text-orange-400 shrink-0" />
-                <div>
-                  <p className="text-muted-foreground">{t("auth.register.step2Desc")}</p>
-                  <p className="font-semibold text-foreground">{watchedEmail}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep(1);
-                  setFormError("");
-                  setCodeError("");
-                }}
-                className="flex items-center gap-1 text-xs font-semibold text-orange-700 hover:underline dark:text-orange-400"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-                {t("auth.register.editEmail")}
-              </button>
-            </div>
-
-            {/* Code sent success banner */}
-            {codeSentAlert && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>{t("auth.register.codeSentSuccess")}</span>
-              </div>
-            )}
-
-            {/* 6-digit Code Input */}
-            <div className="space-y-2">
-              <Label htmlFor="verification_code" className="text-center block font-medium">
-                {t("auth.register.code")}
-              </Label>
-              <div className="flex justify-center">
-                <Input
-                  id="verification_code"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  maxLength={6}
-                  value={verificationCode}
-                  onChange={(e) => {
-                    const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
-                    setVerificationCode(clean);
-                    if (codeError) setCodeError("");
-                  }}
-                  placeholder={t("auth.register.codePlaceholder")}
-                  className="h-14 w-full max-w-xs text-center font-mono text-2xl font-bold tracking-[0.4em] sm:tracking-[0.5em]"
-                />
-              </div>
-              {codeError && (
-                <p className="text-center text-xs text-red-600 dark:text-red-400" role="alert">
-                  {codeError}
-                </p>
-              )}
-            </div>
-
-            {/* Action buttons */}
-            <div className="space-y-3">
-              <Button
-                type="submit"
-                disabled={busy || verificationCode.length !== 6}
-                className="h-11 w-full gap-2 text-base font-semibold"
-              >
-                {busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                ) : (
-                  <ShieldCheck className="h-4 w-4" aria-hidden />
-                )}
-                {t("auth.register.step2Btn")}
-              </Button>
-
-              <div className="flex items-center justify-center">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleResendCode}
-                  disabled={countdown > 0 || busy}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
-                  {countdown > 0
-                    ? t("auth.register.resendIn", { seconds: countdown })
-                    : t("auth.register.resend")}
-                </Button>
-              </div>
-            </div>
-          </form>
+          <>
+            {t("auth.register.step2Desc")}{" "}
+            <span className="font-extrabold text-[#111613] dark:text-[#eef1ea]">
+              {watchedEmail}
+            </span>
+          </>
         )}
+      </p>
+
+      {/* Steps indicator (web-only: the Space register is one step,
+          the real flow adds the email-code step) */}
+      <div className="mt-4 flex items-center gap-2 text-xs">
+        <span
+          className={`flex items-center gap-1 font-bold ${
+            step === 1
+              ? "text-orange-700 dark:text-orange-300"
+              : "text-[#3e4a41] dark:text-[#93b29b]"
+          }`}
+        >
+          {step === 2 && <Check className="h-3 w-3" strokeWidth={3} aria-hidden />}
+          1. {t("auth.register.step1")}
+        </span>
+        <span className={mutedCls} aria-hidden>
+          •
+        </span>
+        <span
+          className={`font-bold ${
+            step === 2 ? "text-orange-700 dark:text-orange-300" : mutedCls
+          }`}
+        >
+          2. {t("auth.register.step2")}
+        </span>
       </div>
 
-      <p className="mt-5 text-center text-xs text-muted-foreground">{t("auth.tagline")}</p>
+      {/* Global form error banner (for system/network errors only) */}
+      {formError && (
+        <p role="alert" className={`${errorBannerCls} mt-8`}>
+          {formError}
+        </p>
+      )}
+
+      {/* ================= STEP 1: ACCOUNT DETAILS ================= */}
+      {step === 1 ? (
+        <form onSubmit={onStep1Submit} className="mt-10 space-y-8" noValidate>
+          <div>
+            <label htmlFor="name" className={labelCls}>
+              {t("auth.register.name")}
+            </label>
+            <input
+              id="name"
+              autoComplete="name"
+              className={inputCls}
+              placeholder={t("auth.register.namePlaceholder")}
+              {...form.register("name")}
+            />
+            {form.formState.errors.name && (
+              <p className={fieldErrorCls} role="alert">
+                {form.formState.errors.name.message?.startsWith("pub.")
+                  ? t(form.formState.errors.name.message)
+                  : form.formState.errors.name.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="email" className={labelCls}>
+              {t("auth.register.email")}
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className={inputCls}
+              placeholder={t("auth.register.emailPlaceholder")}
+              {...form.register("email")}
+            />
+            {form.formState.errors.email && (
+              <p
+                className={`${fieldErrorCls} flex flex-wrap items-center gap-1`}
+                role="alert"
+              >
+                <span>
+                  {form.formState.errors.email.message?.startsWith("pub.")
+                    ? t(form.formState.errors.email.message)
+                    : form.formState.errors.email.message}
+                </span>
+                {(form.formState.errors.email.message?.includes("already registered") ||
+                  form.formState.errors.email.message?.includes("déjà") ||
+                  form.formState.errors.email.message?.includes("مسجل")) && (
+                  <Link href="/auth/login" className={`${linkCls} underline`}>
+                    {t("auth.register.signIn")}
+                  </Link>
+                )}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="password" className={labelCls}>
+              {t("auth.register.password")}
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                className={`${inputCls} pe-11`}
+                {...form.register("password")}
+              />
+              <EyeToggle
+                show={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+              />
+            </div>
+            {form.formState.errors.password && (
+              <p className={fieldErrorCls} role="alert">
+                {form.formState.errors.password.message?.startsWith("pub.")
+                  ? t(form.formState.errors.password.message)
+                  : form.formState.errors.password.message}
+              </p>
+            )}
+            <ul className="mt-3 grid grid-cols-2 gap-1.5">
+              {passwordRules.map((r) => (
+                <li
+                  key={r.label}
+                  className={`flex items-center gap-1.5 text-xs font-semibold ${
+                    r.ok
+                      ? "text-[#3e4a41] dark:text-[#93b29b]"
+                      : mutedCls
+                  }`}
+                >
+                  <Check
+                    key={String(r.ok)}
+                    className="h-3.5 w-3.5"
+                    strokeWidth={3}
+                    aria-hidden
+                  />
+                  {r.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <label htmlFor="confirm" className={labelCls}>
+              {t("auth.register.confirm")}
+            </label>
+            <div className="relative">
+              <input
+                id="confirm"
+                type={showConfirm ? "text" : "password"}
+                autoComplete="new-password"
+                className={`${inputCls} pe-11`}
+                {...form.register("confirm")}
+              />
+              <EyeToggle
+                show={showConfirm}
+                onToggle={() => setShowConfirm(!showConfirm)}
+              />
+            </div>
+            {form.formState.errors.confirm && (
+              <p className={fieldErrorCls} role="alert">
+                {form.formState.errors.confirm.message?.startsWith("pub.")
+                  ? t(form.formState.errors.confirm.message)
+                  : form.formState.errors.confirm.message}
+              </p>
+            )}
+          </div>
+          <AuthSubmitButton busy={busy} className="w-full">
+            {t("auth.register.step1Btn")}
+          </AuthSubmitButton>
+        </form>
+      ) : (
+        /* ================= STEP 2: EMAIL VERIFICATION CODE =================
+           No Space equivalent (demo register has no code step): same
+           underline fields, pills and hairlines as step 1. */
+        <form onSubmit={onStep2Submit} className="mt-10 space-y-8" noValidate>
+          {/* Email recap row */}
+          <div
+            className={`flex items-center justify-between gap-4 border-y ${hairlineCls} py-5`}
+          >
+            <div className="flex items-center gap-2.5 text-sm">
+              <Mail
+                className="h-4 w-4 shrink-0 text-orange-700 dark:text-orange-300"
+                aria-hidden
+              />
+              <div>
+                <p className="font-extrabold text-[#111613] dark:text-[#eef1ea]">
+                  {watchedEmail}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setStep(1);
+                setFormError("");
+                setCodeError("");
+              }}
+              className={`flex shrink-0 cursor-pointer items-center gap-1 text-sm ${linkCls}`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+              {t("auth.register.editEmail")}
+            </button>
+          </div>
+
+          {/* Code sent success banner */}
+          {codeSentAlert && (
+            <p className="flex items-center gap-2 rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+              <Check
+                className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                strokeWidth={3}
+                aria-hidden
+              />
+              <span>{t("auth.register.codeSentSuccess")}</span>
+            </p>
+          )}
+
+          {/* 6-digit Code Input */}
+          <div>
+            <label htmlFor="verification_code" className={`${labelCls} text-center`}>
+              {t("auth.register.code")}
+            </label>
+            <input
+              id="verification_code"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="one-time-code"
+              autoFocus
+              maxLength={6}
+              value={verificationCode}
+              onChange={(e) => {
+                const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setVerificationCode(clean);
+                if (codeError) setCodeError("");
+              }}
+              placeholder={t("auth.register.codePlaceholder")}
+              className={`${inputCls} text-center text-2xl font-extrabold tracking-[0.4em] placeholder:tracking-[0.4em] sm:tracking-[0.5em] sm:placeholder:tracking-[0.5em]`}
+            />
+            {codeError && (
+              <p className={`${fieldErrorCls} text-center`} role="alert">
+                {codeError}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <AuthSubmitButton
+              busy={busy}
+              disabled={verificationCode.length !== 6}
+              className="w-full"
+            >
+              {t("auth.register.step2Btn")}
+            </AuthSubmitButton>
+
+            <div className="flex items-center justify-center">
+              <button
+                type="button"
+                onClick={handleResendCode}
+                disabled={countdown > 0 || busy}
+                className={`flex cursor-pointer items-center gap-1.5 py-2 text-sm font-bold transition-colors duration-200 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:text-orange-300 ${bodyCls}`}
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`}
+                  aria-hidden
+                />
+                {countdown > 0
+                  ? t("auth.register.resendIn", { seconds: countdown })
+                  : t("auth.register.resend")}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {step === 1 && (
+        <p className={`mt-6 text-sm ${bodyCls}`}>
+          {t("auth.register.haveAccount")}{" "}
+          <Link href="/auth/login" className={linkCls}>
+            {t("auth.register.signIn")}
+          </Link>
+        </p>
+      )}
     </AuthShell>
   );
 }

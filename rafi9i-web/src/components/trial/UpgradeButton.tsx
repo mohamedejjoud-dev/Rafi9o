@@ -2,12 +2,13 @@
  * Rafi9i — Upgrade button: Premium is paid by bank transfer over WhatsApp.
  * Opens a prefilled WhatsApp chat and records a pending request that an
  * admin approves once the transfer is verified.
+ * Space treatment: rf-btn-std pill, orange primary / hairline outline.
  */
 "use client";
 
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RF } from "@/components/design/space";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -18,7 +19,6 @@ import type { TrialStatus } from "@/lib/types";
 export default function UpgradeButton({
   className = "",
   label,
-  size,
   variant,
   onRequested,
 }: {
@@ -31,15 +31,14 @@ export default function UpgradeButton({
   const { toast } = useToast();
   const { t, locale } = useI18n();
   const { session } = useSession();
+  const classes = `${RF.btnStd} ${variant === "outline" ? RF.btnOutline : RF.btnOrange} ${className}`;
 
   if (!session) {
     return (
-      <Button asChild size={size} variant={variant} className={`gap-2 ${className}`}>
-        <Link href="/auth/login">
-          <MessageCircle className="h-4 w-4" aria-hidden />
-          {label ?? t("premium.cta.login")}
-        </Link>
-      </Button>
+      <Link href="/auth/login" className={classes}>
+        <MessageCircle className="h-5 w-5" aria-hidden />
+        {label ?? t("premium.cta.login")}
+      </Link>
     );
   }
 
@@ -55,11 +54,15 @@ export default function UpgradeButton({
   };
 
   return (
-    <Button asChild size={size} variant={variant} className={`gap-2 ${className}`}>
-      <a href={whatsAppPremiumUrl(locale, session.user)} target="_blank" rel="noopener noreferrer" onClick={recordRequest}>
-        <MessageCircle className="h-4 w-4" aria-hidden />
-        {label ?? t("premium.cta.whatsapp")}
-      </a>
-    </Button>
+    <a
+      href={whatsAppPremiumUrl(locale, session.user)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={recordRequest}
+      className={classes}
+    >
+      <MessageCircle className="h-5 w-5" aria-hidden />
+      {label ?? t("premium.cta.whatsapp")}
+    </a>
   );
 }

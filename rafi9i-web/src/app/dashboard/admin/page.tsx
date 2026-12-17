@@ -16,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
@@ -24,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
+import { RF } from "@/components/design/space";
 import { formatPremiumDate } from "@/lib/premium";
 import type { AdminSubscriber, AdminSubscriberList, SubscriptionStatus } from "@/lib/types";
 
@@ -42,9 +42,9 @@ const DURATIONS = [
 ] as const;
 
 const STATUS_STYLES: Record<SubscriptionStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300",
-  premium: "border-orange-600 bg-orange-600 text-white",
-  free: "border-stone-200 bg-stone-100 text-stone-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  pending: "bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200",
+  premium: "bg-orange-500 text-[#111613]",
+  free: "border border-[var(--qe-hairline)] text-muted-foreground",
 };
 
 type PendingRemoval = { user: AdminSubscriber; isRejection: boolean } | null;
@@ -127,7 +127,7 @@ export default function AdminPremiumPage() {
 
   const statusBadge = (user: AdminSubscriber) => (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold ${STATUS_STYLES[user.subscription_status]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-extrabold ${STATUS_STYLES[user.subscription_status]}`}
     >
       {user.subscription_status === "pending" && <Clock className="h-3 w-3" aria-hidden />}
       {user.subscription_status === "premium" && <Crown className="h-3 w-3" aria-hidden />}
@@ -139,16 +139,15 @@ export default function AdminPremiumPage() {
     const busy = busyId === user.id;
     if (user.subscription_status === "premium") {
       return (
-        <Button
-          variant="outline"
-          size="sm"
+        <button
+          type="button"
           disabled={busy}
           onClick={() => setRemoval({ user, isRejection: false })}
-          className="min-h-11 gap-1.5 text-red-700 hover:bg-red-50 hover:text-red-800 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-5 text-sm font-extrabold text-red-700 hover:border-red-400 disabled:opacity-60 dark:text-red-300"
         >
           <UserX className="h-4 w-4" aria-hidden />
           {t("admin.deactivate")}
-        </Button>
+        </button>
       );
     }
     return (
@@ -161,7 +160,7 @@ export default function AdminPremiumPage() {
           value={durations[user.id] ?? 1}
           onChange={(e) => setDurations((d) => ({ ...d, [user.id]: Number(e.target.value) }))}
           disabled={busy}
-          className="min-h-11 rounded-lg border border-stone-300 bg-white px-2 text-sm text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className="min-h-11 cursor-pointer rounded-full border border-[var(--qe-hairline)] bg-transparent px-4 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
         >
           {DURATIONS.map((d) => (
             <option key={d.months} value={d.months}>
@@ -169,20 +168,24 @@ export default function AdminPremiumPage() {
             </option>
           ))}
         </select>
-        <Button size="sm" disabled={busy} onClick={() => activate(user)} className="min-h-11 gap-1.5">
-          <Check className="h-4 w-4" aria-hidden />
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => activate(user)}
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-[#111613] px-5 text-sm font-extrabold text-[#f5f6f3] hover:bg-orange-600 disabled:opacity-60 dark:bg-[#f5f6f3] dark:text-[#0e130f] dark:hover:bg-orange-500"
+        >
+          <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
           {t("admin.activate")}
-        </Button>
+        </button>
         {user.subscription_status === "pending" && (
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             disabled={busy}
             onClick={() => setRemoval({ user, isRejection: true })}
-            className="min-h-11 text-stone-600 dark:text-slate-300"
+            className="min-h-11 cursor-pointer px-2 text-sm font-extrabold text-muted-foreground transition-colors duration-200 hover:text-red-600 disabled:opacity-60 dark:hover:text-red-400"
           >
             {t("admin.reject")}
-          </Button>
+          </button>
         )}
       </div>
     );
@@ -199,15 +202,15 @@ export default function AdminPremiumPage() {
   const pagination = data?.pagination;
 
   return (
-    <div className="space-y-6">
+    <div>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900 dark:text-white">{t("admin.title")}</h1>
-          <p className="mt-1 text-sm text-stone-600 dark:text-slate-400">{t("admin.subtitle")}</p>
+          <h2 className={`${RF.h2} text-foreground`}>{t("admin.title")}</h2>
+          <p className={`${RF.lead} mt-3 max-w-xl text-muted-foreground`}>{t("admin.subtitle")}</p>
         </div>
         {data && data.pending_count > 0 && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1.5 text-sm font-extrabold text-[#111613]"
             aria-live="polite"
           >
             <Clock className="h-4 w-4" aria-hidden />
@@ -216,8 +219,8 @@ export default function AdminPremiumPage() {
         )}
       </header>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={t("admin.col.status")}>
+      <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className={`flex flex-wrap gap-x-8 gap-y-1 border-b ${RF.hairline}`} role="group" aria-label={t("admin.col.status")}>
           {FILTERS.map((f) => {
             const active = status === f.value;
             return (
@@ -229,98 +232,104 @@ export default function AdminPremiumPage() {
                   setStatus(f.value);
                   setPage(1);
                 }}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
+                className={`qe-press relative cursor-pointer pb-3 pt-1 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
                   active
-                    ? "border-orange-500/40 bg-orange-100 font-bold text-orange-900 dark:bg-orange-950 dark:text-orange-200"
-                    : "border-stone-200 bg-white font-medium text-stone-600 hover:border-orange-300 hover:text-orange-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300"
                 }`}
               >
                 {t(f.key)}
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange-500 transition-transform duration-200 rtl:origin-right ${
+                    active ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
               </button>
             );
           })}
         </div>
         <div className="sm:w-72">
-          <label htmlFor="admin-search" className="mb-1 block text-xs font-semibold text-stone-600 dark:text-slate-400">
+          <label htmlFor="admin-search" className="mb-1 block text-sm font-extrabold text-foreground">
             {t("admin.search")}
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
+            <Search className="pointer-events-none absolute start-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input
               id="admin-search"
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-stone-300 bg-white ps-9 pe-3 text-sm text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="w-full border-b-2 border-[#7d8a72] bg-transparent py-3 pe-3 ps-7 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 focus:border-orange-500 dark:border-[#4f6049]"
             />
           </div>
         </div>
       </div>
 
-      {loading && <PageLoader message={t("premium.loading")} />}
+      {loading && <div className="mt-10"><PageLoader message={t("premium.loading")} /></div>}
 
-      {!loading && error && <ErrorState description={error} onRetry={load} />}
+      {!loading && error && <div className="mt-10"><ErrorState description={error} onRetry={load} /></div>}
 
-      {!loading && !error && items.length === 0 && <EmptyState icon={Users} title={t("admin.empty")} />}
+      {!loading && !error && items.length === 0 && <div className="mt-10"><EmptyState icon={Users} title={t("admin.empty")} /></div>}
 
       {!loading && !error && items.length > 0 && (
         <>
           {/* Mobile: cards */}
-          <ul className="space-y-3 md:hidden">
+          <ul className="mt-8 md:hidden">
             {items.map((user) => (
               <li
                 key={user.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4  dark:border-slate-800 dark:bg-slate-900"
+                className={`${RF.row} border-b ${RF.hairline}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-stone-900 dark:text-white">{user.name}</p>
-                    <p className="truncate text-sm text-stone-500 dark:text-slate-400">{user.email}</p>
+                    <p className="truncate text-[1.0625rem] font-extrabold leading-snug text-foreground">{user.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                   </div>
                   {statusBadge(user)}
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <dl className="mt-4 grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <dt className="text-stone-500 dark:text-slate-400">{t("admin.col.requested")}</dt>
-                    <dd className="font-medium text-stone-800 dark:text-slate-200">
+                    <dt className="text-muted-foreground">{t("admin.col.requested")}</dt>
+                    <dd className="font-medium text-foreground">
                       {formatPremiumDate(user.premium_requested_at, locale)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-stone-500 dark:text-slate-400">{t("admin.col.expires")}</dt>
-                    <dd className="font-medium text-stone-800 dark:text-slate-200">{expiresLabel(user)}</dd>
+                    <dt className="text-muted-foreground">{t("admin.col.expires")}</dt>
+                    <dd className="font-medium text-foreground">{expiresLabel(user)}</dd>
                   </div>
                 </dl>
-                <div className="mt-3">{actions(user)}</div>
+                <div className="mt-5">{actions(user)}</div>
               </li>
             ))}
           </ul>
 
           {/* Desktop: table */}
-          <div className="hidden overflow-x-auto rounded-2xl border border-stone-200 bg-white  md:block dark:border-slate-800 dark:bg-slate-900">
+          <div className="mt-8 hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wide text-stone-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+              <thead className={`border-b-2 border-foreground text-xs font-extrabold text-muted-foreground`}>
                 <tr>
-                  <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.col.user")}</th>
-                  <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.col.status")}</th>
-                  <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.col.requested")}</th>
-                  <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.col.expires")}</th>
-                  <th scope="col" className="px-4 py-3 text-start font-semibold">{t("admin.col.actions")}</th>
+                  <th scope="col" className="px-4 py-3 text-start font-extrabold first:ps-0">{t("admin.col.user")}</th>
+                  <th scope="col" className="px-4 py-3 text-start font-extrabold first:ps-0">{t("admin.col.status")}</th>
+                  <th scope="col" className="px-4 py-3 text-start font-extrabold first:ps-0">{t("admin.col.requested")}</th>
+                  <th scope="col" className="px-4 py-3 text-start font-extrabold first:ps-0">{t("admin.col.expires")}</th>
+                  <th scope="col" className="px-4 py-3 text-start font-extrabold first:ps-0">{t("admin.col.actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
+              <tbody>
                 {items.map((user) => (
-                  <tr key={user.id} className={user.subscription_status === "pending" ? "bg-amber-50/40 dark:bg-amber-950/10" : ""}>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-stone-900 dark:text-white">{user.name}</p>
-                      <p className="text-xs text-stone-500 dark:text-slate-400">{user.email}</p>
+                  <tr key={user.id} className={`border-b ${RF.hairline} ${user.subscription_status === "pending" ? "bg-orange-50/60 dark:bg-orange-950/20" : ""}`}>
+                    <td className="px-4 py-5 first:ps-0">
+                      <p className="font-extrabold text-foreground">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
                     </td>
-                    <td className="px-4 py-3">{statusBadge(user)}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-stone-700 dark:text-slate-300">
+                    <td className="px-4 py-5 first:ps-0">{statusBadge(user)}</td>
+                    <td className="whitespace-nowrap px-4 py-5 text-muted-foreground">
                       {formatPremiumDate(user.premium_requested_at, locale)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-stone-700 dark:text-slate-300">{expiresLabel(user)}</td>
-                    <td className="px-4 py-3">{actions(user)}</td>
+                    <td className="whitespace-nowrap px-4 py-5 text-muted-foreground">{expiresLabel(user)}</td>
+                    <td className="px-4 py-5 first:ps-0">{actions(user)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -328,21 +337,26 @@ export default function AdminPremiumPage() {
           </div>
 
           {pagination && pagination.last_page > 1 && (
-            <nav className="flex items-center justify-between gap-3" aria-label={t("admin.page")}>
-              <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="min-h-11">
+            <nav className="mt-8 flex items-center justify-between gap-3" aria-label={t("admin.page")}>
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+                className={`${RF.btnStd} ${RF.btnOutline} cursor-pointer disabled:opacity-50`}
+              >
                 {t("admin.prev")}
-              </Button>
-              <span className="text-sm text-stone-600 dark:text-slate-400">
+              </button>
+              <span className="qe-numeral text-sm text-muted-foreground">
                 {t("admin.page")} {pagination.current_page} / {pagination.last_page}
               </span>
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 disabled={page >= pagination.last_page}
                 onClick={() => setPage((p) => p + 1)}
-                className="min-h-11"
+                className={`${RF.btnStd} ${RF.btnOutline} cursor-pointer disabled:opacity-50`}
               >
                 {t("admin.next")}
-              </Button>
+              </button>
             </nav>
           )}
         </>

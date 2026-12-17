@@ -1,9 +1,10 @@
 /**
- * Rafi9i — Live trial countdown (Developer 2)
+ * Rafi9i — Live trial countdown: space stat-strip numerals on ink rules.
  */
 "use client";
 
 import { useEffect, useState } from "react";
+import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
 
 function getRemaining(expiresAt: string): { d: number; h: number; m: number; s: number } | null {
@@ -32,7 +33,7 @@ export default function TrialCountdown({ expiresAt }: { expiresAt: string }) {
 
   if (!remaining) {
     return (
-      <p className="text-sm font-semibold text-red-600 dark:text-red-400" role="timer">
+      <p className="text-sm font-extrabold text-red-600 dark:text-red-400" role="timer">
         {t("pub.countdown.expired")}
       </p>
     );
@@ -47,16 +48,18 @@ export default function TrialCountdown({ expiresAt }: { expiresAt: string }) {
 
   return (
     <div role="timer" aria-label={t("pub.countdown.aria")}>
-      <div className="flex gap-2">
+      <div className="flex gap-x-8 sm:gap-x-12" dir="ltr">
         {boxes.map((b) => (
-          <div
-            key={b.label}
-            className="flex min-w-[64px] flex-col items-center rounded-xl border border-orange-200 bg-card px-3 py-2  dark:border-orange-900/50"
-          >
-            <span className="text-xl font-bold tabular-nums text-foreground" aria-label={`${b.value} ${b.label}`}>
+          <div key={b.label} className="border-t-2 border-foreground pt-4">
+            <span
+              className={`${RF.numLg} block text-foreground`}
+              aria-label={`${b.value} ${b.label}`}
+            >
               {pad(b.value)}
             </span>
-            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{b.label}</span>
+            <span className="mt-2 block text-xs font-extrabold text-muted-foreground">
+              {b.label}
+            </span>
           </div>
         ))}
       </div>

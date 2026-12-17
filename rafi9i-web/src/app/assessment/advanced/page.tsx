@@ -7,12 +7,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Crown, Eye, Lock, RefreshCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Lock, RefreshCcw } from "lucide-react";
 import AssessmentFlow from "@/components/assessment/AssessmentFlow";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { RF } from "@/components/design/space";
+import RafiLogo from "@/components/ui/RafiLogo";
 import DemoBadge from "@/components/shared/DemoBadge";
 import { api, demoBackend } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
@@ -64,25 +64,28 @@ export default function AdvancedAssessmentPage() {
   /* Access gate: Premium Preview required for the advanced assessment */
   if (trial && !isPremiumAccess(trial)) {
     return (
-      <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-10">
-        <div className="mx-auto max-w-xl text-center">
-          <FoxGuide
-            stage="trial"
-            mood="encouraging"
-            compact
-            message={t("asm.adv.gate")}
-          />
-          <h1 className="mt-5 flex items-center justify-center gap-2 text-xl font-bold text-foreground">{t("premium.locked")}<Lock className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden /></h1>
-          <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-            <Button asChild className="gap-2">
-              <Link href="/trial">
-                <Crown className="h-4 w-4" aria-hidden />
-                {t("ai.locked.cta")}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/results/free">{t("asm.adv.reviewFree")}</Link>
-            </Button>
+      <main>
+        <div className={`qe-rise mx-auto w-full max-w-3xl px-4 text-center sm:px-6 ${RF.pagepad}`}>
+          <span className="qe-mood-happy inline-flex" aria-hidden>
+            <RafiLogo iconOnly size={112} className="h-28 w-28" />
+          </span>
+          <h1 className={`${RF.h2} mt-6 flex items-center justify-center gap-3 text-foreground`}>
+            {t("premium.locked")}
+            <Lock className="h-6 w-6 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-muted-foreground">{t("asm.adv.gate")}</p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
+            <Link href="/trial" className={`${RF.btnStd} ${RF.btnOrange}`}>
+              {t("ai.locked.cta")}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+            </Link>
+            <Link
+              href="/results/free"
+              className="group inline-flex min-h-11 items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+            >
+              <span className="border-b-2 border-orange-500 pb-0.5">{t("asm.adv.reviewFree")}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+            </Link>
           </div>
         </div>
       </main>
@@ -90,8 +93,9 @@ export default function AdvancedAssessmentPage() {
   }
 
   return (
-    <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-8">
-      <div className="mx-auto max-w-3xl">
+    <main>
+      {/* Space rf-focus (48rem) + rf-pagepad */}
+      <div className={`mx-auto w-full max-w-3xl px-4 sm:px-6 ${RF.pagepad}`}>
         <div className="mb-4 flex justify-end">
           <DemoBadge />
         </div>
@@ -119,23 +123,26 @@ export default function AdvancedAssessmentPage() {
         )}
 
         {overview && overview.completed && (
-          <div className="mx-auto max-w-2xl">
-            <FoxGuide
-              stage="assessment"
-              mood="celebrating"
-              message={t("asm.adv.done")}
-            />
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Button asChild className="flex-1 gap-2">
-                <Link href="/results/premium">
-                  <Eye className="h-4 w-4" aria-hidden />
-                  {t("asm.adv.viewResult")}
-                </Link>
-              </Button>
-              <Button variant="outline" className="flex-1 gap-2" onClick={() => setOverview({ ...overview, completed: false })}>
+          <div className="qe-rise pb-28 pt-4 text-center sm:pt-8">
+            <span className="qe-mood-celebrate inline-flex" aria-hidden>
+              <RafiLogo iconOnly size={112} className="h-28 w-28" />
+            </span>
+            <h1 className={`${RF.h2} mx-auto mt-6 max-w-xl text-foreground`}>
+              {t("asm.adv.done")}
+            </h1>
+            <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
+              <Link href="/results/premium" className={`${RF.btnStd} ${RF.btnInk}`}>
+                {t("asm.adv.viewResult")}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOverview({ ...overview, completed: false })}
+                className="group inline-flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+              >
+                <span className="border-b-2 border-orange-500 pb-0.5">{t("asm.redo")}</span>
                 <RefreshCcw className="h-4 w-4" aria-hidden />
-                {t("asm.redo")}
-              </Button>
+              </button>
             </div>
           </div>
         )}

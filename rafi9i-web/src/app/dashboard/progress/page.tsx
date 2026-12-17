@@ -1,16 +1,17 @@
 /**
- * Rafi9i — Dashboard · Progress (Developer 2)
- * Overall progress, resource completion, soft-skill activity completion,
- * roadmap completion + a simple activity chart.
+ * Rafi9i — Dashboard · Progress. Space composition: category bars with
+ * big orange numerals beside Rafi's message; overall as a big numeral.
+ * Data and calculations unchanged.
  */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Compass, Sparkles, TrendingUp, UserRound } from "lucide-react";
-import DemoBadge from "@/components/shared/DemoBadge";
+import { BarChart3, Heart } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import { ScoreBar, ScoreRing } from "@/components/shared/ScoreBar";
+import FoxGuide from "@/components/fox/FoxGuide";
+import { RateBar, TextActionLink, pick } from "@/components/dashboard/DashboardUI";
+import { RF } from "@/components/design/space";
 import dynamic from "next/dynamic";
 
 /* recharts is heavy: load the chart after the page content. */
@@ -28,7 +29,7 @@ import type { DashboardData, LatestResult } from "@/lib/types";
 export default function ProgressPage() {
   const { session, loading } = useRequireAuth();
   const store = useAssessmentStore();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [latest, setLatest] = useState<LatestResult | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [error, setError] = useState("");
@@ -62,10 +63,10 @@ export default function ProgressPage() {
       ? Math.round((premium.roadmap.filter((r) => r.completed).length / Math.max(1, premium.roadmap.length)) * 100)
       : 0;
     return [
-      { icon: UserRound, labelKey: "dsh.prog.cat.profile", value: dashboard?.profileCompletion ?? 0 },
-      { icon: BookOpen, labelKey: "dsh.prog.cat.resources", value: resources },
-      { icon: Sparkles, labelKey: "dsh.prog.cat.soft", value: softSkills },
-      { icon: Compass, labelKey: "dsh.prog.cat.roadmap", value: roadmap },
+      { labelKey: "dsh.prog.cat.profile", value: dashboard?.profileCompletion ?? 0 },
+      { labelKey: "dsh.prog.cat.resources", value: resources },
+      { labelKey: "dsh.prog.cat.soft", value: softSkills },
+      { labelKey: "dsh.prog.cat.roadmap", value: roadmap },
     ];
   }, [latest, dashboard, store.completedSoftSkillActions, store.weeklyChallengeCompleted]);
 
@@ -75,60 +76,85 @@ export default function ProgressPage() {
   if (error || !dashboard) {
     return (
       <div className="py-6">
-        <ErrorState description={error ? t(error) : t("dsh.dataUnavailable")} onRetry={() => window.location.reload()} />
+        <ErrorState
+          description={error ? t(error) : t("dsh.dataUnavailable")}
+          onRetry={() => window.location.reload()}
+        />
       </div>
     );
   }
 
   const overall = Math.round(categories.reduce((acc, c) => acc + c.value, 0) / categories.length);
+  const summary = `${t("dsh.prog.streakLabel")} ${t("dsh.prog.streakDays", {
+    count: dashboard.streak,
+  })} · ${t("dsh.prog.summaryRest", {
+    resources: dashboard.completedResources,
+    roadmap: dashboard.roadmapProgress,
+  })}`;
 
   return (
-    <div className="space-y-6 pb-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-3 text-xl font-bold text-foreground">
-            <span className="rafi-icon-chip">
-              <TrendingUp className="h-5 w-5" aria-hidden />
-            </span>
-            {t("dash.progress")}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("dsh.prog.subtitle")}</p>
-        </div>
-        <DemoBadge />
-      </header>
+    <div>
+      <h2 className="sr-only">{t("dash.progress")}</h2>
+      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.prog.subtitle")}</p>
 
-      <section className="flex flex-col items-center gap-4 rounded-2xl border border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 p-6  sm:flex-row dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30">
-        <ScoreRing value={overall} size={96} />
-        <div className="text-center sm:text-start">
-          <h2 className="text-lg font-bold text-foreground">{t("dsh.prog.overall", { value: overall })}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("dsh.prog.streakLabel")} <strong>{t("dsh.prog.streakDays", { count: dashboard.streak })}</strong> ·{" "}
-            {t("dsh.prog.summaryRest", {
-              resources: dashboard.completedResources,
-              roadmap: dashboard.roadmapProgress,
-            })}
-          </p>
+      {/* Overall */}
+      <section className="mt-12 flex flex-wrap items-end gap-x-12 gap-y-6 border-t-2 border-foreground pt-8">
+        <p className={`${RF.numXl} text-orange-600 dark:text-orange-400`}>{overall}%</p>
+        <div className="min-w-0 flex-1 pb-1">
+          <h2 className={`${RF.h3} text-foreground`}>
+            {t("dsh.prog.overall", { value: overall })}
+          </h2>
+          <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>{summary}</p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="categories">
-        <h2 id="categories" className="text-sm font-bold text-foreground">{t("dsh.prog.byCategory")}</h2>
-        <ul className="mt-4 space-y-4">
-          {categories.map((c) => (
-            <li key={c.labelKey} className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-950/60">
-                <c.icon className="h-4.5 w-4.5 text-orange-600 dark:text-orange-300" aria-hidden />
-              </span>
-              <ScoreBar value={c.value} label={t(c.labelKey)} className="flex-1" highlight={c.value >= 75} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mt-14 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+        <article aria-labelledby="categories">
+          <h2
+            id="categories"
+            className={`${RF.h3} flex items-center gap-2 text-foreground`}
+          >
+            <BarChart3 className="h-5 w-5 text-orange-500" aria-hidden />
+            {t("dsh.prog.byCategory")}
+          </h2>
+          <div className="mt-7 space-y-6">
+            {categories.map((c) => (
+              <div key={c.labelKey}>
+                <div className="flex items-baseline justify-between text-sm font-extrabold text-foreground">
+                  <span>{t(c.labelKey)}</span>
+                  <span className={`${RF.numMd} text-orange-600 dark:text-orange-400`}>
+                    {c.value}%
+                  </span>
+                </div>
+                <RateBar value={c.value} label={t(c.labelKey)} />
+              </div>
+            ))}
+          </div>
+        </article>
 
-      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="activity-chart">
-        <h2 id="activity-chart" className="text-sm font-bold text-foreground">{t("dsh.prog.activity")}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{t("dsh.prog.activityBody")}</p>
-        <div className="mt-3">
+        <article>
+          <h2 className={`${RF.h3} flex items-center gap-2 text-foreground`}>
+            <Heart className="h-5 w-5 text-orange-500" aria-hidden />
+            {pick(locale, "Message de Rafi", "A word from Rafi", "كلمة من رافي")}
+          </h2>
+          <div className="mt-6">
+            <FoxGuide stage="progress" mood="encouraging" message={dashboard.nextAction} />
+          </div>
+          <TextActionLink className="mt-6" href="/agent">
+            {t("nav.agent")}
+          </TextActionLink>
+        </article>
+      </div>
+
+      {/* Activity chart */}
+      <section className={`mt-16 border-t ${RF.hairline} pt-8`} aria-labelledby="activity-chart">
+        <h2 id="activity-chart" className={`${RF.h3} text-foreground`}>
+          {t("dsh.prog.activity")}
+        </h2>
+        <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>
+          {t("dsh.prog.activityBody")}
+        </p>
+        <div className="mt-6">
           <TrendChart data={WEEKLY_ACTIVITY} label={t("dsh.prog.actions")} />
         </div>
       </section>

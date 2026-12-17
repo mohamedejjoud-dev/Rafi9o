@@ -1,19 +1,18 @@
 /**
- * Rafi9i — Dashboard · Roadmap (Developer 2)
- * Four stages, individual tasks, completed/upcoming milestones, updates
- * completion through PATCH /progress/roadmap/{id}.
+ * Rafi9i — Dashboard · Roadmap. Space composition: progress header with
+ * big orange numeral, stacking step cards, ruled milestone columns.
+ * Completion still goes through PATCH /progress/roadmap/{id}.
  */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, CircleDashed, Map } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import DemoBadge from "@/components/shared/DemoBadge";
+import { ArrowRight, Check, CircleDashed } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import RoadmapTasks from "@/components/dashboard/RoadmapTasks";
+import { RateBar } from "@/components/dashboard/DashboardUI";
+import { RF } from "@/components/design/space";
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
@@ -64,85 +63,107 @@ export default function RoadmapPage() {
   const steps: RoadmapStep[] = latest?.kind === "premium" ? latest.result.roadmap : [];
   const done = steps.filter((s) => s.completed);
   const upcoming = steps.filter((s) => !s.completed);
+  const pct = Math.round((done.length / Math.max(1, steps.length)) * 100);
 
   return (
-    <div className="space-y-6 pb-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-3 text-xl font-bold text-foreground">
-            <span className="rafi-icon-chip">
-              <Map className="h-5 w-5" aria-hidden />
-            </span>
-            {t("dsh.road.title")}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("dsh.road.subtitle")}</p>
-        </div>
-        <DemoBadge />
-      </header>
+    <div>
+      <h2 className="sr-only">{t("dsh.road.title")}</h2>
+      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.road.subtitle")}</p>
 
       {steps.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-orange-300 bg-orange-50/60 p-6 text-center dark:border-orange-900/60 dark:bg-orange-950/30">
-          <p className="text-sm font-semibold text-foreground">{t("dsh.road.empty.title")}</p>
-          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">{t("dsh.road.empty.body")}</p>
-          <Button asChild size="sm" className="mt-3 gap-1.5">
-            <Link href="/trial">
-              {t("dsh.road.unlockPremium")} <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
-            </Link>
-          </Button>
+        <div className={`mt-12 border-b ${RF.hairline} py-20 text-center`}>
+          <h2 className={`${RF.h3} text-foreground`}>{t("dsh.road.empty.title")}</h2>
+          <p className={`${RF.small} mx-auto mt-2 max-w-md text-muted-foreground`}>
+            {t("dsh.road.empty.body")}
+          </p>
+          <Link href="/trial" className={`${RF.btnStd} ${RF.btnOrange} mt-7`}>
+            {t("dsh.road.unlockPremium")}
+            <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+          </Link>
         </div>
       ) : (
         <>
           {/* Overall progress */}
-          <div className="rounded-2xl border border-border bg-card p-5 ">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-foreground">{t("dsh.road.overall")}</h2>
-              <span className="text-sm font-bold text-orange-700 dark:text-orange-300">
-                {Math.round((done.length / Math.max(1, steps.length)) * 100)}%
+          <div className="mt-12">
+            <div className="flex items-baseline justify-between text-sm font-extrabold text-muted-foreground">
+              <span>{t("dsh.road.overall")}</span>
+              <span className={`${RF.numMd} text-orange-600 dark:text-orange-400`}>
+                {done.length}/{steps.length} · {pct}%
               </span>
             </div>
-            <Progress value={(done.length / Math.max(1, steps.length)) * 100} className="mt-2.5" />
-            <p className="mt-2 text-xs text-muted-foreground">
+            <RateBar value={pct} label={t("dsh.road.overall")} />
+            <p className={`${RF.small} mt-3 max-w-2xl text-muted-foreground`}>
               {t("dsh.road.milestonesText", { done: done.length, total: steps.length })}
             </p>
           </div>
 
-          {/* Tasks by stage */}
-          <RoadmapTasks steps={steps} onToggle={toggle} />
+          <div className="mt-8">
+            <RoadmapTasks steps={steps} onToggle={toggle} />
+          </div>
 
           {/* Milestones */}
-          <section className="grid gap-4 sm:grid-cols-2" aria-label={t("dsh.road.milestones")}>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 dark:border-emerald-900/50 dark:bg-emerald-950/30">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <section
+            className="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-2"
+            aria-label={t("dsh.road.milestones")}
+          >
+            <article className={`border-t ${RF.hairline} pt-8`}>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+                <Check
+                  className="h-4 w-4 text-orange-600 dark:text-orange-400"
+                  strokeWidth={3}
+                  aria-hidden
+                />
                 {t("dsh.road.reached", { count: done.length })}
               </h2>
               {done.length === 0 ? (
-                <p className="mt-2 text-xs text-muted-foreground">{t("dsh.road.noneReached")}</p>
+                <p className={`${RF.small} mt-3 text-muted-foreground`}>
+                  {t("dsh.road.noneReached")}
+                </p>
               ) : (
-                <ul className="mt-2 space-y-1.5">
+                <ul className="mt-2">
                   {done.map((s) => (
-                    <li key={s.id} className="text-xs text-foreground">✓ {s.title}</li>
+                    <li
+                      key={s.id}
+                      className={`flex items-center gap-3 border-b ${RF.hairline} py-3.5 text-sm font-semibold text-foreground`}
+                    >
+                      <Check
+                        className="h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400"
+                        strokeWidth={3}
+                        aria-hidden
+                      />
+                      {s.title}
+                    </li>
                   ))}
                 </ul>
               )}
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <CircleDashed className="h-4 w-4 text-muted-foreground" aria-hidden />
+            </article>
+            <article className={`border-t ${RF.hairline} pt-8`}>
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+                <CircleDashed className="h-4 w-4" aria-hidden />
                 {t("dsh.road.upcoming", { count: upcoming.length })}
               </h2>
-              <ul className="mt-2 space-y-1.5">
+              <ul className="mt-2">
                 {upcoming.slice(0, 4).map((s) => (
-                  <li key={s.id} className="text-xs text-foreground">• {s.title}</li>
+                  <li
+                    key={s.id}
+                    className={`flex items-center gap-3 border-b ${RF.hairline} py-3.5 text-sm font-semibold text-foreground`}
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" aria-hidden />
+                    {s.title}
+                  </li>
                 ))}
                 {upcoming.length > 4 && (
-                  <li className="text-xs text-muted-foreground">{t("dsh.road.more", { count: upcoming.length - 4 })}</li>
+                  <li className="py-3.5 text-sm font-semibold text-muted-foreground">
+                    {t("dsh.road.more", { count: upcoming.length - 4 })}
+                  </li>
                 )}
                 {upcoming.length === 0 && (
-                  <li className="text-xs text-emerald-700 dark:text-emerald-400">{t("dsh.road.finished")}</li>
+                  <li className="py-3.5 text-sm font-extrabold text-orange-700 dark:text-orange-300">
+                    {t("dsh.road.finished")}
+                  </li>
                 )}
               </ul>
-            </div>
+            </article>
           </section>
         </>
       )}

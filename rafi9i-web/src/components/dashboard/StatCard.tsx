@@ -1,9 +1,12 @@
 /**
- * Rafi9i — Dashboard stat card (Developer 2)
+ * Rafi9i — Dashboard stat: space stat strip item (ink top rule, icon +
+ * label, big display numeral, hint). No card box.
  */
 "use client";
 
+import type { CSSProperties } from "react";
 import CountUp from "@/components/motion/CountUp";
+import { RF } from "@/components/design/space";
 import type { LucideIcon } from "lucide-react";
 
 export default function StatCard({
@@ -11,30 +14,27 @@ export default function StatCard({
   label,
   value,
   hint,
-  accent = false,
+  index = 0,
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
   hint?: string;
-  accent?: boolean;
+  index?: number;
 }) {
   return (
-    <div
-className={`border-t-2 pt-4 ${accent ? "border-orange-500" : "border-foreground"}`}
+    <article
+      className="qe-rise border-t-2 border-foreground pt-5"
+      style={{ "--d": `${index * 0.05}s` } as CSSProperties}
     >
-      <div className="flex items-center gap-2">
-        <span
-className="text-orange-600 dark:text-orange-400"
-        >
-          <Icon className="h-4 w-4" aria-hidden />
-        </span>
-        <p className="text-sm font-semibold text-muted-foreground">{label}</p>
-      </div>
-      <p className="qe-numeral mt-2.5 text-4xl text-foreground">
+      <p className="flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+        <Icon className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />
+        {label}
+      </p>
+      <p className={`${RF.numLg} mt-2 text-foreground`}>
         <CountUp value={value} />
       </p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+      {hint && <p className="mt-2 text-xs font-semibold text-muted-foreground">{hint}</p>}
+    </article>
   );
 }

@@ -5,12 +5,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, RefreshCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, RefreshCcw } from "lucide-react";
 import AssessmentFlow from "@/components/assessment/AssessmentFlow";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { RF } from "@/components/design/space";
+import RafiLogo from "@/components/ui/RafiLogo";
 import { api, demoBackend } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useAssessmentStore } from "@/lib/assessment-store";
@@ -55,8 +55,9 @@ export default function BasicAssessmentPage() {
   if (loading || !session) return <PageLoader message={t("asm.loadingSpace")} />;
 
   return (
-    <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-8">
-      <div className="mx-auto max-w-3xl">
+    <main>
+      {/* Space rf-focus (48rem) + rf-pagepad */}
+      <div className={`mx-auto w-full max-w-3xl px-4 sm:px-6 ${RF.pagepad}`}>
         {fetching && <PageLoader message={t("asm.basic.preparing")} />}
 
         {!fetching && error && (
@@ -72,23 +73,26 @@ export default function BasicAssessmentPage() {
         )}
 
         {!fetching && !error && overview && overview.completed && (
-          <div className="mx-auto max-w-2xl">
-            <FoxGuide
-              stage="assessment"
-              mood="celebrating"
-              message={t("asm.basic.done")}
-            />
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Button asChild className="flex-1 gap-2">
-                <Link href="/results/free">
-                  <Eye className="h-4 w-4" aria-hidden />
-                  {t("asm.basic.viewResult")}
-                </Link>
-              </Button>
-              <Button variant="outline" className="flex-1 gap-2" onClick={() => setOverview({ ...overview, completed: false })}>
+          <div className="qe-rise pb-28 pt-4 text-center sm:pt-8">
+            <span className="qe-mood-celebrate inline-flex" aria-hidden>
+              <RafiLogo iconOnly size={112} className="h-28 w-28" />
+            </span>
+            <h1 className={`${RF.h2} mx-auto mt-6 max-w-xl text-foreground`}>
+              {t("asm.basic.done")}
+            </h1>
+            <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
+              <Link href="/results/free" className={`${RF.btnStd} ${RF.btnInk}`}>
+                {t("asm.basic.viewResult")}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOverview({ ...overview, completed: false })}
+                className="group inline-flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+              >
+                <span className="border-b-2 border-orange-500 pb-0.5">{t("asm.redo")}</span>
                 <RefreshCcw className="h-4 w-4" aria-hidden />
-                {t("asm.redo")}
-              </Button>
+              </button>
             </div>
           </div>
         )}

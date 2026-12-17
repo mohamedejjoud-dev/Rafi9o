@@ -1,15 +1,13 @@
 /**
- * Rafi9i — Dashboard · Settings (Developer 2)
- * Name, email, preferred language, logout, delete-account placeholder.
+ * Rafi9i — Dashboard · Settings. Space composition: two columns,
+ * underline inputs, ruled session/danger rows. Save, logout and the
+ * delete placeholder logic are unchanged.
  */
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LogOut, Save, Settings as SettingsIcon, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Loader2, LogOut, Trash2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -17,9 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import DemoBadge from "@/components/shared/DemoBadge";
 import PageLoader from "@/components/shared/PageLoader";
 import FoxGuide from "@/components/fox/FoxGuide";
+import { pick } from "@/components/dashboard/DashboardUI";
+import { RF } from "@/components/design/space";
 import { api } from "@/lib/api";
 import { logout, updateSessionUser, useRequireAuth } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
@@ -33,11 +32,16 @@ const LANGUAGE_LABELS: Record<AppLanguage, string> = {
   en: "English",
 };
 
+/* Space auth/settings field treatment: underline inputs, extrabold labels. */
+const inputCls =
+  "w-full border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 placeholder:text-muted-foreground focus:border-orange-500 dark:border-[#4f6049]";
+const labelCls = "mb-1 block text-sm font-extrabold text-foreground";
+
 export default function SettingsPage() {
   const { session, loading } = useRequireAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [name, setName] = useState("");
   const [language, setLanguage] = useState<AppLanguage>("fr");
@@ -75,96 +79,134 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-3 text-xl font-bold text-foreground">
-            <span className="rafi-icon-chip">
-              <SettingsIcon className="h-5 w-5" aria-hidden />
-            </span>
-            {t("dash.settings")}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("dsh.set.subtitle")}</p>
-        </div>
-        <DemoBadge />
-      </header>
+    <div>
+      <h2 className="sr-only">{t("dash.settings")}</h2>
+      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.set.subtitle")}</p>
+      <div className="mt-8">
+        <FoxGuide stage="dashboard" mood="neutral" compact message={t("dsh.set.fox")} />
+      </div>
 
-      <FoxGuide
-        stage="dashboard"
-        mood="neutral"
-        compact
-        message={t("dsh.set.fox")}
-      />
-
-      {/* Profile form */}
-      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="profile-settings">
-        <h2 id="profile-settings" className="text-sm font-bold text-foreground">{t("dsh.set.profile")}</h2>
-        <div className="mt-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="settings-name">{t("dsh.set.fullName")}</Label>
-            <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+        {/* Profile form */}
+        <article aria-labelledby="profile-settings">
+          <h2 id="profile-settings" className={`${RF.h3} text-foreground`}>
+            {pick(locale, "Profil", "Profile", "الملف الشخصي")}
+          </h2>
+          <div className="mt-7 space-y-7">
+            <div>
+              <label htmlFor="settings-name" className={labelCls}>
+                {t("dsh.set.fullName")}
+              </label>
+              <input
+                id="settings-name"
+                className={inputCls}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+              />
+            </div>
+            <div>
+              <label htmlFor="settings-email" className={labelCls}>
+                {t("dsh.set.email")}
+              </label>
+              <input
+                id="settings-email"
+                className={`${inputCls} opacity-75`}
+                value={session.user.email}
+                disabled
+                dir="ltr"
+                aria-describedby="email-note"
+              />
+              <p id="email-note" className="mt-2 text-xs font-semibold text-muted-foreground">
+                {t("dsh.set.emailNote")}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="settings-language" className={labelCls}>
+                {t("dsh.set.language")}
+              </label>
+              <Select value={language} onValueChange={(v) => setLanguage(v as AppLanguage)}>
+                <SelectTrigger
+                  id="settings-language"
+                  aria-label={t("dsh.set.languageAria")}
+                  className="h-auto w-full rounded-none border-0 border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground shadow-none focus-visible:border-orange-500 focus-visible:ring-0 dark:border-[#4f6049] dark:bg-transparent"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(LANGUAGE_LABELS) as AppLanguage[]).map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {LANGUAGE_LABELS[l]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                {t("dsh.set.languageNote")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={save}
+              disabled={saving}
+              aria-busy={saving}
+              className={`${RF.btnStd} ${RF.btnOrange} cursor-pointer disabled:opacity-60`}
+            >
+              {saving && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
+              {t("dsh.set.save")}
+            </button>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="settings-email">{t("dsh.set.email")}</Label>
-            <Input id="settings-email" value={session.user.email} disabled dir="ltr" aria-describedby="email-note" />
-            <p id="email-note" className="text-[11px] text-muted-foreground">{t("dsh.set.emailNote")}</p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="settings-language">{t("dsh.set.language")}</Label>
-            <Select value={language} onValueChange={(v) => setLanguage(v as AppLanguage)}>
-              <SelectTrigger id="settings-language" aria-label={t("dsh.set.languageAria")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(LANGUAGE_LABELS) as AppLanguage[]).map((l) => (
-                  <SelectItem key={l} value={l}>
-                    {LANGUAGE_LABELS[l]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[11px] text-muted-foreground">{t("dsh.set.languageNote")}</p>
-          </div>
-          <Button onClick={save} disabled={saving} className="gap-2">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
-            {t("dsh.set.save")}
-          </Button>
-        </div>
-      </section>
+        </article>
 
-      {/* Session */}
-      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="session-settings">
-        <h2 id="session-settings" className="text-sm font-bold text-foreground">{t("dsh.set.session")}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t("dsh.set.connectedAs")} <strong className="text-foreground">{session.user.email}</strong>.
-        </p>
-        <Button variant="outline" onClick={doLogout} className="mt-3 gap-2">
-          <LogOut className="h-4 w-4 rtl:rotate-180" aria-hidden />
-          {t("dsh.set.logout")}
-        </Button>
-      </section>
+        <article>
+          <h2 className={`${RF.h3} text-foreground`}>{t("dash.settings")}</h2>
 
-      {/* Danger zone */}
-      <section
-        className="rounded-2xl border border-red-200 bg-red-50/50 p-5 dark:border-red-900/50 dark:bg-red-950/30"
-        aria-labelledby="danger-zone"
-      >
-        <h2 id="danger-zone" className="text-sm font-bold text-red-800 dark:text-red-300">{t("dsh.set.danger")}</h2>
-        <p className="mt-1 text-xs leading-relaxed text-red-700 dark:text-red-300/90">{t("dsh.set.dangerBody")}</p>
-        <Button
-          variant="destructive"
-          className="mt-3 gap-2"
-          onClick={() =>
-            toast({
-              title: t("dsh.comingSoon"),
-              description: t("dsh.set.deleteSoonBody"),
-            })
-          }
-        >
-          <Trash2 className="h-4 w-4" aria-hidden />
-          {t("dsh.set.delete")}
-        </Button>
-      </section>
+          {/* Session */}
+          <section className="mt-7" aria-labelledby="session-settings">
+            <h3 id="session-settings" className="text-sm font-extrabold text-foreground">
+              {t("dsh.set.session")}
+            </h3>
+            <p className={`${RF.small} mt-2 text-muted-foreground`}>
+              {t("dsh.set.connectedAs")}{" "}
+              <strong className="text-foreground">{session.user.email}</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={doLogout}
+              className={`${RF.btnStd} ${RF.btnOutline} mt-5 cursor-pointer`}
+            >
+              <LogOut className="h-5 w-5 rtl:rotate-180" aria-hidden />
+              {t("dsh.set.logout")}
+            </button>
+          </section>
+
+          {/* Danger zone */}
+          <section
+            className={`mt-10 border-t ${RF.hairline} pt-7`}
+            aria-labelledby="danger-zone"
+          >
+            <h3 id="danger-zone" className="text-sm font-extrabold text-red-700 dark:text-red-300">
+              {t("dsh.set.danger")}
+            </h3>
+            <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
+              {t("dsh.set.dangerBody")}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                toast({
+                  title: t("dsh.comingSoon"),
+                  description: t("dsh.set.deleteSoonBody"),
+                })
+              }
+              className="mt-3 inline-flex cursor-pointer items-center gap-2 py-2 text-sm font-extrabold text-red-700 transition-colors duration-200 hover:text-red-500 dark:text-red-300"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+              {t("dsh.set.delete")}
+            </button>
+          </section>
+        </article>
+      </div>
     </div>
   );
 }

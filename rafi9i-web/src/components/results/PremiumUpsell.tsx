@@ -1,12 +1,15 @@
 /**
- * Rafi9i — Premium call-to-action (paid via WhatsApp, verified by an admin)
+ * Rafi9i — Premium call-to-action (paid via WhatsApp, verified by an admin).
+ * Space ResultsPage premium panel: ink rf-panel, rf-h2 title, orange
+ * pill with the price, fox anchored to the panel's bottom edge.
+ * The benefit list is the web's real offer copy, kept on-panel.
  */
 "use client";
 
 import Link from "next/link";
-import { Check, Crown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { ArrowRight, Check } from "lucide-react";
+import { RF } from "@/components/design/space";
+import RafiLogo from "@/components/ui/RafiLogo";
 import { useI18n } from "@/lib/i18n";
 
 const BENEFITS = [
@@ -23,32 +26,45 @@ export default function PremiumUpsell({ className = "" }: { className?: string }
 
   return (
     <section
-      className={`overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-5 dark:border-orange-900/50 dark:from-orange-950/40 dark:via-card dark:to-amber-950/30  sm:p-6 ${className}`}
+      className={`${RF.panel} ${RF.panelBg} relative overflow-hidden ${className}`}
       aria-labelledby="premium-upsell-title"
     >
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <FoxGuide stage="trial" mood="encouraging" compact message={t("ai.locked.text")} />
-        <div className="flex-1">
-          <h2 id="premium-upsell-title" className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <Crown className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden />
-            {t("premium.page.title")} · {t("premium.price")}
+      <div className="relative flex items-end gap-4 sm:gap-8">
+        <div className="min-w-0 flex-1">
+          <h2 id="premium-upsell-title" className={`${RF.h2} ${RF.onPanelHeading} max-w-xl`}>
+            {t("premium.title")}
           </h2>
-          <ul className="mt-3 space-y-1.5">
+          <p className={`mt-3 max-w-xl text-sm leading-relaxed ${RF.onPanelDim}`}>
+            {t("premium.description")}
+          </p>
+          <ul className="mt-6 grid max-w-xl gap-x-10 gap-y-2.5 sm:grid-cols-2">
             {BENEFITS.map((key) => (
-              <li key={key} className="flex items-start gap-2 text-sm text-foreground">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
+              <li key={key} className={`flex items-start gap-2 text-sm font-semibold ${RF.onPanel}`}>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" strokeWidth={3} aria-hidden />
                 {t(key)}
               </li>
             ))}
           </ul>
-          <Button asChild className="mt-4 gap-2">
-            <Link href="/trial">
-              <Crown className="h-4 w-4" aria-hidden />
-              {t("ai.locked.cta")}
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Link href="/pricing" className={`${RF.btnStd} ${RF.btnOrange}`}>
+              {t("pricing.home.premium.button")} · {t("premium.price")}
             </Link>
-          </Button>
-          <p className="mt-2 text-[11px] text-muted-foreground">{t("premium.step3.text")}</p>
+            <Link
+              href="/trial"
+              className={`group inline-flex items-center gap-2 py-2 text-sm font-extrabold ${RF.onPanel} transition-colors duration-200 hover:text-orange-300`}
+            >
+              <span className="border-b-2 border-orange-500 pb-0.5">{t("ai.locked.cta")}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                aria-hidden
+              />
+            </Link>
+          </div>
+          <p className={`mt-4 text-xs font-semibold ${RF.onPanelMuted}`}>{t("premium.step3.text")}</p>
         </div>
+        <span className="pointer-events-none -mb-12 shrink-0 self-end sm:-mb-16" aria-hidden>
+          <RafiLogo iconOnly size={224} className="h-32 w-32 sm:h-48 sm:w-48" />
+        </span>
       </div>
     </section>
   );

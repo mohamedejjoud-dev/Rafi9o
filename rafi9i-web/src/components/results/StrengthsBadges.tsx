@@ -1,19 +1,24 @@
 /**
- * Rafi9i — Strengths display (Developer 2)
+ * Rafi9i — Strengths display.
+ * Space results: ruled check rows (sage check), no badge chips.
  */
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 
 export default function StrengthsBadges({ strengths }: { strengths: string[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="grid gap-x-12 sm:grid-cols-2">
       {strengths.map((s) => (
         <li
           key={s}
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="flex items-start gap-2 border-t border-[var(--qe-hairline)] py-3.5 text-sm font-semibold text-[#414c3d] dark:text-[#c9d2c0]"
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          <Check
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#4c8067] dark:text-[#77a58b]"
+            strokeWidth={3}
+            aria-hidden
+          />
           {s}
         </li>
       ))}

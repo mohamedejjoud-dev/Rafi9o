@@ -7,7 +7,6 @@
 
 import { useEffect, useState } from "react";
 import { Bug, Clock, Crown, FlaskConical, RotateCcw, Timer, TimerOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
   isAiFailureSimulated,
@@ -37,56 +36,50 @@ export default function DemoTrialTools({ onChanged }: { onChanged: () => void })
   };
 
   return (
-    <details className="rounded-xl border border-dashed border-border bg-muted p-3 text-muted-foreground">
-      <summary className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted-foreground">
+    <details className="border-y border-[var(--qe-hairline)] py-4 text-muted-foreground">
+      <summary className="flex cursor-pointer items-center gap-2 text-sm font-extrabold text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300">
         <FlaskConical className="h-4 w-4" aria-hidden />
         {t("pub.demoTools.summary")}
       </summary>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => startTrial(), t("pub.demoTools.trialActiveDone"))}
         >
           <Timer className="h-4 w-4" aria-hidden /> {t("pub.demoTools.trialActive")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </button>
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => simulateExpiredTrial(), t("pub.demoTools.expireDone"))}
         >
           <TimerOff className="h-4 w-4" aria-hidden /> {t("pub.demoTools.expire")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </button>
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => simulateSubscribed(), t("pub.demoTools.premiumDone"))}
         >
           <Crown className="h-4 w-4" aria-hidden /> {t("pub.demoTools.premium")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </button>
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => requestPremium(), t("pub.demoTools.pendingDone"))}
         >
           <Clock className="h-4 w-4" aria-hidden /> {t("pub.demoTools.pending")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </button>
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => resetTrial(), t("pub.demoTools.resetTrialDone"))}
         >
           <RotateCcw className="h-4 w-4" aria-hidden /> {t("pub.demoTools.resetTrial")}
-        </Button>
-        <Button
-          variant={aiFail ? "default" : "outline"}
-          size="sm"
-          className={`gap-1.5 ${aiFail ? "bg-red-600 text-white hover:bg-red-700" : ""}`}
+        </button>
+        <button
+          type="button"
+          className={`qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-extrabold ${aiFail ? "bg-red-600 text-white hover:bg-red-700" : "border border-[var(--qe-hairline)] text-foreground hover:border-orange-500"}`}
           onClick={() => {
             const next = !isAiFailureSimulated();
             setAiFailureSimulated(next);
@@ -100,15 +93,14 @@ export default function DemoTrialTools({ onChanged }: { onChanged: () => void })
           }}
         >
           <Bug className="h-4 w-4" aria-hidden /> {aiFail ? t("pub.demoTools.aiFailOff") : t("pub.demoTools.aiFailOn")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </button>
+        <button
+          type="button"
+          className="qe-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qe-hairline)] px-4 text-sm font-extrabold text-foreground hover:border-orange-500"
           onClick={() => run(() => resetAllDemoData(), t("pub.demoTools.resetAllDone"))}
         >
           <RotateCcw className="h-4 w-4" aria-hidden /> {t("pub.demoTools.resetAll")}
-        </Button>
+        </button>
       </div>
     </details>
   );

@@ -8,16 +8,18 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarDays, ClipboardList, Compass, Lightbulb, Lock, MapPin, Rocket, Sparkles, Sprout, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { ArrowRight, Lock } from "lucide-react";
 import DemoBadge from "@/components/shared/DemoBadge";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import { ScoreBar } from "@/components/shared/ScoreBar";
 import FieldMatchCard from "@/components/results/FieldMatchCard";
 import StrengthsBadges from "@/components/results/StrengthsBadges";
 import PremiumUpsell from "@/components/results/PremiumUpsell";
+import SoftSkillCard from "@/components/results/SoftSkillCard";
+import { RF } from "@/components/design/space";
+import SectionTitle from "@/components/design/SectionTitle";
+import PageContainer from "@/components/shared/PageContainer";
+import RafiLogo from "@/components/ui/RafiLogo";
 import { api, demoBackend } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useAssessmentStore } from "@/lib/assessment-store";
@@ -68,7 +70,8 @@ export default function FreeResultPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-10">
+      <main>
+        <PageContainer className={RF.pagepad}>
         <ErrorState
           title={t("asm.free.unavailable")}
           description={t("asm.free.errorDesc", { error: error === LOAD_FAILED ? t("asm.free.loadError") : error })}
@@ -79,152 +82,178 @@ export default function FreeResultPage() {
             setError("");
           }}
         />
+        </PageContainer>
       </main>
     );
   }
 
   if (!result) {
     return (
-      <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-10">
-        <div className="mx-auto max-w-xl text-center">
-          <FoxGuide
-            stage="results"
-            mood="thinking"
-            message={t("asm.free.empty")}
-          />
-          <Button asChild className="mt-6 gap-2">
-            <Link href="/assessment/basic">
-              {t("asm.free.startCta")} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+      <main>
+        <PageContainer className={`${RF.pagepad} text-center`}>
+          <span className="qe-mood-thinking inline-flex" aria-hidden>
+            <RafiLogo iconOnly size={112} className="h-28 w-28" />
+          </span>
+          <h1 className={`${RF.h2} mx-auto mt-6 max-w-xl text-foreground`}>
+            {t("asm.free.empty")}
+          </h1>
+          <div className="mt-9 flex justify-center">
+            <Link href="/assessment/basic" className={`${RF.btnStd} ${RF.btnInk}`}>
+              {t("asm.free.startCta")}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>
-          </Button>
-        </div>
+          </div>
+        </PageContainer>
       </main>
     );
   }
 
   const { result: orientation } = result;
-  const primary = orientation.topFields[0];
   const fallbackDemo = () => {
     const demo = demoBackend.getLatestResult();
     if (demo) setResult(demo);
   };
 
+  const pick = (fr: string, en: string, ar: string) =>
+    locale === "ar" ? ar : locale === "en" ? en : fr;
+  const textAction =
+    "group inline-flex min-h-11 items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300";
+
   return (
-    <main className="min-h-screen bg-orange-50/40 px-4 dark:bg-background py-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <DemoBadge />
-          {result.source === "fallback" && (
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
-              {t("asm.fallbackNotice")}
-            </span>
-          )}
+    <main>
+      {/* Space rf-shell + rf-pagepad */}
+      <PageContainer className={RF.pagepad}>
+        {/* Space results header: celebrate mascot, status, rf-h1 */}
+        <div className="qe-rise grid items-end gap-6 sm:grid-cols-[6rem_1fr] lg:gap-12">
+          <span className="qe-mood-celebrate inline-flex" aria-hidden>
+            <RafiLogo iconOnly size={96} className="h-24 w-24" />
+          </span>
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold text-orange-700 dark:text-orange-300">
+              <span className="h-2 w-2 rounded-full bg-orange-500" aria-hidden />
+              {t("status.free")}
+              <DemoBadge />
+              {result.source === "fallback" && (
+                <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+                  {t("asm.fallbackNotice")}
+                </span>
+              )}
+            </p>
+            <h1 className={`${RF.h1} mt-3 text-foreground`}>
+              {pick(
+                "Tes domaines qui te correspondent",
+                "The fields that match you",
+                "المجالات التي تناسبك",
+              )}
+              {`, ${session.user.name.split(" ")[0]}`}
+            </h1>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+              {pick(
+                "Classés par affinité, à partir de tes réponses. Des pistes pour explorer, pas des verdicts.",
+                "Ranked by affinity, from your answers. Paths to explore, not verdicts.",
+                "مرتبة حسب التوافق انطلاقاً من إجاباتك. مسارات للاستكشاف، لا أحكام نهائية.",
+              )}
+            </p>
+          </div>
         </div>
 
-        <FoxGuide
-          stage="results"
-          mood="celebrating"
-          progress={100}
-          message={t("asm.free.congrats", { name: session.user.name.split(" ")[0] })}
-        />
-
-        {/* Profile summary */}
-        <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="profile-summary">
-          <h2 id="profile-summary" className="flex items-center gap-2 text-base font-bold text-foreground">
-            <UserRound className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden />
+        {/* Profile summary — ruled block, meta as a quiet line */}
+        <section className={`mt-14 border-t ${RF.hairline} pt-10`} aria-labelledby="profile-summary">
+          <h2 id="profile-summary" className={`${RF.h3} text-foreground`}>
             {t("asm.free.profileTitle")}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{orientation.profileSummary}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-muted px-3 py-1 text-foreground">
-              <MapPin className="me-1 inline h-3.5 w-3.5" aria-hidden />{optionLabel(BASIC_QUESTIONS, "city", session.user.city ?? "") || t("asm.free.noCity")}
+          <p className={`${RF.body} mt-3 max-w-3xl text-muted-foreground`}>
+            {orientation.profileSummary}
+          </p>
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]">
+            <span>{optionLabel(BASIC_QUESTIONS, "city", session.user.city ?? "") || t("asm.free.noCity")}</span>
+            <span>{t("asm.free.answersAnalyzed", { n: 12 })}</span>
+            <span>
+              {t("asm.free.generatedOn", {
+                date: new Date(result.generatedAt).toLocaleDateString(INTL_LOCALES[locale]),
+              })}
             </span>
-            <span className="rounded-full bg-muted px-3 py-1 text-foreground">
-              <ClipboardList className="me-1 inline h-3.5 w-3.5" aria-hidden />{t("asm.free.answersAnalyzed", { n: 12 })}
-            </span>
-            <span className="rounded-full bg-muted px-3 py-1 text-foreground">
-              <CalendarDays className="me-1 inline h-3.5 w-3.5" aria-hidden />{t("asm.free.generatedOn", { date: new Date(result.generatedAt).toLocaleDateString(INTL_LOCALES[locale]) })}
-            </span>
-          </div>
+          </p>
         </section>
 
-        {/* Top 3 fields */}
-        <section aria-labelledby="top-fields" className="space-y-3">
-          <h2 id="top-fields" className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <Compass className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden />
+        {/* Top fields: ink color-stack panel, then ruled rows */}
+        <section aria-labelledby="top-fields" className="mt-14">
+          <h2 id="top-fields" className="sr-only">
             {t("asm.free.topFields")}
           </h2>
           {orientation.topFields.map((field, index) => (
             <FieldMatchCard
               key={field.id}
               field={field}
+              index={index}
               primary={index === 0}
               detailed={index === 0}
               saved={store.savedFields.includes(field.id)}
               onToggleSave={() => store.toggleSavedField(field.id)}
             />
           ))}
-          <p className="text-xs text-muted-foreground">
-            {t("asm.free.scoreNote")}
-          </p>
+          <p className="mt-4 text-xs text-muted-foreground">{t("asm.free.scoreNote")}</p>
         </section>
 
         {/* Strengths */}
-        <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="strengths">
-          <h2 id="strengths" className="text-base font-bold text-foreground">
-            <Sparkles className="me-1.5 inline h-4 w-4 text-amber-500" aria-hidden />{t("asm.free.strengths")}
-          </h2>
-          <div className="mt-3">
+        <section className="mt-16" aria-labelledby="strengths">
+          <SectionTitle id="strengths" title={pick("Tes atouts", "Your strengths", "نقاط قوتك")} />
+          <div className="mt-10">
             <StrengthsBadges strengths={orientation.strengths} />
           </div>
         </section>
 
-        {/* Soft skill to improve */}
+        {/* Soft skill to improve (free: first priority only) */}
         {orientation.softSkillPriorities[0] && (
-          <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="soft-skill">
-            <h2 id="soft-skill" className="text-base font-bold text-foreground">
-              <Sprout className="me-1.5 inline h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden />{t("asm.free.softSkill")}
-            </h2>
-            <div className="mt-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">{orientation.softSkillPriorities[0].name}</h3>
-                <span className="text-xs font-bold text-orange-700 dark:text-orange-400">{t("asm.level", { n: orientation.softSkillPriorities[0].currentLevel })}</span>
-              </div>
-              <ScoreBar value={orientation.softSkillPriorities[0].currentLevel} className="mt-1.5" />
-              <p className="mt-2 text-sm text-muted-foreground">{orientation.softSkillPriorities[0].reason}</p>
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-orange-50 p-3 dark:bg-orange-950/40">
-                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
-                <p className="text-xs leading-relaxed text-foreground">
-                  <span className="font-semibold">{t("asm.free.weeklyAction")}</span>{" "}
-                  {orientation.softSkillPriorities[0].action}
-                </p>
-              </div>
+          <section className="mt-16" aria-labelledby="soft-skill">
+            <SectionTitle
+              id="soft-skill"
+              title={pick(
+                "Tes soft skills prioritaires",
+                "Your priority soft skills",
+                "مهاراتك الشخصية ذات الأولوية",
+              )}
+            />
+            <div className="mt-12 grid gap-x-12 lg:grid-cols-3">
+              <SoftSkillCard skill={orientation.softSkillPriorities[0]} />
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {t("asm.free.softLocked")}
             </p>
           </section>
         )}
 
-        {/* Next action */}
-        <section className="flex items-start gap-3 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-5  dark:border-orange-900/50 dark:from-orange-950/40 dark:to-amber-950/30">
-          <Rocket className="mt-0.5 h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
-          <div>
-            <h2 className="text-base font-bold text-foreground">{t("asm.free.nextAction")}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-foreground">{primary?.nextAction}</p>
-          </div>
-        </section>
+        {/* Premium CTA — space ink panel */}
+        <PremiumUpsell className="mt-16" />
 
-        {/* Premium CTA */}
-        <PremiumUpsell />
-
-        <div className="pb-6 text-center">
-          <Button asChild variant="ghost" className="text-muted-foreground">
-            <Link href="/dashboard">{t("asm.free.toDashboard")} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden /></Link>
-          </Button>
+        {/* Space bottom actions */}
+        <div
+          className={`mt-14 flex flex-col items-start gap-3 border-t ${RF.hairline} pt-10 sm:flex-row sm:items-center sm:gap-7`}
+        >
+          <Link href="/dashboard/roadmap" className={`${RF.btnStd} ${RF.btnInk}`}>
+            {pick("Voir ma roadmap", "See my roadmap", "عرض خريطة طريقي")}
+            <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+          </Link>
+          <Link href="/agent" className={textAction}>
+            <span className="border-b-2 border-orange-500 pb-0.5">{t("nav.agent")}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+          </Link>
+          <Link href="/assessment/basic" className={textAction}>
+            <span className="border-b-2 border-orange-500 pb-0.5">
+              {pick("Refaire l'évaluation", "Retake the assessment", "إعادة التقييم")}
+            </span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+          </Link>
+          <Link href="/dashboard" className={textAction}>
+            <span className="border-b-2 border-orange-500 pb-0.5">{t("asm.free.toDashboard")}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+          </Link>
         </div>
-      </div>
+        <p className="mt-10 max-w-2xl text-xs leading-relaxed text-[#5b6654] dark:text-[#a9b59e]">
+          {t("footer.disclaimer")}
+        </p>
+      </PageContainer>
     </main>
   );
 }
