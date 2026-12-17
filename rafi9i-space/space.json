@@ -1,0 +1,8 @@
+{
+  "description": "Rafi9i, an AI-powered academic and career guidance platform for Moroccan students, with school matching, assessments, roadmaps and the Rafi fox companion.",
+  "entry": "client/dist/index.html",
+  "name": "Rafi9i",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "rafi9i"
+}
