@@ -1,13 +1,13 @@
 "use client";
 
-import { BrainCircuit, ChartPie, GraduationCap, HeartHandshake, Lightbulb, Scale } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BrainCircuit, ChartPie, GraduationCap, HeartHandshake, Lightbulb, Scale } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
-import SectionHeading from "@/components/shared/SectionHeading";
-import FeatureCard from "@/components/shared/FeatureCard";
+import SectionTitle from "@/components/design/SectionTitle";
+import { RF } from "@/components/design/space";
 import PageHeader from "@/components/design/PageHeader";
 import Peel from "@/components/design/Peel";
-import { PrimaryButton } from "@/components/shared/Buttons";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
@@ -117,7 +117,7 @@ export default function OrientationPageContent() {
           ];
 
   return (
-    <PageContainer className="pt-8" dir={dir}>
+    <PageContainer className={RF.pagepad} dir={dir}>
       <Breadcrumbs
         items={[
           { name: breadcrumbHome, path: "/" },
@@ -129,7 +129,7 @@ export default function OrientationPageContent() {
 
       {/* What Rafi9i studies */}
       <section aria-labelledby="etudie-titre" className="mt-14">
-        <SectionHeading
+        <SectionTitle
           title={
             isAr
               ? "ما يدرسه رافي في ملفك"
@@ -145,18 +145,22 @@ export default function OrientationPageContent() {
                   : "L'évaluation de base (12 questions, ~10 minutes) et l'évaluation avancée (10 questions) explorent quatre dimensions de ton profil."
           }
         />
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+        <div className="mt-14 grid gap-x-12 sm:grid-cols-2">
           {studiedItems.map((item) => (
-            <FeatureCard key={item.title} icon={item.icon} title={item.title}>
-              {item.text}
-            </FeatureCard>
+            <article key={item.title} className={`${RF.row} h-full border-t ${RF.hairline}`}>
+              <h3 className={`${RF.h3} text-foreground`}>{item.title}</h3>
+              <p className={`${RF.body} mt-2 max-w-sm text-muted-foreground`}>{item.text}</p>
+            </article>
           ))}
         </div>
       </section>
 
       <section aria-label={isAr ? "خلف الكواليس" : isEn ? "Behind the scenes" : "Derrière le score"} className="mt-16">
-        <SectionHeading title={isAr ? "خلف الكواليس: كيف يُحسب التوافق" : isEn ? "Behind the scenes: how a match is scored" : "Derrière le score : comment le match est calculé"} />
-        <div className="mt-8 max-w-2xl">
+        <SectionTitle
+          title={isAr ? "خلف الكواليس: كيف يُحسب التوافق" : isEn ? "Behind the scenes: how a match is scored" : "Derrière le score : comment le match est calculé"}
+          description={isAr ? "لا صندوق أسود: ارفع الطبقات وانظر كيف يحسب رافي توافقك." : isEn ? "No black box: lift the layers and see how Rafi computes your affinity." : "Pas de boîte noire : soulève les couches et regarde comment Rafi calcule ton affinité."}
+        />
+        <div className="mt-12">
           <Peel
             title={isAr ? "اسحب لفصل الطبقات" : isEn ? "Drag to separate the layers" : "Glisse pour séparer les couches"}
             labels={isAr ? ["إجاباتك", "قواعد التوافق", "النتيجة"] : isEn ? ["Your answers", "Matching rules", "Your score"] : ["Tes réponses", "Les règles du match", "Ton score"]}
@@ -166,7 +170,7 @@ export default function OrientationPageContent() {
 
       {/* Basic vs Premium Preview */}
       <section aria-labelledby="comparaison-titre" className="mt-16">
-        <SectionHeading
+        <SectionTitle
           title={
             isAr
               ? "التقييم الأساسي ومعاينة بريميوم"
@@ -182,36 +186,34 @@ export default function OrientationPageContent() {
                   : "Deux niveaux de profondeur pour un même objectif : t'aider à décider avec clarté."
           }
         />
-        <div className="rafi-card mt-8 overflow-hidden border border-[var(--qe-hairline)] bg-card ">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-start text-sm">
+        <div className="mt-12 overflow-x-auto">
+            <table className="w-full min-w-[34rem] table-fixed text-start text-sm">
               <caption className="sr-only">{t("pub.orientation.tableCaption")}</caption>
               <thead>
-                <tr className="border-b border-[var(--qe-hairline)] bg-slate-50/80 dark:bg-slate-800/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  <th scope="col" className="px-5 py-3.5 text-start">
+                <tr className="border-b-2 border-foreground">
+                  <th scope="col" className="w-[26%] py-5 pe-6 text-start font-extrabold text-foreground">
                     {isAr ? "ما ستحصل عليه" : isEn ? "What you get" : "Ce que tu obtiens"}
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-start">
+                  <th scope="col" className="w-[32%] py-5 pe-6 text-start font-extrabold text-foreground">
                     {isAr ? "الأساسي — مجاني" : isEn ? "Basic — Free" : "Base — gratuite"}
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-start text-orange-600 dark:text-orange-400">
+                  <th scope="col" className="py-5 text-start font-extrabold text-orange-700 dark:text-orange-300">
                     {isAr ? "بريميوم" : "Premium"} — {t("premium.price")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--qe-hairline)] text-foreground">
+              <tbody>
                 {tableRows.map(([aspect, free, premium]) => (
-                  <tr key={aspect} className="hover:bg-muted/60 transition-colors">
-                    <th scope="row" className="px-5 py-3.5 font-bold text-foreground text-start">{aspect}</th>
-                    <td className="px-5 py-3.5 text-muted-foreground text-start">{free}</td>
-                    <td className="px-5 py-3.5 text-orange-600 dark:text-orange-400 font-semibold text-start">{premium}</td>
+                  <tr key={aspect} className={`border-b ${RF.hairline}`}>
+                    <th scope="row" className="py-5 pe-6 align-top text-start font-bold text-foreground">{aspect}</th>
+                    <td className="py-5 pe-6 align-top leading-relaxed text-muted-foreground">{free}</td>
+                    <td className="py-5 align-top leading-relaxed text-muted-foreground">{premium}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
         </div>
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <p className="mt-6 flex max-w-2xl flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground">
           <StatusBadge variant="demo" />{" "}
           {isAr
             ? "المثال أدناه يوضح شكل النتيجة التقديرية ببيانات توضيحية."
@@ -222,15 +224,15 @@ export default function OrientationPageContent() {
       </section>
 
       {/* Example result */}
-      <section aria-labelledby="exemple-titre" className="mt-12">
-        <div className="rafi-card mx-auto max-w-xl p-7 border border-[var(--qe-hairline)] bg-card ">
+      <section aria-labelledby="exemple-titre" className="mt-16">
+        <div>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className={`${RF.h3} text-foreground`}>
               {isAr ? "نموذج لنتيجة التوافق" : isEn ? "Sample Affinity Result" : "Exemple de résultat"}
             </h3>
             <StatusBadge variant="demo" />
           </div>
-          <div className="mt-4 space-y-3.5">
+          <ul className="qe-spotlight-group mt-8 border-t ${RF.hairline}">
             {[
               {
                 field: isAr ? "الهندسة والمعلوميات (ENSA/EMI/ENSIAS)" : isEn ? "Engineering & Computer Science" : "Ingénierie & informatique",
@@ -245,18 +247,18 @@ export default function OrientationPageContent() {
                 score: 62,
               },
             ].map((match) => (
-              <div key={match.field}>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-foreground">{match.field}</span>
-                  <span className="font-bold font-mono text-orange-600 dark:text-orange-400">{match.score} %</span>
+              <li key={match.field} className={`qe-spotlight-item ${RF.row} border-b ${RF.hairline}`}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className={`${RF.h3} min-w-0 text-foreground`}>{match.field}</span>
+                  <span className={`${RF.numLg} shrink-0 text-orange-600 dark:text-orange-400`}>{match.score}%</span>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--qe-hairline)]" aria-hidden>
                   <div className="h-full rounded-full bg-orange-500" style={{ width: `${match.score}%` }} />
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
-          <p className="mt-5 rounded-xl border border-[var(--qe-hairline)] bg-muted p-3.5 text-xs leading-relaxed text-muted-foreground">
+          </ul>
+          <p className="mt-6 max-w-2xl text-xs leading-relaxed text-muted-foreground">
             {isAr
               ? "بيانات محاكاة. تعني الدرجة العالية وجود توافق منهجي مع ملفك — وليست بأي حال وعداً رسمياً بالقبول."
               : isEn
@@ -268,30 +270,26 @@ export default function OrientationPageContent() {
 
       {/* How recommendations are generated + disclaimer */}
       <section aria-labelledby="recommandations-titre" className="mt-16">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
-            <span className="rafi-icon-chip" aria-hidden>
-              <ChartPie className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </span>
-            <h2 id="recommandations-titre" className="mt-4 text-lg font-bold text-foreground">
+        <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <article className={`border-t ${RF.hairline} pt-7`}>
+            <ChartPie className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
+            <h2 id="recommandations-titre" className="mt-4 text-[1.0625rem] font-extrabold leading-snug text-foreground">
               {isAr ? "كيف يتم احتساب التوصيات" : isEn ? "How recommendations are calculated" : "Comment les recommandations sont générées"}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>
               {isAr
                 ? "تُحلل إجاباتك أولاً بحساب خوارزمي دقيق وموضوعي: قواعد صريحة تقارن ملفك بمتطلبات شعب التعليم العالي في المغرب. ثم يتدخل رافي لشرح السياق وتبسيط خطوات التحضير."
                 : isEn
                 ? "Your answers are analyzed via deterministic scoring: explicit, verifiable rules compare your profile against Moroccan higher education tracks. Rafi then contextualizes the results with practical advice."
                 : "Tes réponses sont d'abord analysées par un calcul déterministe : des règles explicites comparent ton profil aux filières d'études supérieures au Maroc. Rafi intervient ensuite pour contextualiser les conseils et t'expliquer les étapes."}
             </p>
-          </div>
-          <div className="rafi-card p-7 border border-orange-200 dark:border-orange-900/40 bg-orange-50/40 dark:bg-orange-950/20">
-            <span className="rafi-icon-chip !bg-white dark:!bg-slate-900" aria-hidden>
-              <GraduationCap className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-orange-950 dark:text-orange-200">
+          </article>
+          <article className={`border-t ${RF.hairline} pt-7`}>
+            <GraduationCap className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
+            <h2 className="mt-4 text-[1.0625rem] font-extrabold leading-snug text-foreground">
               {isAr ? "ملاحظة هامة قبل البدء" : isEn ? "Important — read before starting" : "Important — à lire avant de commencer"}
             </h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground">
+            <ul className={`${RF.small} mt-2 max-w-xl space-y-3 text-muted-foreground`}>
               <li>
                 • {isAr
                   ? "التوصيات إرشادية وتوجيهية : لا تضمن القبول التلقائي ولا النجاح في المباريات."
@@ -314,31 +312,30 @@ export default function OrientationPageContent() {
                       : "Les données sont calibrées sur les référentiels de concours et prépas du Maroc."}
               </li>
             </ul>
-          </div>
+          </article>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="my-20 text-center">
-        <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
+      <section className="mt-16">
+        <h2 className={`${RF.h2} max-w-2xl text-foreground`}>
           {isAr
             ? "هل أنت مستعد لاكتشاف مسارك مع رافي؟"
             : isEn
                 ? "Ready to reveal your affinity profile with Rafi?"
                 : "Prêt à révéler ton profil d'affinité avec Rafi ?"}
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
+        <p className={`${RF.lead} mt-4 max-w-xl text-muted-foreground`}>
           {isAr
             ? "التقييم الأساسي مجاني 100% ويستغرق أقل من 10 دقائق."
             : isEn
                 ? "The basic assessment is 100% free and takes less than 10 minutes."
                 : "L'évaluation de base est 100% gratuite et te prendra moins de 10 minutes."}
         </p>
-        <div className="mt-8 flex justify-center">
-          <PrimaryButton href={PRODUCT_ROUTES.register} size="lg">
-            {isAr ? "ابدأ توجيهي الآن" : isEn ? "Start My Assessment" : "Commencer mon orientation"}
-          </PrimaryButton>
-        </div>
+        <Link href={PRODUCT_ROUTES.register} className={`${RF.btnStd} ${RF.btnInk} mt-10 w-full sm:w-auto`}>
+          {isAr ? "ابدأ توجيهي الآن" : isEn ? "Start My Assessment" : "Commencer mon orientation"}
+          <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+        </Link>
         <p className="mt-4 text-xs text-muted-foreground">{t("footer.disclaimer")}</p>
       </section>
     </PageContainer>

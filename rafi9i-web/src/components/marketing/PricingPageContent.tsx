@@ -1,24 +1,32 @@
 "use client";
 
-import { CreditCard, Timer } from "lucide-react";
+/**
+ * Space PricingPage: PageShell 04 → full PricingColumns (mt-14) →
+ * preview/payment ruled pair (mt-16) → FAQ ruled accordion (mt-16,
+ * heading-to-rows mt-12) → ink CTA panel (mt-16).
+ */
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
-import SectionHeading from "@/components/shared/SectionHeading";
 import PageHeader from "@/components/design/PageHeader";
-import PricingCard from "@/components/shared/PricingCard";
-import { PrimaryButton } from "@/components/shared/Buttons";
+import SectionTitle from "@/components/design/SectionTitle";
+import PricingColumns from "@/components/marketing/PricingColumns";
+import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
 
 export default function PricingPageContent() {
   const { t } = useI18n();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const faq = Array.from({ length: 6 }, (_, index) => ({
     question: t(`pricing.faq.q${index + 1}`),
     answer: t(`pricing.faq.a${index + 1}`),
   }));
 
   return (
-    <PageContainer className="pt-8">
+    <PageContainer className={RF.pagepad}>
       <Breadcrumbs
         items={[
           { name: t("nav.home"), path: "/" },
@@ -26,97 +34,105 @@ export default function PricingPageContent() {
         ]}
       />
 
-<PageHeader index="04" eyebrow={t("pricing.eyebrow")} title={t("pricing.title")} description={t("pricing.description")} />
+      <PageHeader
+        index="04"
+        eyebrow={t("pricing.eyebrow")}
+        title={t("pricing.title")}
+        description={t("pricing.description")}
+      />
 
-      <div className="mt-12 grid items-stretch gap-10 md:grid-cols-2 md:gap-12">
-        <PricingCard
-          name={t("pricing.free.name")}
-          price={t("pub.price.free")}
-          pricePeriod={t("pricing.freePeriod")}
-          description={t("pricing.free.description")}
-          features={[
-            t("pricing.free.feature1"),
-            t("pricing.free.feature2"),
-            t("pricing.free.feature3"),
-            t("pricing.free.feature4"),
-            t("pricing.free.feature5"),
-          ]}
-          cta={{ href: PRODUCT_ROUTES.register, label: t("pricing.createAccount") }}
-        />
-        <PricingCard
-          name={t("pricing.premium.name")}
-          price={t("premium.price")}
-          pricePeriod={t("pricing.month")}
-          recommendationLabel={t("pricing.recommended")}
-          description={t("pricing.premium.description")}
-          features={[
-            t("pricing.premium.feature1"),
-            t("pricing.premium.feature2"),
-            t("pricing.premium.feature3"),
-            t("pricing.premium.feature4"),
-            t("pricing.premium.feature5"),
-            t("pricing.premium.feature6"),
-            t("pricing.premium.feature7"),
-          ]}
-          cta={{ href: "/trial", label: t("pricing.startTrial") }}
-          highlighted
-          badge={t("pricing.available")}
+      <div className="mt-14">
+        <PricingColumns
+          free={{
+            name: t("pricing.free.name"),
+            price: t("pub.price.free"),
+            period: t("pricing.freePeriod"),
+            description: t("pricing.free.description"),
+            features: [1, 2, 3, 4, 5].map((i) => t(`pricing.free.feature${i}`)),
+            cta: { href: PRODUCT_ROUTES.register, label: t("pricing.createAccount") },
+          }}
+          premium={{
+            name: t("pricing.premium.name"),
+            price: t("premium.price"),
+            period: t("pricing.month"),
+            description: t("pricing.premium.description"),
+            features: [1, 2, 3, 4, 5, 6, 7].map((i) => t(`pricing.premium.feature${i}`)),
+            cta: { href: "/trial", label: t("pricing.startTrial") },
+            recommendedLabel: t("pricing.recommended"),
+            note: t("pricing.available"),
+          }}
         />
       </div>
 
-      <section
-        aria-labelledby="preview-titre"
-        className="rafi-card mx-auto mt-10 flex max-w-4xl flex-col items-start gap-5 !border-orange-200 !bg-orange-50 p-7 sm:flex-row sm:items-center dark:!border-orange-900/50 dark:!bg-orange-950/30"
-      >
-        <span className="rafi-icon-chip shrink-0" aria-hidden>
-          <Timer className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-        </span>
-        <div>
-          <h2 id="preview-titre" className="text-lg font-bold text-foreground">
+      <div className="mt-16 grid gap-x-12 gap-y-10 md:grid-cols-2">
+        <article className={`border-t ${RF.hairline} pt-7`}>
+          <h3 className="text-[1.0625rem] font-extrabold leading-snug text-foreground">
             {t("pricing.preview.title")}
-          </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          </h3>
+          <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
             {t("pricing.preview.body")}
           </p>
-        </div>
-      </section>
+        </article>
+        <article className={`border-t ${RF.hairline} pt-7`}>
+          <h3 className="text-[1.0625rem] font-extrabold leading-snug text-foreground">
+            {t("pricing.payment.title")}
+          </h3>
+          <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
+            {t("pricing.payment.body")}
+          </p>
+        </article>
+      </div>
 
-      <p className="mx-auto mt-6 flex max-w-4xl items-start gap-3 rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground ">
-        <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
-        <span>
-          <strong className="text-foreground">{t("pricing.payment.title")}</strong>{" "}
-          {t("pricing.payment.body")}
-        </span>
-      </p>
-
-      <section id="faq" aria-labelledby="faq-titre" className="mt-20 scroll-mt-20">
-        <SectionHeading eyebrow={t("pricing.faq.eyebrow")} title={t("pricing.faq.title")} />
-        <div className="mx-auto mt-10 max-w-3xl space-y-3.5">
-          {faq.map((entry) => (
-            <details
-              key={entry.question}
-              className="rafi-card group px-6 py-4.5 transition-all [&_summary::-webkit-details-marker]:hidden"
-            >
-              <summary className="flex cursor-pointer items-center justify-between gap-4 text-base font-semibold text-foreground">
+      <section id="faq" aria-labelledby="faq-titre" className="mt-16 scroll-mt-20">
+        <SectionTitle id="faq-titre" title={t("pricing.faq.title")} />
+        <div className={`mt-12 border-t ${RF.hairline}`}>
+          {faq.map((entry, i) => (
+            <div key={entry.question} className={`border-b ${RF.hairline}`}>
+              <button
+                type="button"
+                aria-expanded={openFaq === i}
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                className="flex w-full items-center justify-between gap-6 py-6 text-start text-base font-extrabold text-foreground"
+              >
                 {entry.question}
-                <span className="text-xl font-bold text-orange-600 transition-transform dark:text-orange-400 group-open:rotate-45" aria-hidden>
-                  +
-                </span>
-              </summary>
-              <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground">{entry.answer}</p>
-            </details>
+                <ChevronDown
+                  className={`h-5 w-5 shrink-0 text-orange-500 transition-transform duration-200 ${
+                    openFaq === i ? "rotate-180" : ""
+                  }`}
+                  aria-hidden
+                />
+              </button>
+              <div
+                className="grid transition-[grid-template-rows] duration-300"
+                style={{ gridTemplateRows: openFaq === i ? "1fr" : "0fr" }}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <p className={`${RF.small} max-w-2xl pb-7 text-muted-foreground`}>
+                    {entry.answer}
+                  </p>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="my-20 text-center">
-        <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">{t("pricing.final.title")}</h2>
-        <div className="mt-8 flex justify-center">
-          <PrimaryButton href={PRODUCT_ROUTES.register} size="lg">
-            {t("pricing.final.button")}
-          </PrimaryButton>
+      <div className="mt-16">
+        <div className="qe-stack relative rounded-[1.25rem]">
+          <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
+            <h2 className={`${RF.h1} ${RF.onPanelHeading} max-w-2xl`}>
+              {t("pricing.final.title")}
+            </h2>
+            <Link
+              href={PRODUCT_ROUTES.register}
+              className={`${RF.btnStd} ${RF.btnOrange} mt-10 w-full sm:w-auto`}
+            >
+              {t("pricing.final.button")}
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+            </Link>
+          </div>
         </div>
-      </section>
+      </div>
     </PageContainer>
   );
 }

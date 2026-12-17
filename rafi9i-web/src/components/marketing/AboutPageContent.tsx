@@ -1,15 +1,18 @@
 "use client";
 
-import { Bot, Calculator, Rocket } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Bot, Calculator, Check, X } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
-import SectionHeading from "@/components/shared/SectionHeading";
+import SectionTitle from "@/components/design/SectionTitle";
+import { RF } from "@/components/design/space";
+import { PRODUCT_ROUTES } from "@/lib/navigation";
 import PageHeader from "@/components/design/PageHeader";
 import RafiFox from "@/components/mascot/RafiFox";
 import { useI18n } from "@/lib/i18n";
 
 export default function AboutPageContent() {
-  const { locale, dir } = useI18n();
+  const { t, locale, dir } = useI18n();
 
   const isAr = locale === "ar";
   const isEn = locale === "en";
@@ -73,7 +76,7 @@ export default function AboutPageContent() {
         ];
 
   return (
-    <PageContainer className="pt-8" dir={dir}>
+    <PageContainer className={RF.pagepad} dir={dir}>
       <Breadcrumbs
         items={[
           { name: breadcrumbHome, path: "/" },
@@ -81,23 +84,19 @@ export default function AboutPageContent() {
         ]}
       />
 
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
-        <div className="max-w-3xl">
-<PageHeader index="05" eyebrow={eyebrow} title={title} description={description} />
-        </div>
-        <div className="rf-float mx-auto" aria-hidden>
-          <RafiFox stage="welcome" mood="encouraging" size={200} decorative />
-        </div>
-      </div>
+      <PageHeader index="05" eyebrow={eyebrow} title={title} description={description} />
 
       {/* What is Rafi9i */}
       <section aria-labelledby="definition-titre" className="mt-14">
-        <div className="rafi-card p-6 sm:p-8 border border-[var(--qe-hairline)] bg-card">
-          <h2 id="definition-titre" className="text-xl font-bold text-foreground">
+        <div className="qe-stack relative rounded-[1.25rem]">
+        <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
+          <div className="relative flex items-end gap-4 sm:gap-8">
+          <div className="min-w-0 flex-1">
+          <h2 id="definition-titre" className="sr-only">
             {isAr ? "رفيقي في تعريف موجز" : isEn ? "Rafi9i in One Definition" : "Rafi9i, en une définition"}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            <strong className="text-slate-800 dark:text-slate-100">
+          <p className={`${RF.h3} ${RF.onPanelDim} font-medium sm:text-[1.75rem] sm:leading-[1.3]`}>
+            <strong className={`font-extrabold ${RF.onPanel}`}>
               {isAr
                 ? "رفيقي منصة ويب للتوجيه الأكاديمي، وتطوير المهارات الشخصية، والتحضير للمباريات، صُممت خصيصاً لتلاميذ وطلاب المغرب."
                 : isEn
@@ -110,44 +109,48 @@ export default function AboutPageContent() {
                   ? "Students complete a free basic assessment (12 questions), receive an initial affinity diagnostic with Moroccan grandes écoles and universities, explore the roadmap, and track their preparation with Rafi from their space."
                   : "L'élève répond à une évaluation de base gratuite (12 questions ciblées), obtient un premier diagnostic d'affinité avec les grandes écoles et universités marocaines, explore la roadmap et pilote sa progression avec Rafi depuis son espace personnel."}
           </p>
+          </div>
+          <span className="pointer-events-none -mb-12 shrink-0 self-end sm:-mb-16" aria-hidden>
+            <RafiFox stage="welcome" mood="encouraging" size={192} decorative />
+          </span>
+          </div>
+        </div>
         </div>
       </section>
 
       {/* Is / is not */}
-      <section aria-labelledby="honnete-titre" className="mt-12 grid gap-6 lg:grid-cols-2">
-        <div className="rafi-card p-7 border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20">
-          <h2 id="honnete-titre" className="flex items-center gap-2 text-lg font-bold text-emerald-800 dark:text-emerald-300">
-            <Rocket className="h-5 w-5" aria-hidden />{" "}
+      <section aria-labelledby="honnete-titre" className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
+        <article className="border-t-2 border-foreground pt-7">
+          <h2 id="honnete-titre" className={`${RF.h3} text-foreground`}>
             {isAr ? "ما تمثله منصة رفيقي" : isEn ? "What Rafi9i is" : "Ce que Rafi9i est"}
           </h2>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-5 space-y-4">
             {isItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />
                 {item}
               </li>
             ))}
           </ul>
-        </div>
-        <div className="rafi-card p-7 border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20">
-          <h2 className="text-lg font-bold text-rose-800 dark:text-rose-300">
+        </article>
+        <article className={`border-t ${RF.hairline} pt-7`}>
+          <h2 className={`${RF.h3} text-foreground`}>
             {isAr ? "ما لا تمثله منصة رفيقي" : isEn ? "What Rafi9i is not" : "Ce que Rafi9i n'est pas"}
           </h2>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-5 space-y-4">
             {isNotItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
+              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
+                <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={3} aria-hidden />
                 {item}
               </li>
             ))}
           </ul>
-        </div>
+        </article>
       </section>
 
       {/* AI vs scoring */}
-      <section aria-labelledby="ia-titre" className="mt-14">
-        <SectionHeading
-          eyebrow={isAr ? "الصرامة والوضوح" : isEn ? "Clarity & Rigor" : "Rigueur & Clarté"}
+      <section aria-labelledby="ia-titre" className="mt-16">
+        <SectionTitle
           title={isAr ? "دور الذكاء الاصطناعي وإطاره الأخلاقي" : isEn ? "The Role of AI & Ethical Framework" : "Le rôle de l'IA — et son cadre éthique"}
           description={
             isAr
@@ -157,15 +160,13 @@ export default function AboutPageContent() {
                   : "Nous utilisons l'analyse intelligente pour éclairer tes choix et synthétiser des critères complexes, jamais pour décider à ta place."
           }
         />
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          <article className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
-            <span className="rafi-icon-chip" aria-hidden>
-              <Calculator className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-foreground">
+        <div className="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <article className={`border-t ${RF.hairline} pt-7`}>
+            <Calculator className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
+            <h3 className={`${RF.h3} mt-4 text-foreground`}>
               {isAr ? "حساب موضوعي ومنهجي أولاً" : isEn ? "Deterministic scoring first" : "Un calcul déterministe d'abord"}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className={`${RF.body} mt-2 max-w-xl text-muted-foreground`}>
               {isAr
                 ? "يتم احتساب التوافق بين ملفك والشعب المغربية عبر قواعد واضحة وموزونة ومتحقق منها: نفس الإجابات تعطي دائماً نفس النتيجة الموضوعية."
                 : isEn
@@ -173,14 +174,12 @@ export default function AboutPageContent() {
                     : "La compatibilité entre ton profil et les filières marocaines est calculée par des règles explicites, pondérées et vérifiables : mêmes réponses, même score objectif."}
             </p>
           </article>
-          <article className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
-            <span className="rafi-icon-chip" aria-hidden>
-              <Bot className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-foreground">
+          <article className={`border-t ${RF.hairline} pt-7`}>
+            <Bot className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
+            <h3 className={`${RF.h3} mt-4 text-foreground`}>
               {isAr ? "رافي للشرح والمرافقة" : isEn ? "Rafi to explain & counsel" : "Rafi pour expliquer et conseiller"}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className={`${RF.body} mt-2 max-w-xl text-muted-foreground`}>
               {isAr
                 ? "يشرح لك رافي نتائجك في صورة نصائح عملية، ويساعدك على التحضير لمراحل المباريات، ويكيف تشجيعه مع شعبة بكالوريتك (علوم رياضية، تجريبية، اقتصاد أو آداب)."
                 : isEn
@@ -190,6 +189,11 @@ export default function AboutPageContent() {
           </article>
         </div>
       </section>
+
+      <Link href={PRODUCT_ROUTES.register} className={`${RF.btnStd} ${RF.btnInk} mt-12 w-full sm:w-auto`}>
+        {t("cta.button")}
+        <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+      </Link>
     </PageContainer>
   );
 }

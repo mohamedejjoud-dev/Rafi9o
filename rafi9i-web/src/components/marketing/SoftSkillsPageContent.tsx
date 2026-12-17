@@ -10,16 +10,20 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
-import SectionHeading from "@/components/shared/SectionHeading";
-import { PrimaryButton } from "@/components/shared/Buttons";
+import SectionTitle from "@/components/design/SectionTitle";
+import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
 import PageHeader from "@/components/design/PageHeader";
 
 export default function SoftSkillsPageContent() {
   const { t, locale, dir } = useI18n();
+  const [openSkill, setOpenSkill] = useState<string | null>(null);
 
   const isAr = locale === "ar";
   const isEn = locale === "en";
@@ -155,7 +159,7 @@ export default function SoftSkillsPageContent() {
   ];
 
   return (
-    <PageContainer className="pt-8" dir={dir}>
+    <PageContainer className={RF.pagepad} dir={dir}>
       <Breadcrumbs
         items={[
           { name: breadcrumbHome, path: "/" },
@@ -167,7 +171,7 @@ export default function SoftSkillsPageContent() {
 
       {/* Skills grid */}
       <section aria-labelledby="competences-titre" className="mt-14">
-        <SectionHeading
+        <SectionTitle
           title={
             isAr
               ? "المهارات الثماني التي يساعدك رافي على تطويرها"
@@ -176,31 +180,78 @@ export default function SoftSkillsPageContent() {
                   : "Les huit compétences que Rafi9i t'aide à développer"
           }
         />
-        <div className="qe-spotlight-group mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-          {skills.map((skill, i) => (
-            <article
-              key={skill.name}
-              className="qe-spotlight-item border-t-2 border-foreground pt-5 group"
-              style={{ marginBottom: `${(i % 4) * 1.25}rem` }}
-            >
-              <span className="flex items-baseline justify-between" aria-hidden><span className="qe-numeral text-4xl text-orange-600 dark:text-orange-400">{String(i + 1).padStart(2, "0")}</span>
-                <skill.icon className="h-6 w-6 text-foreground" />
-              </span>
-              <h3 className="mt-4 font-display text-xl font-bold text-foreground group-hover:text-orange-700 dark:group-hover:text-orange-300 transition-colors">
-                {skill.name}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {skill.text}
-              </p>
-            </article>
-          ))}
-        </div>
+        <p className="mt-4 text-sm font-semibold text-muted-foreground">
+          {isAr
+            ? "سلّم مهاراتك، درجة بعد درجة. المس درجة لترى كيف تصعدها."
+            : isEn
+                ? "Your skills staircase, step by step. Tap a step to see how to climb it."
+                : "L'escalier de tes compétences, marche après marche. Touche une marche pour voir comment la monter."}
+        </p>
+        <ol className="qe-spotlight-group mt-8">
+          {skills.map((skill, i) => {
+            const open = (openSkill ?? skills[0]?.name) === skill.name;
+            return (
+              <li
+                key={skill.name}
+                className="qe-spotlight-item"
+                style={{ marginInlineStart: `min(${i * 4}%, ${i * 2}rem)` }}
+              >
+                <article
+                  className={`border-t-2 py-5 pe-1 transition-colors duration-300 ${
+                    open ? "border-orange-500" : `border-[var(--qe-hairline)]`
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenSkill(skill.name)}
+                    onFocus={() => setOpenSkill(skill.name)}
+                    className="flex w-full items-baseline gap-4 text-start"
+                  >
+                    <span
+                      className={`qe-numeral flex h-10 w-10 shrink-0 translate-y-1 items-center justify-center self-center rounded-full text-sm transition-colors duration-300 ${
+                        open
+                          ? "bg-orange-500 text-[#111613]"
+                          : "bg-[var(--qe-hairline)]/60 text-muted-foreground"
+                      }`}
+                      aria-hidden
+                    >
+                      {i + 1}
+                    </span>
+                    <span
+                      className={`min-w-0 flex-1 font-extrabold leading-snug text-foreground transition-[font-size] duration-300 ${
+                        open ? "text-2xl sm:text-3xl" : "text-[1.0625rem]"
+                      }`}
+                    >
+                      {skill.name}
+                    </span>
+                    <skill.icon
+                      className={`h-6 w-6 shrink-0 self-center transition-colors duration-300 ${
+                        open ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground"
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
+                  <div
+                    className="grid transition-[grid-template-rows] duration-[340ms]"
+                    style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <p className={`${RF.small} ms-14 max-w-2xl pb-2 pt-4 text-muted-foreground`}>
+                        {skill.text}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       {/* How Rafi helps */}
       <section aria-labelledby="methode-titre" className="mt-16">
-        <SectionHeading
-          eyebrow={isAr ? "منهجية التعلم" : isEn ? "Learning Mechanics" : "Mécanique d'Apprentissage"}
+        <SectionTitle
           title={isAr ? "كيف يساعدك رافي على التطور" : isEn ? "How Rafi guides your growth" : "Comment Rafi t'aide à progresser"}
           description={
             isAr
@@ -210,24 +261,18 @@ export default function SoftSkillsPageContent() {
                   : "Un protocole d'entraînement ciblé pour les concours et entretiens de sélection."
           }
         />
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step) => (
-            <li
-              key={step.title}
-              className="rafi-card flex flex-col p-6 border border-[var(--qe-hairline)] bg-card"
-            >
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-600 font-mono text-sm font-bold text-white "
-                aria-hidden
-              >
-                {step.step}
+            <li key={step.title} className="border-t-2 border-foreground pt-7">
+              <span className="qe-numeral text-sm text-orange-600 dark:text-orange-400" aria-hidden>
+                0{step.step}
               </span>
-              <h3 className="mt-4 text-base font-bold text-foreground">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+              <h3 className={`${RF.h3} mt-3 text-foreground`}>{step.title}</h3>
+              <p className={`${RF.body} mt-2 text-muted-foreground`}>{step.text}</p>
             </li>
           ))}
         </ol>
-        <p className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[var(--qe-hairline)] bg-muted p-4 text-center text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">
           {isAr
             ? "رفيقي أداة لتعزيز المنهجية: الأولويات المقترحة هي محاور عمل ملموسة لمساعدتك على التفوق في المقابلات الشفوية."
             : isEn
@@ -237,26 +282,25 @@ export default function SoftSkillsPageContent() {
       </section>
 
       {/* CTA */}
-      <section className="my-20 text-center">
-        <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
+      <section className="mt-16">
+        <h2 className={`${RF.h2} max-w-2xl text-foreground`}>
           {isAr
             ? "جاهز لاكتشاف نقاط قوتك مع رافي؟"
             : isEn
                 ? "Ready to measure your key assets with Rafi?"
                 : "Prêt à mesurer tes atouts avec Rafi ?"}
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
+        <p className={`${RF.lead} mt-4 max-w-xl text-muted-foreground`}>
           {isAr
             ? "التقييم الأساسي يحدد مجاناً أولويتك الأولى في المهارات الشخصية."
             : isEn
                 ? "The basic assessment maps your first soft-skill priority for free."
                 : "L'évaluation de base cartographie gratuitement ta première priorité de soft skills."}
         </p>
-        <div className="mt-8 flex justify-center">
-          <PrimaryButton href={PRODUCT_ROUTES.register} size="lg">
-            {isAr ? "اكتشف مهاراتي الأساسية" : isEn ? "Discover My Key Skills" : "Découvrir mes compétences clés"}
-          </PrimaryButton>
-        </div>
+        <Link href={PRODUCT_ROUTES.register} className={`${RF.btnStd} ${RF.btnInk} mt-10 w-full sm:w-auto`}>
+          {isAr ? "اكتشف مهاراتي الأساسية" : isEn ? "Discover My Key Skills" : "Découvrir mes compétences clés"}
+          <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+        </Link>
         <p className="mt-4 text-xs text-muted-foreground">{t("footer.disclaimer")}</p>
       </section>
     </PageContainer>

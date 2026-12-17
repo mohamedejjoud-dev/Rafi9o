@@ -1,0 +1,43 @@
+/**
+ * Space type/rhythm scale, mirrored 1:1 from rafi9i-space theme.css
+ * (rf-display/h1/h2/h3/lead/body/small, rf-num-*, rf-section, rf-panel,
+ * rf-row, rf-pagepad) as Tailwind arbitrary values, since globals.css
+ * only ships the qe- primitives. Column gaps are gap-12, heading-to-
+ * content is mt-14, major sub-sections sit mt-16 apart.
+ */
+export const RF = {
+  /** rf-section: 72px → 104px vertical rhythm */
+  section: "py-[4.5rem] sm:py-[6.5rem]",
+  /** rf-pagepad */
+  pagepad: "pb-28 pt-12 sm:pt-16",
+  h1: "font-display text-[clamp(2.35rem,4.6vw,3.65rem)] font-extrabold leading-[1.02] tracking-[-0.022em]",
+  h2: "font-display text-[clamp(1.9rem,3.6vw,2.85rem)] font-extrabold leading-[1.05] tracking-[-0.02em]",
+  h3: "font-display text-[1.375rem] font-extrabold leading-[1.22] tracking-[-0.015em]",
+  lead: "text-lg leading-[1.62]",
+  body: "text-[0.95rem] leading-[1.66]",
+  small: "text-sm leading-[1.6]",
+  caption: "text-xs leading-[1.5]",
+  numXl: "qe-numeral text-[clamp(3.4rem,5.5vw,4.5rem)] leading-[0.95]",
+  numLg: "qe-numeral text-[clamp(2.4rem,4vw,3.25rem)] leading-[0.98]",
+  numMd: "qe-numeral text-[1.6rem] leading-none",
+  /** rf-panel: one radius, one padding scale */
+  panel: "rounded-[1.25rem] px-6 py-8 sm:px-10 sm:py-11 lg:px-12 lg:py-[3.25rem]",
+  /** rf-row: ruled rows, one vertical padding */
+  row: "py-[1.625rem] sm:py-[1.875rem]",
+  hairline: "border-[var(--qe-hairline)]",
+  /** Ink panel (space pine-900 / dark pine-900) + on-panel tones.
+      Headings on ink need the `!` — globals forces ink h1–h6 in light mode. */
+  panelBg: "bg-[#111613] dark:bg-[#1d271e]",
+  onPanel: "text-[#f5f6f3]",
+  onPanelHeading: "!text-[#f5f6f3]",
+  onPanelDim: "text-[#c3cabd]",
+  onPanelMuted: "text-[#9aa693]",
+  /** rf-btn-std: one height/padding/size; ink primary, orange on ink panels */
+  btnStd:
+    "qe-press inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-extrabold leading-[1.2] sm:px-7",
+  btnInk:
+    "bg-[#111613] text-[#f5f6f3] hover:bg-orange-600 dark:bg-[#f5f6f3] dark:text-[#0e130f] dark:hover:bg-orange-500",
+  btnOrange: "bg-orange-500 text-[#111613] hover:bg-orange-400",
+  btnOutline:
+    "border border-[var(--qe-hairline)] text-foreground hover:border-foreground",
+} as const;

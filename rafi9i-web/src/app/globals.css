@@ -49,18 +49,18 @@
  * fox orange (#F88541 at 500) for the brand, ink black for type, clean neutrals.
  */
 @theme {
-  --color-orange-50: #fff7f1;
-  --color-orange-100: #ffecdc;
-  --color-orange-200: #fed4b3;
-  --color-orange-300: #fdb685;
-  --color-orange-400: #fa9d5e;
-  --color-orange-500: #f88541;
+  --color-orange-50: #fff4ec;
+  --color-orange-100: #fde8da;
+  --color-orange-200: #fbc3a0;
+  --color-orange-300: #f79a63;
+  --color-orange-400: #f2762e;
+  --color-orange-500: #e85a17;
   /* 600 darkened from #d9631f so white button text meets 4.5:1 (now 4.7:1) */
-  --color-orange-600: #bf531a;
-  --color-orange-700: #b04a17;
-  --color-orange-800: #8c3c17;
-  --color-orange-900: #713317;
-  --color-orange-950: #3d1809;
+  --color-orange-600: #b8430a;
+  --color-orange-700: #9c3809;
+  --color-orange-800: #84300a;
+  --color-orange-900: #5f2207;
+  --color-orange-950: #331204;
 
   --color-amber-50: #fbf8f1;
   --color-amber-100: #f4ecd8;
@@ -82,16 +82,16 @@
   --color-navy-900: #221c19;
   --color-navy-950: #171311;
 
-  --color-fox-50: #fff7f1;
-  --color-fox-100: #ffecdc;
-  --color-fox-200: #fed4b3;
-  --color-fox-300: #fdb685;
-  --color-fox-400: #fa9d5e;
-  --color-fox-500: #f88541;
-  --color-fox-600: #bf531a;
-  --color-fox-700: #b04a17;
-  --color-fox-800: #8c3c17;
-  --color-fox-900: #713317;
+  --color-fox-50: #fff4ec;
+  --color-fox-100: #fde8da;
+  --color-fox-200: #fbc3a0;
+  --color-fox-300: #f79a63;
+  --color-fox-400: #f2762e;
+  --color-fox-500: #e85a17;
+  --color-fox-600: #b8430a;
+  --color-fox-700: #9c3809;
+  --color-fox-800: #84300a;
+  --color-fox-900: #5f2207;
 
   --color-pine-50: #ecfdf5;
   --color-pine-100: #d1fae5;
@@ -107,72 +107,72 @@
 
 :root {
   --radius: 0.875rem;
-  --background: #f7f4ec;
-  --foreground: #171b16;
+  --background: #f5f6f3;
+  --foreground: #111613;
   --card: #ffffff;
-  --card-foreground: #171b16;
+  --card-foreground: #111613;
   --popover: #ffffff;
-  --popover-foreground: #171b16;
-  --primary: #b04a17;
+  --popover-foreground: #111613;
+  --primary: #9c3809;
   --primary-foreground: #ffffff;
-  --secondary: #efe9dc;
+  --secondary: #eceee9;
   --secondary-foreground: #342c27;
-  --muted: #efe9dc;
-  --muted-foreground: #5c6658;
-  --accent: #ffecdc;
-  --accent-foreground: #8c3c17;
+  --muted: #eceee9;
+  --muted-foreground: #5b6654;
+  --accent: #fde8da;
+  --accent-foreground: #84300a;
   --destructive: #ef4444;
-  --border: #d8d2c2;
-  --input: #b9b29e;
-  --ring: #f88541;
-  --chart-1: #f88541;
-  --chart-2: #b04a17;
+  --border: #bcc7ae;
+  --input: #7d8a72;
+  --ring: #e85a17;
+  --chart-1: #e85a17;
+  --chart-2: #9c3809;
   --chart-3: #4c8067;
   --chart-4: #6c7185;
   --chart-5: #a9894b;
   --sidebar: #ffffff;
-  --sidebar-foreground: #171b16;
-  --sidebar-primary: #b04a17;
+  --sidebar-foreground: #111613;
+  --sidebar-primary: #9c3809;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffecdc;
-  --sidebar-accent-foreground: #8c3c17;
-  --sidebar-border: #d8d2c2;
-  --sidebar-ring: #f88541;
+  --sidebar-accent: #fde8da;
+  --sidebar-accent-foreground: #84300a;
+  --sidebar-border: #bcc7ae;
+  --sidebar-ring: #e85a17;
 }
 
 /* ── Dark Mode Variables ── */
 .dark {
   --background: #0e130f;
-  --foreground: #f3efe4;
+  --foreground: #eef1ea;
   --card: #18201a;
-  --card-foreground: #f3efe4;
+  --card-foreground: #eef1ea;
   --popover: #1d271e;
-  --popover-foreground: #f3efe4;
-  --primary: #f88541;
+  --popover-foreground: #eef1ea;
+  --primary: #e85a17;
   --primary-foreground: #141210;
   --secondary: #1d271e;
   --secondary-foreground: #e7ddd6;
   --muted: #1d271e;
   --muted-foreground: #c3c9b8;
   --accent: #392821;
-  --accent-foreground: #fdb685;
+  --accent-foreground: #f79a63;
   --destructive: #f87171;
   --border: #57664f;
   --input: #57664f;
-  --ring: #f88541;
-  --chart-1: #f88541;
-  --chart-2: #fdb685;
+  --ring: #e85a17;
+  --chart-1: #e85a17;
+  --chart-2: #f79a63;
   --chart-3: #77a58b;
   --chart-4: #a5a8ba;
   --chart-5: #c1a465;
   --sidebar: #121a13;
-  --sidebar-foreground: #f3efe4;
-  --sidebar-primary: #f88541;
+  --sidebar-foreground: #eef1ea;
+  --sidebar-primary: #e85a17;
   --sidebar-primary-foreground: #141210;
   --sidebar-accent: #392821;
-  --sidebar-accent-foreground: #fdb685;
+  --sidebar-accent-foreground: #f79a63;
   --sidebar-border: #57664f;
-  --sidebar-ring: #f88541;
+  --sidebar-ring: #e85a17;
 
   /*
    * Components mostly style dark mode with Tailwind's cool blue-grey `slate`
@@ -305,7 +305,7 @@
 
   .dark ::selection {
     background: rgba(248, 133, 65, 0.35);
-    color: #fff7f1;
+    color: #fff4ec;
   }
 
   /* Tailwind v4 dropped the pointer cursor on buttons; every clickable
@@ -388,7 +388,7 @@
 
   .rafi-card-hover:hover {
     transform: translateY(-2px);
-    border-color: #fdb685;
+    border-color: #f79a63;
     box-shadow:
       0 12px 30px -8px rgba(39, 29, 24, 0.1),
       0 4px 6px -2px rgba(39, 29, 24, 0.04);
@@ -416,12 +416,12 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #b04a17;
+    color: #9c3809;
   }
 
-  /* #b04a17 is ~3:1 on the dark background; orange-300 reaches 10:1. */
+  /* #9c3809 is ~3:1 on the dark background; orange-300 reaches 10:1. */
   .dark .rafi-eyebrow {
-    color: #fdb685;
+    color: #f79a63;
   }
 
   /* Letter-spacing breaks Arabic letter joining. */
@@ -437,16 +437,16 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 0.875rem;
-    background: #fff7f1;
-    border: 1px solid #ffecdc;
-    color: #bf531a;
+    background: #fff4ec;
+    border: 1px solid #fde8da;
+    color: #b8430a;
     flex-shrink: 0;
   }
 
   .dark .rafi-icon-chip {
     background: rgba(248, 133, 65, 0.12);
     border-color: rgba(248, 133, 65, 0.25);
-    color: #fa9d5e;
+    color: #f2762e;
   }
 
   .rf-zellige {
@@ -568,12 +568,12 @@
 /* ── Quiet Editorial design system (ported from the accepted space) ──
    Motion language: uncover, orange trail, spring settle, recede. */
 :root{
-  --qe-ink:#171b16; --qe-porcelain:#f7f4ec; --qe-signal:#f26a1b;
-  --qe-hairline:#d8d2c2; --qe-ease-out:cubic-bezier(0.23,1,0.32,1);
+  --qe-ink:#111613; --qe-porcelain:#f5f6f3; --qe-signal:#e85a17;
+  --qe-hairline:#bcc7ae; --qe-ease-out:cubic-bezier(0.23,1,0.32,1);
   --qe-ease-in-out:cubic-bezier(0.77,0,0.175,1);
   --qe-shell:80rem;
 }
-.dark{ --qe-ink:#f3efe4; --qe-porcelain:#0e130f; --qe-hairline:#3c4a3a; }
+.dark{ --qe-ink:#eef1ea; --qe-porcelain:#0e130f; --qe-hairline:#45543f; }
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{transition:background-color .35s ease,color .35s ease}
@@ -651,4 +651,33 @@ html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
   .qe-skeleton{animation:none}
   .qe-press:active{transform:none}
   body{transition:none}
+}
+
+/* Hero (ported from Space theme.css rf-display/rf-lead/rf-h3/rf-dial) */
+.qe-display{font-size:clamp(2.65rem,6.2vw,4.85rem);line-height:1;letter-spacing:-.025em}
+.qe-h3{font-size:1.375rem;line-height:1.22;letter-spacing:-.015em}
+.qe-lead{font-size:1.125rem;line-height:1.62}
+html[dir="rtl"] .qe-display,html[dir="rtl"] .qe-h3{letter-spacing:0;line-height:1.18}
+.qe-hero .qe-line-mask{padding-bottom:.12em;margin-bottom:-.12em}
+.qe-hero .qe-line-mask>span{transform:translateY(112%);animation:qe-line-up .78s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
+@keyframes qe-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.qe-rise{animation:qe-rise .45s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
+@keyframes qe-msg-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.qe-msg{animation:qe-msg-in .26s var(--qe-ease-out) both}
+.qe-progress{position:relative;overflow:hidden}
+.qe-progress>.qe-progress-fill{position:relative;height:100%;border-radius:999px;background:var(--qe-signal);transition:width .65s var(--qe-ease-out)}
+/* Dial: semicircular rotary stream picker, needle springs with overshoot */
+.qe-dial{touch-action:none;cursor:grab}
+.qe-dial:active{cursor:grabbing}
+.qe-dial-track{stroke:var(--qe-hairline)}
+.qe-dial-tick{stroke:var(--muted-foreground);opacity:.55}
+.qe-dial-needle{transform-origin:50% 96%;transition:transform .55s cubic-bezier(.34,1.45,.5,1);will-change:transform}
+.qe-dial[data-dragging="true"] .qe-dial-needle{transition:none}
+.qe-dial-stop{transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.34,1.25,.64,1),background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+.qe-dial-stop:active{transform:translate(-50%,-50%) scale(.94)}
+.qe-dial-stop[data-active="true"]{transform:translate(-50%,-50%) scale(1.12)}
+@media (prefers-reduced-motion:reduce){
+  .qe-rise,.qe-msg{animation:none}
+  .qe-hero .qe-line-mask>span{animation:none;transform:none}
+  .qe-dial-needle,.qe-dial-stop,.qe-progress>.qe-progress-fill{transition-duration:.01ms!important;transition-delay:0s!important}
 }

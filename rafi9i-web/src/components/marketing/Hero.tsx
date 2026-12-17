@@ -1,267 +1,293 @@
 /**
  * Rafi9i — Hero
  * ----------------------------------------------------
- * Short pitch + an interactive Moroccan Bac stream matcher
- * where Rafi (the logo fox) suggests schools per stream.
+ * Ported 1:1 from the accepted Space source
+ * (rafi9i-space/client/src/App.tsx Hero + StreamDial):
+ * short pitch + semicircular Bac-stream dial matcher where
+ * Rafi suggests schools per stream.
  */
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
-import { ArrowRight, Check, GraduationCap, MessageCircle } from "lucide-react";
-import { PrimaryButton, SecondaryButton } from "@/components/shared/Buttons";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 import RafiLogo from "@/components/ui/RafiLogo";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Locale } from "@/lib/i18n";
 
-interface BacStream {
-  id: string;
-  name: string;
-  short: string;
-  /** Translation keys of the suggested schools. */
-  topMatches: string[];
-  message: string;
-  compat: number;
+const BAC_STREAMS = [
+  { id: "sm", short: "stream.sm", msg: "stream.sm.msg", compat: 94, schools: ["pub.hero.school.cpge", "pub.hero.school.um6p", "pub.hero.school.ensias"] },
+  { id: "pc", short: "stream.pc", msg: "stream.pc.msg", compat: 81, schools: ["pub.hero.school.ensa", "pub.hero.school.fmp", "pub.hero.school.ensam"] },
+  { id: "svt", short: "stream.svt", msg: "stream.svt.msg", compat: 88, schools: ["pub.hero.school.medPharma", "pub.hero.school.iav", "pub.hero.school.biotech"] },
+  { id: "eco", short: "stream.eco", msg: "stream.eco.msg", compat: 72, schools: ["pub.hero.school.iscae", "pub.hero.school.encg", "pub.hero.school.akhawayn"] },
+  { id: "lettres", short: "stream.lettres", msg: "stream.lettres.msg", compat: 65, schools: ["pub.hero.school.law", "pub.hero.school.media", "pub.hero.school.languages"] },
+];
+
+const DIAL_SHORT: Record<string, [string, string, string]> = {
+  sm: ["Maths", "Maths", "رياضيات"],
+  pc: ["Physique", "Physics", "فيزياء"],
+  svt: ["SVT", "Life & Earth", "علوم الحياة"],
+  eco: ["Éco", "Eco", "اقتصاد"],
+  lettres: ["Lettres", "Humanities", "آداب"],
+};
+
+const pick = (locale: Locale, fr: string, en: string, ar: string) =>
+  locale === "ar" ? ar : locale === "en" ? en : fr;
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Animated counter: eases from the previous value to the new one. */
+function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [display, setDisplay] = useState(() => (prefersReducedMotion() ? value : 0));
+  const fromRef = useRef(0);
+  useEffect(() => {
+    if (prefersReducedMotion()) { setDisplay(value); fromRef.current = value; return; }
+    const from = fromRef.current;
+    if (from === value) { setDisplay(value); return; }
+    let raf = 0;
+    let start = 0;
+    const dur = 650;
+    const settle = window.setTimeout(() => { setDisplay(value); fromRef.current = value; }, dur + 150);
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const k = Math.max(0, Math.min(1, (now - start) / dur));
+      const eased = 1 - Math.pow(2, -10 * k);
+      const current = from + (value - from) * (k === 1 ? 1 : eased);
+      setDisplay(Math.round(current));
+      fromRef.current = current;
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else fromRef.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(settle); };
+  }, [value]);
+  return <>{display}{suffix}</>;
 }
 
-// Demo affinity rates: deliberately spread out so each stream reads differently.
-const BAC_STREAMS_CONFIG: Omit<BacStream, "name">[] = [
-  {
-    id: "sm",
-    short: "stream.sm",
-    topMatches: ["pub.hero.school.cpge", "pub.hero.school.um6p", "pub.hero.school.ensias"],
-    message: "stream.sm.msg",
-    compat: 94,
-  },
-  {
-    id: "pc",
-    short: "stream.pc",
-    topMatches: ["pub.hero.school.ensa", "pub.hero.school.fmp", "pub.hero.school.ensam"],
-    message: "stream.pc.msg",
-    compat: 81,
-  },
-  {
-    id: "svt",
-    short: "stream.svt",
-    topMatches: ["pub.hero.school.medPharma", "pub.hero.school.iav", "pub.hero.school.biotech"],
-    message: "stream.svt.msg",
-    compat: 88,
-  },
-  {
-    id: "eco",
-    short: "stream.eco",
-    topMatches: ["pub.hero.school.iscae", "pub.hero.school.encg", "pub.hero.school.akhawayn"],
-    message: "stream.eco.msg",
-    compat: 72,
-  },
-  {
-    id: "lettres",
-    short: "stream.lettres",
-    topMatches: ["pub.hero.school.law", "pub.hero.school.media", "pub.hero.school.languages"],
-    message: "stream.lettres.msg",
-    compat: 65,
-  },
-];
+/** The Dial — rotary Bac-stream picker. Drag the needle (it resists
+ *  past either end, rubber-band style, then springs into its stop),
+ *  tap a stop, or use arrow keys. One gesture, five choices: the
+ *  matcher stays a single decision instead of a chip grid. */
+function StreamDial({ activeId, compat, onChange }: {
+  activeId: string; compat: number; onChange: (id: string) => void;
+}) {
+  const { t, locale } = useI18n();
+  const idx = Math.max(0, BAC_STREAMS.findIndex((x) => x.id === activeId));
+  const [drag, setDrag] = useState<number | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const pos = drag ?? idx;
+  const angle = -72 + pos * 36;
+  const active = BAC_STREAMS[idx] ?? BAC_STREAMS[0]!;
+
+  const posFromEvent = (e: React.PointerEvent) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return idx;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height * 0.96;
+    const a = (Math.atan2(e.clientX - cx, -(e.clientY - cy)) * 180) / Math.PI;
+    let v = (a + 72) / 36;
+    if (v < 0) v *= 0.32; // rubber band past the edge
+    if (v > 4) v = 4 + (v - 4) * 0.32;
+    return v;
+  };
+  const settle = (v: number) => {
+    const nearest = Math.min(4, Math.max(0, Math.round(v)));
+    const stream = BAC_STREAMS[nearest];
+    if (stream && stream.id !== activeId) onChange(stream.id);
+  };
+  const arcEnd = (v: number) => {
+    const a = ((-72 + v * 36) * Math.PI) / 180;
+    return { x: 100 + 84 * Math.sin(a), y: 96 - 84 * Math.cos(a) };
+  };
+  const end = arcEnd(Math.min(4, Math.max(0, pos)));
+
+  return (
+    <div
+      ref={ref}
+      dir="ltr"
+      data-dragging={drag !== null}
+      role="group"
+      aria-label={t("hero.pickStream")}
+      className="qe-dial relative mx-auto aspect-[2/1] w-full max-w-[30rem] select-none"
+      onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest("button")) return;
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        const v = posFromEvent(e);
+        setDrag(v); settle(v);
+      }}
+      onPointerMove={(e) => {
+        if (drag === null) return;
+        const v = posFromEvent(e);
+        setDrag(v); settle(v);
+      }}
+      onPointerUp={() => { if (drag !== null) settle(drag); setDrag(null); }}
+      onPointerCancel={() => setDrag(null)}
+      onKeyDown={(e) => {
+        const dirKey = locale === "ar"
+          ? (e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0)
+          : (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+        if (!dirKey) return;
+        e.preventDefault();
+        settle(idx + dirKey);
+      }}
+    >
+      <svg viewBox="0 0 200 100" className="absolute inset-0 h-full w-full" aria-hidden>
+        <path d="M 20.1 70 A 84 84 0 0 1 179.9 70" fill="none" strokeWidth="1.6" className="qe-dial-track" strokeLinecap="round" />
+        <path
+          d={`M 20.1 70 A 84 84 0 0 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`}
+          fill="none" strokeWidth="2.6" className="stroke-orange-500" strokeLinecap="round"
+        />
+        {BAC_STREAMS.map((stream, i) => {
+          const a = ((-72 + i * 36) * Math.PI) / 180;
+          const x1 = 100 + 76 * Math.sin(a), y1 = 96 - 76 * Math.cos(a);
+          const x2 = 100 + 84 * Math.sin(a), y2 = 96 - 84 * Math.cos(a);
+          return (
+            <line key={stream.id} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="2" strokeLinecap="round"
+              className={i === idx ? "stroke-orange-500" : "qe-dial-tick"} />
+          );
+        })}
+      </svg>
+      <div className="qe-dial-needle absolute inset-0" style={{ transform: `rotate(${angle}deg)` }} aria-hidden>
+        <span className="absolute bottom-[4%] left-1/2 top-[17%] w-[3px] -translate-x-1/2 rounded-full bg-orange-500" />
+        <span className="absolute left-1/2 top-[13.5%] h-3 w-3 -translate-x-1/2 rounded-full bg-orange-500 ring-4 ring-orange-500/25" />
+      </div>
+      {BAC_STREAMS.map((stream, i) => {
+        const a = ((-72 + i * 36) * Math.PI) / 180;
+        const left = 50 + 42 * Math.sin(a);
+        const top = 96 - 84 * Math.cos(a);
+        const isActive = i === idx;
+        return (
+          <button
+            key={stream.id}
+            type="button"
+            data-active={isActive}
+            aria-pressed={isActive}
+            aria-label={t(stream.short)}
+            onClick={() => onChange(stream.id)}
+            className={`qe-dial-stop absolute z-10 min-h-11 cursor-pointer whitespace-nowrap rounded-full border px-3 py-2 text-xs font-extrabold sm:px-3.5 sm:text-sm ${
+              isActive
+                ? "border-foreground bg-foreground text-background dark:border-orange-500 dark:bg-orange-500 dark:text-stone-950"
+                : "border-[var(--qe-hairline)] bg-background text-muted-foreground hover:border-orange-400 hover:text-orange-700 dark:hover:text-orange-300"
+            }`}
+            style={{ left: `${left}%`, top: `${top}%` }}
+          >
+            {pick(locale, ...(DIAL_SHORT[stream.id] ?? [stream.id, stream.id, stream.id]))}
+          </button>
+        );
+      })}
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-[5] -translate-x-1/2 rounded-2xl bg-[var(--background)] px-3 pb-0.5 text-center" aria-live="polite">
+        <p className="font-display text-4xl font-extrabold leading-none text-orange-600 dark:text-orange-400 sm:text-5xl">
+          <AnimatedNumber value={compat} suffix="%" />
+        </p>
+        <p key={active.id} className="qe-msg mt-1.5 whitespace-nowrap text-xs font-extrabold text-foreground sm:text-sm">
+          {t(active.short)}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function Hero() {
   const { t, locale } = useI18n();
-  const [activeStreamId, setActiveStreamId] = useState("sm");
+  const [activeId, setActiveId] = useState("sm");
+  const active = BAC_STREAMS.find((s) => s.id === activeId) ?? BAC_STREAMS[0]!;
 
-  // Recalculate streams when locale changes
-  const BAC_STREAMS: BacStream[] = useMemo(() => BAC_STREAMS_CONFIG.map(stream => ({
-    ...stream,
-    name: t(stream.short),
-    message: t(stream.message),
-    topMatches: stream.topMatches.map((key) => t(key)),
-  })), [locale, t]);
-
-  const activeStream = BAC_STREAMS.find(s => s.id === activeStreamId) || BAC_STREAMS[0];
-  const activeIndex = Math.max(0, BAC_STREAMS.findIndex(s => s.id === activeStreamId));
-  // Dial: continuous angle with rubber-band resistance past the ends.
-  const [dialAngle, setDialAngle] = useState<number | null>(null);
-  const dialRef = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const STEP = 36; // degrees per stream stop
-  const baseAngle = (activeIndex - (BAC_STREAMS.length - 1) / 2) * STEP;
-  const angle = dialAngle ?? baseAngle;
-  const angleToIndex = (a: number) =>
-    Math.min(BAC_STREAMS.length - 1, Math.max(0, Math.round(a / STEP + (BAC_STREAMS.length - 1) / 2)));
-  const pointerAngle = (e: React.PointerEvent) => {
-    const rect = dialRef.current?.getBoundingClientRect();
-    if (!rect) return 0;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
-  };
-  const onDialMove = (e: React.PointerEvent) => {
-    if (!dragging) return;
-    let a = pointerAngle(e);
-    const min = -((BAC_STREAMS.length - 1) / 2) * STEP;
-    const max = -min;
-    // rubber band: resistance grows past the ends
-    if (a < min) a = min + (a - min) * 0.35;
-    if (a > max) a = max + (a - max) * 0.35;
-    setDialAngle(a);
-    const idx = angleToIndex(a);
-    if (BAC_STREAMS[idx].id !== activeStreamId) setActiveStreamId(BAC_STREAMS[idx].id);
-  };
-  const endDial = () => { setDragging(false); setDialAngle(null); };
   // Typewriter for Rafi's message (instant under reduced motion).
+  const message = t(active.msg);
   const [typedCount, setTypedCount] = useState(0);
-  const typed = activeStream.message.slice(0, typedCount);
+  const typed = message.slice(0, typedCount);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const id = window.setTimeout(() => setTypedCount(activeStream.message.length), 0);
+    if (prefersReducedMotion()) {
+      const id = window.setTimeout(() => setTypedCount(message.length), 0);
       return () => window.clearTimeout(id);
     }
     let i = 0;
     const id = window.setInterval(() => {
       i += 1;
       setTypedCount(i);
-      if (i >= activeStream.message.length) window.clearInterval(id);
+      if (i >= message.length) window.clearInterval(id);
     }, 18);
     return () => window.clearInterval(id);
-  }, [activeStream.message]);
+  }, [message]);
+
+  // Headline reveals line by line from behind a mask: sentence one,
+  // then "With Rafi, …" — same words, staged entrance.
+  const lead = t("hero.title.lead");
+  const dot = lead.indexOf(". ");
+  const line1 = dot > 0 ? lead.slice(0, dot + 1) : lead;
+  const line2Lead = dot > 0 ? lead.slice(dot + 2) : "";
+  const trail = t("hero.title.trail");
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
-      
-
-      <div className="relative qe-shell grid items-center gap-14 lg:grid-cols-2 lg:gap-12">
-        {/* Copy & actions */}
-        <div className="flex flex-col items-start">
-          <h1 className="font-display text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.02]">
-            <span className="qe-line-mask"><span>{t("hero.title.lead")}</span></span>
-            <span className="qe-line-mask"><span><span className="text-orange-600 dark:text-orange-400">{t("pub.mascot.name")}</span>{t("hero.title.trail")}</span></span>
+    <section className="qe-hero relative overflow-hidden pb-16 pt-10 sm:pb-20 sm:pt-16">
+      <div className="qe-shell relative grid items-start gap-14 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+        <div className="flex flex-col items-start lg:col-span-7">
+          <h1 className="qe-display font-display font-extrabold text-foreground">
+            <span className="qe-line-mask" style={{ "--d": ".05s" } as CSSProperties}><span>{line1}</span></span>
+            <span className="qe-line-mask" style={{ "--d": ".17s" } as CSSProperties}>
+              <span>
+                {line2Lead}{line2Lead ? " " : ""}
+                <span className="relative inline-block whitespace-nowrap text-orange-600 dark:text-orange-400">
+                  {t("pub.mascot.name")}{trail.startsWith(",") ? "," : ""}
+                </span>
+                {trail.startsWith(",") ? trail.slice(1) : trail}
+              </span>
+            </span>
           </h1>
-
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            {t("home.hero.body")}
-          </p>
-
-          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <PrimaryButton href={PRODUCT_ROUTES.register} size="lg" className="w-full sm:w-auto">
-              <span>{t("hero.cta.free")}</span>
-              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
-            </PrimaryButton>
-            <SecondaryButton href="/agent" size="lg" className="w-full sm:w-auto">
-              <MessageCircle className="h-5 w-5 text-orange-500" aria-hidden />
-              <span>{t("nav.agent")}</span>
-            </SecondaryButton>
+          <p className="qe-rise qe-lead mt-6 max-w-md text-muted-foreground" style={{ "--d": ".14s" } as CSSProperties}>{t("home.hero.body")}</p>
+          <div className="qe-rise mt-8 flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-7 lg:mb-10" style={{ "--d": ".22s" } as CSSProperties}>
+            <Link
+              href={PRODUCT_ROUTES.register}
+              className="qe-press group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] text-background hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 dark:hover:text-stone-950 sm:w-auto sm:px-7"
+            >
+              {t("hero.cta.free")}
+              <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+            </Link>
+            <Link
+              href="/agent"
+              className="group inline-flex cursor-pointer items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+            >
+              <span className="border-b-2 border-orange-500 pb-0.5">{t("nav.agent")}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+            </Link>
           </div>
-
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {[t("hero.trust.q"), t("hero.trust.schools")].map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-orange-500" strokeWidth={3} aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
+          <p className="qe-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--qe-hairline)] pt-6 text-sm font-semibold text-muted-foreground lg:mt-auto lg:w-full" style={{ "--d": ".3s" } as CSSProperties}>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />{t("hero.trust.q")}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />{t("hero.trust.schools")}
+            </span>
+          </p>
         </div>
 
-        {/* Interactive Bac stream matcher */}
-        <div className="relative mx-auto w-full max-w-md">
-          <div className="border-t-2 border-foreground pt-6">
-            {/* Rafi speaking */}
-            <div className="flex items-start gap-3">
-              <RafiLogo key={activeStream.id} iconOnly size={44} className="qe-mood-happy shrink-0" />
-              <p aria-live="polite" className="min-h-12 text-base font-medium leading-relaxed text-foreground">
-                {typed}
-                <span aria-hidden className="ms-0.5 inline-block h-4 w-0.5 animate-pulse bg-orange-500 align-middle" />
-              </p>
-            </div>
-
-            {/* Stream Dial: drag, tap a stop, or use arrow keys */}
-            <p className="mt-8 mb-2 text-sm font-semibold text-muted-foreground">
-              {t("hero.pickStream")}
+        <div className="qe-rise relative w-full lg:col-span-5 lg:pt-1" style={{ "--d": ".18s" } as CSSProperties}>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex shrink-0">
+              <RafiLogo key={active.id} iconOnly size={80} className="qe-mood-happy h-16 w-16 sm:h-20 sm:w-20" />
+            </span>
+            <p key={active.id} aria-live="polite" className="qe-msg qe-h3 min-h-[3.4rem] max-w-sm font-bold text-foreground">
+              {typed}
+              <span aria-hidden className="ms-0.5 inline-block h-4 w-0.5 animate-pulse bg-orange-500 align-middle" />
             </p>
-            <div
-              ref={dialRef}
-              role="slider"
-              tabIndex={0}
-              aria-label={t("hero.pickStream")}
-              aria-valuemin={0}
-              aria-valuemax={BAC_STREAMS.length - 1}
-              aria-valuenow={activeIndex}
-              aria-valuetext={activeStream.name}
-              onKeyDown={(e) => {
-                const rtl = document.documentElement.dir === "rtl";
-                const forward = rtl ? "ArrowLeft" : "ArrowRight";
-                const back = rtl ? "ArrowRight" : "ArrowLeft";
-                if (e.key === forward || e.key === "ArrowDown") {
-                  e.preventDefault();
-                  setActiveStreamId(BAC_STREAMS[Math.min(BAC_STREAMS.length - 1, activeIndex + 1)].id);
-                } else if (e.key === back || e.key === "ArrowUp") {
-                  e.preventDefault();
-                  setActiveStreamId(BAC_STREAMS[Math.max(0, activeIndex - 1)].id);
-                }
-              }}
-              onPointerDown={(e) => { setDragging(true); (e.target as HTMLElement).setPointerCapture?.(e.pointerId); onDialMove(e); }}
-              onPointerMove={onDialMove}
-              onPointerUp={endDial}
-              onPointerCancel={endDial}
-              className="relative mx-auto mt-2 h-44 w-44 cursor-grab touch-none select-none rounded-full border border-[var(--qe-hairline)] active:cursor-grabbing"
-            >
-              {BAC_STREAMS.map((stream, i) => {
-                const a = ((i - (BAC_STREAMS.length - 1) / 2) * STEP - 90) * (Math.PI / 180);
-                const x = 50 + 42 * Math.cos(a);
-                const y = 50 + 42 * Math.sin(a);
-                return (
-                  <span
-                    key={stream.id}
-                    aria-hidden
-                    className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${stream.id === activeStream.id ? "bg-orange-500" : "bg-[var(--qe-hairline)]"}`}
-                    style={{ left: `${x}%`, top: `${y}%` }}
-                  />
-                );
-              })}
-              <span
-                aria-hidden
-                className="absolute left-1/2 top-1/2 h-[42%] w-1 origin-bottom rounded-full bg-orange-500"
-                style={{ transform: `translate(-50%,-100%) rotate(${angle}deg)`, transition: dragging ? "none" : "transform .45s cubic-bezier(0.34,1.56,0.64,1)" }}
-              />
-              <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-foreground text-background">
-                <span className="qe-numeral text-2xl leading-none">{activeStream.compat}%</span>
-              </span>
+          </div>
+          <p className="mt-8 text-center text-sm font-bold text-muted-foreground">{t("hero.pickStream")}</p>
+          <div className="mt-1">
+            <StreamDial activeId={activeId} compat={active.compat} onChange={setActiveId} />
+          </div>
+          <div className="mt-8 border-t border-[var(--qe-hairline)] pt-6">
+            <p className="text-sm font-bold text-muted-foreground">{pick(locale, "Écoles pour toi", "Schools for you", "مدارس تناسبك")}</p>
+            <div className="qe-progress mt-4 h-1.5 rounded-full bg-[var(--qe-hairline)]" role="progressbar" aria-valuenow={active.compat} aria-valuemin={0} aria-valuemax={100}>
+              <div className="qe-progress-fill" style={{ width: `${active.compat}%` }} />
             </div>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {BAC_STREAMS.map((stream) => (
-                <button
-                  key={stream.id}
-                  type="button"
-                  onClick={() => setActiveStreamId(stream.id)}
-                  aria-pressed={activeStream.id === stream.id}
-                  className={`qe-press min-h-11 rounded-full border px-4 py-2 text-xs font-bold ${activeStream.id === stream.id ? "border-foreground bg-foreground text-background" : "border-[var(--qe-hairline)] text-muted-foreground hover:border-orange-500 hover:text-foreground"}`}
-                >
-                  {stream.name}
-                </button>
+            <ul key={active.id} className="mt-4 divide-y divide-[var(--qe-hairline)]">
+              {active.schools.map((school, i) => (
+                <li key={school} className="qe-rise flex items-center gap-2.5 py-3 text-[0.9375rem] font-bold text-foreground" style={{ "--d": `${i * 0.05}s` } as CSSProperties}>
+                  <Check className="h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />{t(school)}
+                </li>
               ))}
-            </div>
-
-            {/* Affinity + schools */}
-            <div className="mt-8 border-t border-[var(--qe-hairline)] pt-5">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                  <GraduationCap className="h-4 w-4 text-orange-500" aria-hidden />
-                  {t("hero.schoolsForYou")}
-                </span>
-
-              </div>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--qe-hairline)]" aria-hidden>
-                <div
-                  className="h-full rounded-full bg-orange-500 transition-[width] duration-500"
-                  style={{ width: `${activeStream.compat}%` }}
-                />
-              </div>
-              <ul className="mt-2">
-                {activeStream.topMatches.map((school, i) => (
-                  <li key={school} className="flex items-baseline gap-4 border-b border-[var(--qe-hairline)] py-3">
-                    <span className="qe-numeral text-xs text-orange-600 dark:text-orange-400">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="font-display text-lg font-bold text-foreground">{school}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </ul>
           </div>
         </div>
       </div>
