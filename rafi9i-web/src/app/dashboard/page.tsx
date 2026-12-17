@@ -106,7 +106,7 @@ export default function DashboardPage() {
 
       {/* Stat grid */}
       <section aria-label={t("dsh.home.statsLabel")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 ">
           <div className="flex items-center gap-2">
             <UserRound className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("dsh.home.profile")}</p>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
 
       {/* Orientation stage + primary field */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-5 ">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Compass className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />
@@ -186,7 +186,7 @@ export default function DashboardPage() {
       )}
 
       {/* Next action */}
-      <section className="flex items-start gap-3 rounded-2xl border border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 p-5 shadow-sm dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30">
+      <section className="flex items-start gap-3 rounded-2xl border border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 p-5  dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold uppercase tracking-wide text-orange-700 dark:text-orange-300">
             {t("dsh.home.nextAction")}
@@ -199,7 +199,7 @@ export default function DashboardPage() {
       {limited ? (
         <PremiumUpsell />
       ) : (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-300 bg-card p-5 shadow-sm dark:border-orange-900/60">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-300 bg-card p-5  dark:border-orange-900/60">
           <div>
             <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
               <Crown className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />

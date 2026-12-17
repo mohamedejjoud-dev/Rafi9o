@@ -16,7 +16,7 @@ import dynamic from "next/dynamic";
 /* recharts is heavy: load the chart after the page content. */
 const TrendChart = dynamic(() => import("@/components/progress/TrendChart"), {
   ssr: false,
-  loading: () => <div className="h-52 w-full animate-pulse rounded-xl bg-muted" />,
+  loading: () => <div className="h-52 w-full qe-skeleton" />,
 });
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
@@ -97,7 +97,7 @@ export default function ProgressPage() {
         <DemoBadge />
       </header>
 
-      <section className="flex flex-col items-center gap-4 rounded-2xl border border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 p-6 shadow-sm sm:flex-row dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30">
+      <section className="flex flex-col items-center gap-4 rounded-2xl border border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 p-6  sm:flex-row dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30">
         <ScoreRing value={overall} size={96} />
         <div className="text-center sm:text-start">
           <h2 className="text-lg font-bold text-foreground">{t("dsh.prog.overall", { value: overall })}</h2>
@@ -111,7 +111,7 @@ export default function ProgressPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="categories">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="categories">
         <h2 id="categories" className="text-sm font-bold text-foreground">{t("dsh.prog.byCategory")}</h2>
         <ul className="mt-4 space-y-4">
           {categories.map((c) => (
@@ -125,7 +125,7 @@ export default function ProgressPage() {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="activity-chart">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="activity-chart">
         <h2 id="activity-chart" className="text-sm font-bold text-foreground">{t("dsh.prog.activity")}</h2>
         <p className="mt-1 text-xs text-muted-foreground">{t("dsh.prog.activityBody")}</p>
         <div className="mt-3">

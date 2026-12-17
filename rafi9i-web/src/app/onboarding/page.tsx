@@ -72,7 +72,7 @@ export default function OnboardingPage() {
     <main className="flex min-h-screen items-center justify-center bg-orange-50/50 px-4 py-10 dark:bg-background">
       <div className="w-full max-w-lg">
         <DemoBadge className="mb-4" />
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <div className="rounded-3xl border border-border bg-card p-6  sm:p-8">
           <FoxGuide
             stage="onboarding"
             mood="celebrating"

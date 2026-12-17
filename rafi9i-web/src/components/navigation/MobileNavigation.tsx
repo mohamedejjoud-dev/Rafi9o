@@ -29,14 +29,14 @@ export default function MobileNavigation({ loggedIn }: { loggedIn: boolean }) {
     <Sheet>
       <SheetTrigger
         aria-label={t("nav.menu")}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-xs transition-colors hover:border-orange-300 hover:text-orange-600 lg:hidden cursor-pointer"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-card text-foreground  transition-colors hover:border-orange-300 hover:text-orange-600 lg:hidden cursor-pointer"
       >
         <Menu className="h-5 w-5" aria-hidden />
       </SheetTrigger>
-      <SheetContent side={dir === "rtl" ? "left" : "right"} className="w-80 overflow-y-auto bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
+      <SheetContent side={dir === "rtl" ? "left" : "right"} className="w-80 overflow-y-auto bg-card border-[var(--qe-hairline)] text-foreground">
         <SheetHeader>
           <SheetTitle className="text-start">
-            <RafiLogo size={32} className="text-slate-900 dark:text-white" />
+            <RafiLogo size={32} className="text-foreground" />
           </SheetTitle>
         </SheetHeader>
         <div className="mt-4 flex items-center gap-2 px-2">
@@ -48,7 +48,7 @@ export default function MobileNavigation({ loggedIn }: { loggedIn: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors hover:bg-orange-50 dark:hover:bg-orange-950/40 hover:text-orange-700 dark:hover:text-orange-300"
+              className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-orange-50 dark:hover:bg-orange-950/40 hover:text-orange-700 dark:hover:text-orange-300"
             >
               {link.href === "/agent" ? (
                 <span className="inline-flex items-center gap-2">
@@ -61,7 +61,7 @@ export default function MobileNavigation({ loggedIn }: { loggedIn: boolean }) {
             </Link>
           ))}
         </nav>
-        <div className="mt-6 space-y-3 border-t border-slate-100 dark:border-slate-800 px-2 pt-6">
+        <div className="mt-6 space-y-3 border-t border-[var(--qe-hairline)] px-2 pt-6">
           {loggedIn ? (
             <PrimaryButton href={PRODUCT_ROUTES.dashboard} className="w-full" size="md">
               {t("nav.dashboard")}
@@ -73,7 +73,7 @@ export default function MobileNavigation({ loggedIn }: { loggedIn: boolean }) {
               </PrimaryButton>
               <Link
                 href={PRODUCT_ROUTES.login}
-                className="block rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="block rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {t("nav.login")}
               </Link>

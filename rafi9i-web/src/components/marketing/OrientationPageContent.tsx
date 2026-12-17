@@ -5,6 +5,8 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import FeatureCard from "@/components/shared/FeatureCard";
+import PageHeader from "@/components/design/PageHeader";
+import Peel from "@/components/design/Peel";
 import { PrimaryButton } from "@/components/shared/Buttons";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
@@ -123,15 +125,7 @@ export default function OrientationPageContent() {
         ]}
       />
 
-      <div className="max-w-3xl">
-        <SectionHeading
-          as="h1"
-          align="left"
-          eyebrow={eyebrow}
-          title={title}
-          description={description}
-        />
-      </div>
+<PageHeader index="01" eyebrow={eyebrow} title={title} description={description} />
 
       {/* What Rafi9i studies */}
       <section aria-labelledby="etudie-titre" className="mt-14">
@@ -160,6 +154,16 @@ export default function OrientationPageContent() {
         </div>
       </section>
 
+      <section aria-label={isAr ? "خلف الكواليس" : isEn ? "Behind the scenes" : "Derrière le score"} className="mt-16">
+        <SectionHeading title={isAr ? "خلف الكواليس: كيف يُحسب التوافق" : isEn ? "Behind the scenes: how a match is scored" : "Derrière le score : comment le match est calculé"} />
+        <div className="mt-8 max-w-2xl">
+          <Peel
+            title={isAr ? "اسحب لفصل الطبقات" : isEn ? "Drag to separate the layers" : "Glisse pour séparer les couches"}
+            labels={isAr ? ["إجاباتك", "قواعد التوافق", "النتيجة"] : isEn ? ["Your answers", "Matching rules", "Your score"] : ["Tes réponses", "Les règles du match", "Ton score"]}
+          />
+        </div>
+      </section>
+
       {/* Basic vs Premium Preview */}
       <section aria-labelledby="comparaison-titre" className="mt-16">
         <SectionHeading
@@ -178,12 +182,12 @@ export default function OrientationPageContent() {
                   : "Deux niveaux de profondeur pour un même objectif : t'aider à décider avec clarté."
           }
         />
-        <div className="rafi-card mt-8 overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div className="rafi-card mt-8 overflow-hidden border border-[var(--qe-hairline)] bg-card ">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-start text-sm">
               <caption className="sr-only">{t("pub.orientation.tableCaption")}</caption>
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <tr className="border-b border-[var(--qe-hairline)] bg-slate-50/80 dark:bg-slate-800/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <th scope="col" className="px-5 py-3.5 text-start">
                     {isAr ? "ما ستحصل عليه" : isEn ? "What you get" : "Ce que tu obtiens"}
                   </th>
@@ -195,11 +199,11 @@ export default function OrientationPageContent() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-[var(--qe-hairline)] text-foreground">
                 {tableRows.map(([aspect, free, premium]) => (
-                  <tr key={aspect} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                    <th scope="row" className="px-5 py-3.5 font-bold text-slate-900 dark:text-slate-100 text-start">{aspect}</th>
-                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 text-start">{free}</td>
+                  <tr key={aspect} className="hover:bg-muted/60 transition-colors">
+                    <th scope="row" className="px-5 py-3.5 font-bold text-foreground text-start">{aspect}</th>
+                    <td className="px-5 py-3.5 text-muted-foreground text-start">{free}</td>
                     <td className="px-5 py-3.5 text-orange-600 dark:text-orange-400 font-semibold text-start">{premium}</td>
                   </tr>
                 ))}
@@ -207,7 +211,7 @@ export default function OrientationPageContent() {
             </table>
           </div>
         </div>
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <StatusBadge variant="demo" />{" "}
           {isAr
             ? "المثال أدناه يوضح شكل النتيجة التقديرية ببيانات توضيحية."
@@ -219,9 +223,9 @@ export default function OrientationPageContent() {
 
       {/* Example result */}
       <section aria-labelledby="exemple-titre" className="mt-12">
-        <div className="rafi-card mx-auto max-w-xl p-7 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md">
+        <div className="rafi-card mx-auto max-w-xl p-7 border border-[var(--qe-hairline)] bg-card ">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="text-base font-bold text-foreground">
               {isAr ? "نموذج لنتيجة التوافق" : isEn ? "Sample Affinity Result" : "Exemple de résultat"}
             </h3>
             <StatusBadge variant="demo" />
@@ -243,16 +247,16 @@ export default function OrientationPageContent() {
             ].map((match) => (
               <div key={match.field}>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{match.field}</span>
+                  <span className="font-semibold text-foreground">{match.field}</span>
                   <span className="font-bold font-mono text-orange-600 dark:text-orange-400">{match.score} %</span>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden>
-                  <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500" style={{ width: `${match.score}%` }} />
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div className="h-full rounded-full bg-orange-500" style={{ width: `${match.score}%` }} />
                 </div>
               </div>
             ))}
           </div>
-          <p className="mt-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-5 rounded-xl border border-[var(--qe-hairline)] bg-muted p-3.5 text-xs leading-relaxed text-muted-foreground">
             {isAr
               ? "بيانات محاكاة. تعني الدرجة العالية وجود توافق منهجي مع ملفك — وليست بأي حال وعداً رسمياً بالقبول."
               : isEn
@@ -265,14 +269,14 @@ export default function OrientationPageContent() {
       {/* How recommendations are generated + disclaimer */}
       <section aria-labelledby="recommandations-titre" className="mt-16">
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rafi-card p-7 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
             <span className="rafi-icon-chip" aria-hidden>
               <ChartPie className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </span>
-            <h2 id="recommandations-titre" className="mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h2 id="recommandations-titre" className="mt-4 text-lg font-bold text-foreground">
               {isAr ? "كيف يتم احتساب التوصيات" : isEn ? "How recommendations are calculated" : "Comment les recommandations sont générées"}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {isAr
                 ? "تُحلل إجاباتك أولاً بحساب خوارزمي دقيق وموضوعي: قواعد صريحة تقارن ملفك بمتطلبات شعب التعليم العالي في المغرب. ثم يتدخل رافي لشرح السياق وتبسيط خطوات التحضير."
                 : isEn
@@ -287,7 +291,7 @@ export default function OrientationPageContent() {
             <h2 className="mt-4 text-lg font-bold text-orange-950 dark:text-orange-200">
               {isAr ? "ملاحظة هامة قبل البدء" : isEn ? "Important — read before starting" : "Important — à lire avant de commencer"}
             </h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground">
               <li>
                 • {isAr
                   ? "التوصيات إرشادية وتوجيهية : لا تضمن القبول التلقائي ولا النجاح في المباريات."
@@ -316,14 +320,14 @@ export default function OrientationPageContent() {
 
       {/* CTA */}
       <section className="my-20 text-center">
-        <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">
+        <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
           {isAr
             ? "هل أنت مستعد لاكتشاف مسارك مع رافي؟"
             : isEn
                 ? "Ready to reveal your affinity profile with Rafi?"
                 : "Prêt à révéler ton profil d'affinité avec Rafi ?"}
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">
+        <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
           {isAr
             ? "التقييم الأساسي مجاني 100% ويستغرق أقل من 10 دقائق."
             : isEn
@@ -335,7 +339,7 @@ export default function OrientationPageContent() {
             {isAr ? "ابدأ توجيهي الآن" : isEn ? "Start My Assessment" : "Commencer mon orientation"}
           </PrimaryButton>
         </div>
-        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t("footer.disclaimer")}</p>
+        <p className="mt-4 text-xs text-muted-foreground">{t("footer.disclaimer")}</p>
       </section>
     </PageContainer>
   );

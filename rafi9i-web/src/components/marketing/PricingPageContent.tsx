@@ -4,6 +4,7 @@ import { CreditCard, Timer } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
 import SectionHeading from "@/components/shared/SectionHeading";
+import PageHeader from "@/components/design/PageHeader";
 import PricingCard from "@/components/shared/PricingCard";
 import { PrimaryButton } from "@/components/shared/Buttons";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
@@ -25,14 +26,9 @@ export default function PricingPageContent() {
         ]}
       />
 
-      <SectionHeading
-        as="h1"
-        eyebrow={t("pricing.eyebrow")}
-        title={t("pricing.title")}
-        description={t("pricing.description")}
-      />
+<PageHeader index="04" eyebrow={t("pricing.eyebrow")} title={t("pricing.title")} description={t("pricing.description")} />
 
-      <div className="mx-auto mt-12 grid max-w-4xl items-stretch gap-6 md:grid-cols-2">
+      <div className="mt-12 grid items-stretch gap-10 md:grid-cols-2 md:gap-12">
         <PricingCard
           name={t("pricing.free.name")}
           price={t("pub.price.free")}
@@ -85,7 +81,7 @@ export default function PricingPageContent() {
         </div>
       </section>
 
-      <p className="mx-auto mt-6 flex max-w-4xl items-start gap-3 rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground shadow-sm">
+      <p className="mx-auto mt-6 flex max-w-4xl items-start gap-3 rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground ">
         <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
         <span>
           <strong className="text-foreground">{t("pricing.payment.title")}</strong>{" "}

@@ -123,7 +123,7 @@ export default function RafiFox({
       )}
 
       {thinking && (
-        <span aria-hidden className="absolute end-[0%] top-[2%] flex gap-[6%] rounded-full bg-white px-[6%] py-[3%] shadow-md dark:bg-slate-800" style={{ width: "30%" }}>
+        <span aria-hidden className="absolute end-[0%] top-[2%] flex gap-[6%] rounded-full bg-white px-[6%] py-[3%]  dark:bg-slate-800" style={{ width: "30%" }}>
           {[0, 200, 400].map((delay) => (
             <span
               key={delay}

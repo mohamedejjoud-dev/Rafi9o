@@ -93,7 +93,7 @@ export default function RoadmapPage() {
       ) : (
         <>
           {/* Overall progress */}
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-5 ">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-foreground">{t("dsh.road.overall")}</h2>
               <span className="text-sm font-bold text-orange-700 dark:text-orange-300">

@@ -168,7 +168,7 @@ export default function PremiumResultPage() {
         />
 
         {/* Profile summary + primary score */}
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-border bg-card p-5  sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             {primary && <ScoreRing value={primary.score} size={84} />}
             <div className="min-w-0 flex-1">

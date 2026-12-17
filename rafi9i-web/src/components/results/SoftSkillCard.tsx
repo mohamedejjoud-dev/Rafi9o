@@ -18,7 +18,7 @@ export interface SoftSkillCardProps {
 export default function SoftSkillCard({ skill, completed = false, onToggleComplete }: SoftSkillCardProps) {
   const { t } = useI18n();
   return (
-    <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <article className="rounded-2xl border border-border bg-card p-5 ">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-base font-bold text-foreground">{skill.name}</h3>
         <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">

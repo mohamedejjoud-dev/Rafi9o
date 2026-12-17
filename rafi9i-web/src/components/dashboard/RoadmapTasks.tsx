@@ -4,6 +4,7 @@
  */
 "use client";
 
+import { useState } from "react";
 import { BookOpen, Search, Target, Wrench, type LucideIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useI18n } from "@/lib/i18n";
@@ -25,6 +26,8 @@ export interface RoadmapTasksProps {
 
 export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
   const { t } = useI18n();
+  // Pulse-to-confirm: first tap arms completion, second confirms it.
+  const [armed, setArmed] = useState<string | null>(null);
   return (
     <div className="space-y-5">
       {STAGE_ORDER.map((stage, stageIndex) => {
@@ -44,26 +47,30 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
               </span>
             </div>
             <p className="mb-2.5 text-xs text-muted-foreground">{t(`dsh.stage.${stage}.desc`)}</p>
-            <ol className="space-y-2.5">
+            <ol className="space-y-3">
               {items.map((step) => (
                 <li
                   key={step.id}
-                  className={`flex items-start gap-3 rounded-xl border p-4 transition-colors ${
-                    step.completed
-                      ? "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-emerald-950/30"
-                      : "border-border bg-card"
-                  }`}
+                  className={`sticky flex items-start gap-3 border border-[var(--qe-hairline)] bg-card p-4 ${
+                    step.completed ? "opacity-75" : ""
+                  } ${armed === step.id ? "qe-pulse-confirm border-orange-500" : ""}`}
+                  style={{ top: `${5 + stageIndex}rem` }}
                 >
                   <Checkbox
-                    checked={step.completed}
-                    onCheckedChange={(v) => onToggle(step.id, v === true)}
+                    checked={step.completed || armed === step.id}
+                    onCheckedChange={(v) => {
+                      if (step.completed) { setArmed(null); onToggle(step.id, false); return; }
+                      if (v === true && armed !== step.id) { setArmed(step.id); return; }
+                      setArmed(null);
+                      onToggle(step.id, true);
+                    }}
                     className="mt-0.5"
                     aria-label={t(step.completed ? "dsh.task.markTodo" : "dsh.task.markDone", { title: step.title })}
                   />
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-semibold ${
-                        step.completed ? "text-emerald-800 line-through dark:text-emerald-300" : "text-foreground"
+                        step.completed ? "text-muted-foreground line-through" : "text-foreground"
                       }`}
                     >
                       {step.title}

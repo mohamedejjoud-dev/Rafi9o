@@ -51,7 +51,7 @@ export default function TrialCountdown({ expiresAt }: { expiresAt: string }) {
         {boxes.map((b) => (
           <div
             key={b.label}
-            className="flex min-w-[64px] flex-col items-center rounded-xl border border-orange-200 bg-card px-3 py-2 shadow-sm dark:border-orange-900/50"
+            className="flex min-w-[64px] flex-col items-center rounded-xl border border-orange-200 bg-card px-3 py-2  dark:border-orange-900/50"
           >
             <span className="text-xl font-bold tabular-nums text-foreground" aria-label={`${b.value} ${b.label}`}>
               {pad(b.value)}

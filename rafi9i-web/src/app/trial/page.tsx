@@ -103,7 +103,7 @@ export default function PremiumPage() {
         {!fetching && !error && trial && (
           <>
             {trial.status === "subscribed" && (
-              <section className="rounded-3xl border border-orange-300 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-6 shadow-md sm:p-8 dark:border-orange-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+              <section className="rounded-3xl border border-orange-300 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-6  sm:p-8 dark:border-orange-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
                 <FoxGuide stage="trial" mood="celebrating" message={t("premium.active.text")} />
                 <span className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-orange-600 px-3 py-1 text-xs font-bold text-white">
                   <Crown className="h-3.5 w-3.5" aria-hidden />
@@ -126,7 +126,7 @@ export default function PremiumPage() {
 
             {trial.status === "active" && (
               /* Demo-only 3-day preview */
-              <section className="rounded-3xl border border-orange-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+              <section className="rounded-3xl border border-orange-200 bg-white p-6  sm:p-8 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
@@ -148,7 +148,7 @@ export default function PremiumPage() {
             )}
 
             {trial.status === "pending" && (
-              <section className="rounded-3xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8 dark:border-amber-900/50 dark:bg-slate-900">
+              <section className="rounded-3xl border border-amber-200 bg-white p-6  sm:p-8 dark:border-amber-900/50 dark:bg-slate-900">
                 <FoxGuide stage="trial" mood="encouraging" message={t("premium.pending.text")} />
                 <span className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
                   <Clock className="h-3.5 w-3.5" aria-hidden />
@@ -173,7 +173,7 @@ export default function PremiumPage() {
 
             {(trial.status === "not_started" || trial.status === "expired") && (
               <section className="space-y-5">
-                <div className="rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+                <div className="rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-6  sm:p-8 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
                   <FoxGuide
                     stage="trial"
                     mood={trial.status === "expired" ? "concerned" : "encouraging"}
@@ -191,7 +191,7 @@ export default function PremiumPage() {
                   <p className="mt-3 text-xs text-stone-500 dark:text-slate-400">{t("premium.free.keeps")}</p>
                 </div>
 
-                <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-3xl border border-stone-200 bg-white p-6  dark:border-slate-800 dark:bg-slate-900">
                   <h2 className="text-base font-bold text-stone-900 dark:text-white">{t("premium.steps.title")}</h2>
                   <ol className="mt-4 space-y-4">
                     {STEPS.map((step, index) => (

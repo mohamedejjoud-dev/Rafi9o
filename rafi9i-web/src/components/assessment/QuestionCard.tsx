@@ -15,13 +15,13 @@ export interface QuestionCardProps {
   onChange: (value: unknown) => void;
 }
 
-function optionClasses(selected: boolean): string {
+function optionClasses(selected: boolean, anySelected = false): string {
   return [
-    "group flex w-full items-start gap-3 rounded-xl border p-4 text-start transition-all",
-    "min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
+    "qe-press group flex w-full items-start gap-4 border-b border-[var(--qe-hairline)] px-2 py-5 text-start",
+    "min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
     selected
-      ? "border-orange-500 bg-orange-50 dark:bg-orange-950/40 dark:border-orange-500 ring-1 ring-orange-500"
-      : "border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-100 hover:border-orange-300 dark:hover:border-orange-600 hover:bg-orange-50/50 dark:hover:bg-stone-800/80",
+      ? "bg-foreground text-background"
+      : `text-foreground hover:text-orange-700 dark:hover:text-orange-300 ${anySelected ? "opacity-65" : ""}`,
   ].join(" ");
 }
 
@@ -49,11 +49,11 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
               aria-checked={current === n}
               onClick={() => onChange(n)}
               className={[
-                "flex h-14 min-w-[52px] flex-1 items-center justify-center rounded-xl border text-lg font-semibold transition-all",
+                "qe-press flex h-14 min-w-[52px] flex-1 items-center justify-center rounded-full border qe-numeral text-lg",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
                 current === n
-                  ? "border-orange-500 bg-orange-600 text-white shadow-sm"
-                  : "border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 hover:border-orange-300 dark:hover:border-orange-600 hover:bg-orange-50 dark:hover:bg-stone-800",
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-[var(--qe-hairline)] text-muted-foreground hover:border-orange-500 hover:text-foreground",
               ].join(" ")}
             >
               {n}
@@ -73,7 +73,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
   if (type === "single") {
     return (
       <div dir={dir}>
-        <div role="radiogroup" aria-labelledby={`q-${question.id}`} className="grid gap-2.5 sm:grid-cols-2">
+        <div role="radiogroup" aria-labelledby={`q-${question.id}`} className="qe-spotlight-group">
           {question.options?.map((opt) => {
             const selected = value === opt.value;
             return (
@@ -83,10 +83,10 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onChange(opt.value)}
-                className={optionClasses(selected)}
+                className={optionClasses(selected, value !== undefined && value !== null)}
               >
-                {opt.emoji && <span className="text-xl shrink-0" aria-hidden>{opt.emoji}</span>}
-                <span className="text-sm font-medium leading-snug text-stone-800 dark:text-stone-100">{opt.label}</span>
+                <span className="qe-numeral shrink-0 text-orange-500" aria-hidden>{String.fromCharCode(65 + (question.options?.indexOf(opt) ?? 0))}</span>
+                <span className="font-display text-lg font-bold leading-snug">{opt.label}</span>
               </button>
             );
           })}
@@ -121,7 +121,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
       <div
         role="group"
         aria-labelledby={`q-${question.id}`}
-        className="grid gap-2.5 sm:grid-cols-2"
+        className="qe-spotlight-group"
       >
         {question.options?.map((opt) => {
           const selected = selectedList.includes(opt.value);
@@ -138,21 +138,21 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
                   onChange([...selectedList, opt.value]);
                 }
               }}
-              className={optionClasses(selected)}
+              className={optionClasses(selected, value !== undefined && value !== null)}
             >
               <span
                 aria-hidden
                 className={[
                   "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
                   selected
-                    ? "border-orange-600 bg-orange-600 text-white"
+                    ? "border-orange-500 bg-orange-500 text-stone-950"
                     : "border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900",
                 ].join(" ")}
               >
                 {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
               </span>
               {opt.emoji && <span className="text-xl shrink-0" aria-hidden>{opt.emoji}</span>}
-              <span className="text-sm font-medium leading-snug text-stone-800 dark:text-stone-100">{opt.label}</span>
+              <span className="font-display text-lg font-bold leading-snug">{opt.label}</span>
             </button>
           );
         })}

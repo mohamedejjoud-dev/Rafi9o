@@ -129,7 +129,7 @@ export default function FreeResultPage() {
         />
 
         {/* Profile summary */}
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="profile-summary">
+        <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="profile-summary">
           <h2 id="profile-summary" className="flex items-center gap-2 text-base font-bold text-foreground">
             <UserRound className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden />
             {t("asm.free.profileTitle")}
@@ -170,7 +170,7 @@ export default function FreeResultPage() {
         </section>
 
         {/* Strengths */}
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="strengths">
+        <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="strengths">
           <h2 id="strengths" className="text-base font-bold text-foreground">
             <Sparkles className="me-1.5 inline h-4 w-4 text-amber-500" aria-hidden />{t("asm.free.strengths")}
           </h2>
@@ -181,7 +181,7 @@ export default function FreeResultPage() {
 
         {/* Soft skill to improve */}
         {orientation.softSkillPriorities[0] && (
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="soft-skill">
+          <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="soft-skill">
             <h2 id="soft-skill" className="text-base font-bold text-foreground">
               <Sprout className="me-1.5 inline h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden />{t("asm.free.softSkill")}
             </h2>
@@ -208,7 +208,7 @@ export default function FreeResultPage() {
         )}
 
         {/* Next action */}
-        <section className="flex items-start gap-3 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-5 shadow-sm dark:border-orange-900/50 dark:from-orange-950/40 dark:to-amber-950/30">
+        <section className="flex items-start gap-3 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-5  dark:border-orange-900/50 dark:from-orange-950/40 dark:to-amber-950/30">
           <Rocket className="mt-0.5 h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
           <div>
             <h2 className="text-base font-bold text-foreground">{t("asm.free.nextAction")}</h2>

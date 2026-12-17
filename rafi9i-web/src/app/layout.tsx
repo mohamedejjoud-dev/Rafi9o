@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Geist_Mono, Noto_Sans, Noto_Sans_Arabic } from "next/font/google";
+import { Archivo, Geist_Mono, Manrope, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { OG_DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -10,16 +10,17 @@ import MotionProvider from "@/components/motion/MotionProvider";
 /* Typography (UI/UX skill "clean, accessible, professional" pairing):
    Figtree for headings, Noto Sans for body text, and its sister family
    Noto Sans Arabic so Arabic and Darija read as one consistent system. */
-const notoSans = Noto_Sans({
+/* Quiet Editorial type system: Archivo display + Manrope body. */
+const manrope = Manrope({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const figtree = Figtree({
+const archivo = Archivo({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700", "800", "900"],
 });
 
 const geistMono = Geist_Mono({
@@ -93,7 +94,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${notoSans.variable} ${figtree.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased bg-background text-foreground selection:bg-orange-500/20 selection:text-orange-950`}
+        className={`${manrope.variable} ${archivo.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased bg-background text-foreground selection:bg-orange-500/20 selection:text-orange-950`}
       >
         <ThemeProvider>
           <I18nProvider>

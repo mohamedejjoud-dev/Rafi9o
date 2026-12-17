@@ -134,7 +134,7 @@ export default function OrientationPage() {
       </section>
 
       {/* Top matches */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="top-matches">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="top-matches">
         <h2 id="top-matches" className="text-sm font-bold text-foreground">{t("dsh.ori.topMatches")}</h2>
         {topFields.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">{t("dsh.ori.noMatches")}</p>
@@ -150,7 +150,7 @@ export default function OrientationPage() {
       </section>
 
       {/* Fields explored */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="explored">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="explored">
         <h2 id="explored" className="text-sm font-bold text-foreground">{t("dsh.ori.explored")}</h2>
         <p className="mt-1 text-xs text-muted-foreground">{t("dsh.ori.exploredBody")}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -172,7 +172,7 @@ export default function OrientationPage() {
       </section>
 
       {/* Saved selections */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="saved-selections">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="saved-selections">
         <div className="flex items-center justify-between">
           <h2 id="saved-selections" className="flex items-center gap-2 text-sm font-bold text-foreground">
             <Bookmark className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />

@@ -46,10 +46,10 @@ export default function AgentPage() {
           <div className="mb-8 flex flex-col items-center text-center gap-4">
             <RafiFox mood="encouraging" size={110} decorative />
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
                 {t("ai.title")}
               </h1>
-              <p className="mt-2 text-lg text-slate-500 dark:text-slate-400 max-w-xl">
+              <p className="mt-2 text-lg text-muted-foreground max-w-xl">
                 {t("ai.subtitle")}
               </p>
             </div>
@@ -64,8 +64,8 @@ export default function AgentPage() {
                 <Lock className="h-5 w-5" aria-hidden />
               </span>
               <div className="flex-1">
-                <p className="text-sm font-bold text-slate-900 dark:text-white">{t("ai.locked.title")}</p>
-                <p className="text-sm text-slate-600 dark:text-slate-400">{t("ai.locked.banner")}</p>
+                <p className="text-sm font-bold text-foreground">{t("ai.locked.title")}</p>
+                <p className="text-sm text-muted-foreground">{t("ai.locked.banner")}</p>
               </div>
               <Link
                 href="/trial"
@@ -78,7 +78,7 @@ export default function AgentPage() {
           )}
 
           <div className="mb-6 flex flex-wrap gap-2 justify-center">
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 self-center me-1">{t("ai.stream")}</span>
+            <span className="text-sm font-semibold text-muted-foreground self-center me-1">{t("ai.stream")}</span>
             {BAC_STREAMS.map((stream) => (
               <button
                 key={stream.id}
@@ -86,8 +86,8 @@ export default function AgentPage() {
                 onClick={() => setProfile((p) => ({ ...p, bacStream: stream.id }))}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-all border-2 ${
                   selectedStream === stream.id
-                    ? "text-white shadow-md scale-105"
-                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 hover:scale-105"
+                    ? "text-white  scale-105"
+                    : "border-slate-200 dark:border-slate-700 text-muted-foreground bg-white dark:bg-slate-800 hover:scale-105"
                 }`}
                 style={selectedStream === stream.id ? { backgroundColor: stream.color, borderColor: stream.color } : {}}
               >
@@ -98,14 +98,14 @@ export default function AgentPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
-              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden flex flex-col" style={{ height: "600px" }}>
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="rounded-3xl border border-[var(--qe-hairline)] bg-card shadow-xl overflow-hidden flex flex-col" style={{ height: "600px" }}>
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--qe-hairline)] bg-card">
                   <span className="relative">
                     <RafiLogo iconOnly size={36} />
                     <span className="absolute bottom-0 end-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
                   </span>
                   <div>
-                    <p className="font-bold text-slate-900 dark:text-white text-sm">{t("pub.mascot.name")}</p>
+                    <p className="font-bold text-foreground text-sm">{t("pub.mascot.name")}</p>
                     <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">{t("ai.online")}</p>
                   </div>
                   {selectedStream && (
@@ -119,8 +119,8 @@ export default function AgentPage() {
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-5">
-                <h2 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <div className="rounded-3xl border border-[var(--qe-hairline)] bg-card  p-5">
+                <h2 className="font-bold text-foreground mb-4 flex items-center gap-2">
                   <Bot className="h-4 w-4 text-orange-500" aria-hidden />
                   {t("ai.canDo")}
                 </h2>
@@ -131,8 +131,8 @@ export default function AgentPage() {
                         <Icon className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{t(label)}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t(desc)}</p>
+                        <p className="text-sm font-semibold text-foreground">{t(label)}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{t(desc)}</p>
                       </div>
                     </div>
                   ))}
@@ -144,7 +144,7 @@ export default function AgentPage() {
                   <Lightbulb className="h-4 w-4" aria-hidden />
                   {t("ai.try")}
                 </p>
-                <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <ul className="space-y-1.5 text-xs text-muted-foreground">
                   <li className="flex items-start gap-1.5"><span className="mt-0.5 inline-block text-orange-500 rtl:rotate-180" aria-hidden>→</span> {t("ai.quick.quiz")}</li>
                   <li className="flex items-start gap-1.5"><span className="mt-0.5 inline-block text-orange-500 rtl:rotate-180" aria-hidden>→</span> {t("ai.quick.analyze")}</li>
                   <li className="flex items-start gap-1.5"><span className="mt-0.5 inline-block text-orange-500 rtl:rotate-180" aria-hidden>→</span> {t("ai.quick.challenge")}</li>

@@ -355,7 +355,7 @@ export default function AssessmentFlow({
     return (
       <div className="mx-auto w-full max-w-2xl" dir={dir}>
         <DemoBadge className="mb-4" />
-        <div className="rounded-3xl border border-orange-100 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 shadow-sm sm:p-8">
+        <div className="rounded-3xl border border-orange-100 dark:border-stone-800 bg-white dark:bg-stone-900 p-6  sm:p-8">
           <FoxGuide stage="assessment" mood="encouraging" message={introMessage} />
           <h1 className="mt-6 text-2xl font-bold text-stone-900 dark:text-stone-100 sm:text-3xl">{title}</h1>
           <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
@@ -501,17 +501,38 @@ export default function AssessmentFlow({
         </p>
       )}
 
-      {/* Progress indicator */}
+      {/* Paw-trail progress: answered paws are tappable to revisit */}
       <div
-        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-orange-100 dark:bg-stone-800"
+        className="mt-4 flex items-center justify-between"
         role="progressbar"
         aria-valuenow={Math.round(((step + 1) / total) * 100)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={t("asm.progressLabel")}
       >
+        {questions.map((q, i) => (
+          <button
+            key={q.id}
+            type="button"
+            disabled={i > step}
+            onClick={() => { setStepError(undefined); setStep(i); }}
+            aria-label={`${i + 1} / ${total}`}
+            aria-current={i === step ? "step" : undefined}
+            className={`qe-press flex h-9 w-9 items-center justify-center rounded-full text-xs ${
+              i === step
+                ? "bg-orange-500 text-stone-950 qe-pulse-confirm"
+                : i < step
+                  ? "bg-foreground text-background"
+                  : "border border-[var(--qe-hairline)] text-muted-foreground opacity-70"
+            }`}
+          >
+            <span aria-hidden className="qe-numeral">{i + 1}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--qe-hairline)]" aria-hidden>
         <motion.div
-          className="h-full origin-left rounded-full bg-gradient-to-r from-amber-400 to-orange-600 rtl:origin-right"
+          className="h-full origin-left rounded-full bg-orange-500 rtl:origin-right"
           initial={false}
           animate={{ scaleX: (step + 1) / Math.max(1, total) }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -538,10 +559,10 @@ export default function AssessmentFlow({
           animate="center"
           exit="exit"
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 shadow-sm sm:p-7">
+          className="mt-6 border-t-2 border-foreground pt-6">
           <h1
             id={`q-${currentQuestion.id}`}
-            className="text-lg font-bold leading-snug text-stone-900 dark:text-stone-100 sm:text-xl"
+            className="font-display text-2xl font-extrabold leading-snug text-foreground sm:text-3xl"
           >
             {currentQuestion.question}
           </h1>
@@ -561,14 +582,14 @@ export default function AssessmentFlow({
       </AnimatePresence>
 
       {/* Navigation */}
-      <div className="sticky bottom-4 mt-5 flex items-center justify-between gap-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 p-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-4 mt-5 flex items-center justify-between gap-3 rounded-full border border-[var(--qe-hairline)] bg-background/90 p-2 shadow-xl shadow-black/10 backdrop-blur">
         <Button variant="outline" onClick={goBack} className="gap-1.5">
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
           {backLabel}
         </Button>
         <Button
           onClick={goNext}
-          className="gap-1.5"
+          className="qe-pulse-confirm min-h-12 gap-1.5 rounded-full px-6"
           aria-label={step === total - 1 ? reviewLabel : nextLabel}
         >
           {step === total - 1 ? (

@@ -20,7 +20,7 @@ export default function SectionHeading({
   eyebrow,
   title,
   description,
-  align = "center",
+  align = "left",
   as: Tag = "h2",
   id,
   tone = "light",
@@ -29,16 +29,16 @@ export default function SectionHeading({
   const alignment = align === "center" ? "items-center text-center" : "items-start text-start";
   const dark = tone === "dark";
   return (
-    <div className={`flex flex-col gap-3 ${alignment} ${className}`}>
+    <div className={`flex flex-col gap-3 border-t border-[var(--qe-hairline)] pt-8 ${alignment} ${className}`}>
       {eyebrow && (
-        <span className={`text-xs font-bold uppercase tracking-[0.14em] ${dark ? "text-orange-400" : "text-orange-600 dark:text-orange-400"}`}>
+        <span className={`text-xs font-bold uppercase tracking-[0.14em] ${dark ? "text-orange-400" : "text-orange-700 dark:text-orange-300"}`}>
           {eyebrow}
         </span>
       )}
       <Tag
         id={id}
         className={`max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1] ${
-          dark ? "text-white" : "text-slate-950 dark:text-white"
+          dark ? "text-white" : "text-foreground"
         }`}
       >
         {title}
@@ -46,7 +46,7 @@ export default function SectionHeading({
       {description && (
         <p
           className={`max-w-2xl text-base leading-relaxed sm:text-lg ${align === "center" ? "mx-auto" : ""} ${
-            dark ? "text-slate-400" : "text-slate-600 dark:text-slate-400"
+            dark ? "text-stone-300" : "text-muted-foreground"
           }`}
         >
           {description}

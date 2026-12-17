@@ -21,7 +21,7 @@ export default function FoxMessage({ message, progress, compact = false, classNa
 
   return (
     <div
-      className={`relative rounded-2xl rounded-es-sm border border-border bg-card px-4 py-3 shadow-md ${
+      className={`relative rounded-2xl rounded-es-sm border border-border bg-card px-4 py-3  ${
         compact ? "max-w-xs" : "max-w-md"
       } ${className}`}
     >
@@ -53,7 +53,7 @@ export default function FoxMessage({ message, progress, compact = false, classNa
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-500"
+              className="h-full rounded-full bg-orange-500 transition-all duration-500"
               style={{ width: `${safe}%` }}
             />
           </div>

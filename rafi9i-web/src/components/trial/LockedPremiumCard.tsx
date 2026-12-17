@@ -16,7 +16,7 @@ export default function LockedPremiumCard({
   const { t } = useI18n();
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white ">
       <div className="select-none p-5 blur-[3px]" aria-hidden>
         <h3 className="text-base font-bold text-stone-800">{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-stone-500">{teaser}</p>

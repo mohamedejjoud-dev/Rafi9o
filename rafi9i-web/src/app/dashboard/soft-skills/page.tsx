@@ -19,7 +19,7 @@ import { localizeWeekLabel } from "@/lib/chart-theme";
 /* recharts is heavy: load the chart after the page content. */
 const SoftSkillTrendChart = dynamic(() => import("@/components/progress/SoftSkillTrendChart"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse rounded-xl bg-muted" />,
+  loading: () => <div className="h-full w-full qe-skeleton" />,
 });
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
@@ -116,7 +116,7 @@ export default function SoftSkillsPage() {
           )}
 
           {/* Completed activities */}
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="activities">
+          <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="activities">
             <h2 id="activities" className="text-sm font-bold text-foreground">{t("dsh.soft.activities")}</h2>
             {completedActions.length === 0 && !store.weeklyChallengeCompleted ? (
               <p className="mt-2 text-sm text-muted-foreground">{t("dsh.soft.noActivities")}</p>
@@ -140,7 +140,7 @@ export default function SoftSkillsPage() {
           </section>
 
           {/* Trend chart */}
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="trend">
+          <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="trend">
             <h2 id="trend" className="text-sm font-bold text-foreground">{t("dsh.soft.trend")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{t("dsh.soft.trendBody")}</p>
             <div className="mt-3 h-52 w-full" role="img" aria-label={t("dsh.soft.trendAria")}>

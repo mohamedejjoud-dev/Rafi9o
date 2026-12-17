@@ -270,7 +270,7 @@ export default function AdminPremiumPage() {
             {items.map((user) => (
               <li
                 key={user.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                className="rounded-2xl border border-stone-200 bg-white p-4  dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -297,7 +297,7 @@ export default function AdminPremiumPage() {
           </ul>
 
           {/* Desktop: table */}
-          <div className="hidden overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm md:block dark:border-slate-800 dark:bg-slate-900">
+          <div className="hidden overflow-x-auto rounded-2xl border border-stone-200 bg-white  md:block dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full text-sm">
               <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wide text-stone-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                 <tr>

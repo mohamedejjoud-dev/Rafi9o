@@ -21,23 +21,17 @@ export default function StatCard({
 }) {
   return (
     <div
-      className={`rafi-card-hover rounded-2xl border p-4 shadow-sm ${
-        accent
-          ? "border-orange-300 bg-gradient-to-br from-orange-50 to-amber-50 dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30"
-          : "border-border bg-card"
-      }`}
+className={`border-t-2 pt-4 ${accent ? "border-orange-500" : "border-foreground"}`}
     >
       <div className="flex items-center gap-2">
         <span
-          className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-            accent ? "bg-orange-600 text-white" : "bg-orange-100 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300"
-          }`}
+className="text-orange-600 dark:text-orange-400"
         >
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-sm font-semibold text-muted-foreground">{label}</p>
       </div>
-      <p className="mt-2.5 text-2xl font-bold tabular-nums text-foreground">
+      <p className="qe-numeral mt-2.5 text-4xl text-foreground">
         <CountUp value={value} />
       </p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}

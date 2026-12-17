@@ -18,7 +18,7 @@ export default function WeeklyChallengeCard({ challenge, completed, onToggle }: 
   const { t } = useI18n();
   return (
     <section
-      className={`rounded-2xl border p-5 shadow-sm transition-colors ${
+      className={`rounded-2xl border p-5  transition-colors ${
         completed
           ? "border-emerald-300 bg-gradient-to-r from-emerald-50 to-white dark:border-emerald-900/60 dark:from-emerald-950/50 dark:to-card"
           : "border-orange-300 bg-gradient-to-r from-orange-50 to-amber-50 dark:border-orange-900/60 dark:from-orange-950/50 dark:to-amber-950/30"

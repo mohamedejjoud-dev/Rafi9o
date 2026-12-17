@@ -97,7 +97,7 @@ export default function SettingsPage() {
       />
 
       {/* Profile form */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="profile-settings">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="profile-settings">
         <h2 id="profile-settings" className="text-sm font-bold text-foreground">{t("dsh.set.profile")}</h2>
         <div className="mt-4 space-y-4">
           <div className="space-y-1.5">
@@ -133,7 +133,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Session */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm" aria-labelledby="session-settings">
+      <section className="rounded-2xl border border-border bg-card p-5 " aria-labelledby="session-settings">
         <h2 id="session-settings" className="text-sm font-bold text-foreground">{t("dsh.set.session")}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           {t("dsh.set.connectedAs")} <strong className="text-foreground">{session.user.email}</strong>.

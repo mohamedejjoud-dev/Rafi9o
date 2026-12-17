@@ -1,7 +1,7 @@
 "use client";
 
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import SectionHeading from "@/components/shared/SectionHeading";
+import PageHeader from "@/components/design/PageHeader";
 import ResourcesExplorer from "@/components/marketing/ResourcesExplorer";
 import { useI18n } from "@/lib/i18n";
 
@@ -16,12 +16,7 @@ export default function ResourcesPageContent() {
           { name: t("nav.resources"), path: "/resources" },
         ]}
       />
-      <SectionHeading
-        as="h1"
-        eyebrow={t("resources.eyebrow")}
-        title={t("resources.title")}
-        description={t("resources.description")}
-      />
+<PageHeader index="03" eyebrow={t("resources.eyebrow")} title={t("resources.title")} description={t("resources.description")} />
       <div className="mt-10">
         <ResourcesExplorer />
       </div>

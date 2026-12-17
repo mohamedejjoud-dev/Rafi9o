@@ -30,7 +30,7 @@ export default function ErrorState({
   const { t } = useI18n();
   return (
     <div
-      className={`mx-auto max-w-md rounded-2xl border border-red-100 bg-card p-6 shadow-sm dark:border-red-900/50 ${className}`}
+      className={`mx-auto max-w-md rounded-2xl border border-red-100 bg-card p-6  dark:border-red-900/50 ${className}`}
       role="alert"
     >
       <FoxGuide

@@ -70,17 +70,17 @@
   --color-amber-500: #a9894b;
   --color-amber-600: #89713d;
 
-  --color-navy-50: #f8fafc;
-  --color-navy-100: #f1f5f9;
-  --color-navy-200: #e2e8f0;
-  --color-navy-300: #cbd5e1;
-  --color-navy-400: #94a3b8;
-  --color-navy-500: #64748b;
-  --color-navy-600: #475569;
-  --color-navy-700: #334155;
-  --color-navy-800: #1e293b;
-  --color-navy-900: #0f172a;
-  --color-navy-950: #020617;
+  --color-navy-50: #faf7f5;
+  --color-navy-100: #f3eeea;
+  --color-navy-200: #e6ddd6;
+  --color-navy-300: #d2c6bd;
+  --color-navy-400: #b0a297;
+  --color-navy-500: #8a7d71;
+  --color-navy-600: #6f635b;
+  --color-navy-700: #524540;
+  --color-navy-800: #2f2824;
+  --color-navy-900: #221c19;
+  --color-navy-950: #171311;
 
   --color-fox-50: #fff7f1;
   --color-fox-100: #ffecdc;
@@ -107,23 +107,23 @@
 
 :root {
   --radius: 0.875rem;
-  --background: #fcfbfa;
-  --foreground: #141210;
+  --background: #f7f4ec;
+  --foreground: #171b16;
   --card: #ffffff;
-  --card-foreground: #141210;
+  --card-foreground: #171b16;
   --popover: #ffffff;
-  --popover-foreground: #141210;
+  --popover-foreground: #171b16;
   --primary: #b04a17;
   --primary-foreground: #ffffff;
-  --secondary: #f2eeeb;
+  --secondary: #efe9dc;
   --secondary-foreground: #342c27;
-  --muted: #f2eeeb;
-  --muted-foreground: #70645d;
+  --muted: #efe9dc;
+  --muted-foreground: #5c6658;
   --accent: #ffecdc;
   --accent-foreground: #8c3c17;
   --destructive: #ef4444;
-  --border: #e8e0da;
-  --input: #e8e0da;
+  --border: #d8d2c2;
+  --input: #b9b29e;
   --ring: #f88541;
   --chart-1: #f88541;
   --chart-2: #b04a17;
@@ -131,47 +131,47 @@
   --chart-4: #6c7185;
   --chart-5: #a9894b;
   --sidebar: #ffffff;
-  --sidebar-foreground: #141210;
+  --sidebar-foreground: #171b16;
   --sidebar-primary: #b04a17;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ffecdc;
   --sidebar-accent-foreground: #8c3c17;
-  --sidebar-border: #e8e0da;
+  --sidebar-border: #d8d2c2;
   --sidebar-ring: #f88541;
 }
 
 /* ── Dark Mode Variables ── */
 .dark {
-  --background: #171412;
-  --foreground: #f5f0ec;
-  --card: #211c19;
-  --card-foreground: #f5f0ec;
-  --popover: #211c19;
-  --popover-foreground: #f5f0ec;
+  --background: #0e130f;
+  --foreground: #f3efe4;
+  --card: #18201a;
+  --card-foreground: #f3efe4;
+  --popover: #1d271e;
+  --popover-foreground: #f3efe4;
   --primary: #f88541;
   --primary-foreground: #141210;
-  --secondary: #2c2521;
+  --secondary: #1d271e;
   --secondary-foreground: #e7ddd6;
-  --muted: #2c2521;
-  --muted-foreground: #b9aaa0;
+  --muted: #1d271e;
+  --muted-foreground: #c3c9b8;
   --accent: #392821;
   --accent-foreground: #fdb685;
   --destructive: #f87171;
-  --border: #524540;
-  --input: #524540;
+  --border: #57664f;
+  --input: #57664f;
   --ring: #f88541;
   --chart-1: #f88541;
   --chart-2: #fdb685;
   --chart-3: #77a58b;
   --chart-4: #a5a8ba;
   --chart-5: #c1a465;
-  --sidebar: #1b1715;
-  --sidebar-foreground: #f5f0ec;
+  --sidebar: #121a13;
+  --sidebar-foreground: #f3efe4;
   --sidebar-primary: #f88541;
   --sidebar-primary-foreground: #141210;
   --sidebar-accent: #392821;
   --sidebar-accent-foreground: #fdb685;
-  --sidebar-border: #524540;
+  --sidebar-border: #57664f;
   --sidebar-ring: #f88541;
 
   /*
@@ -201,17 +201,8 @@
   body {
     @apply bg-background text-foreground;
     background-color: var(--background);
-    background-image:
-      radial-gradient(at 100% 0%, rgba(248, 133, 65, 0.06) 0px, transparent 48%),
-      radial-gradient(at 0% 100%, rgba(169, 137, 75, 0.025) 0px, transparent 42%);
-    background-attachment: fixed;
   }
 
-  .dark body {
-    background-image:
-      radial-gradient(at 100% 0%, rgba(248, 133, 65, 0.08) 0px, transparent 48%),
-      radial-gradient(at 0% 100%, rgba(169, 137, 75, 0.04) 0px, transparent 42%);
-  }
 
   body {
     line-height: 1.6;
@@ -284,19 +275,19 @@
   html:not(.dark) .text-slate-400,
   html:not(.dark) .text-stone-400,
   html:not(.dark) .text-gray-400 {
-    color: #475569;
+    color: #55604f;
   }
 
   html:not(.dark) .text-slate-500,
   html:not(.dark) .text-stone-500,
   html:not(.dark) .text-gray-500 {
-    color: #334155;
+    color: #3d473a;
   }
 
   html:not(.dark) .text-slate-600,
   html:not(.dark) .text-stone-600,
   html:not(.dark) .text-gray-600 {
-    color: #1e293b;
+    color: #232b21;
   }
 
   html:not(.dark) h1,
@@ -305,7 +296,7 @@
   html:not(.dark) h4,
   html:not(.dark) h5,
   html:not(.dark) h6 {
-    color: #0f172a;
+    color: #171b16;
   }
 
   html.dark {
@@ -340,7 +331,7 @@
   /* Sleek modern scrollbar */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: #c9c2ae transparent;
   }
   .dark * {
     scrollbar-color: #524540 transparent;
@@ -350,14 +341,14 @@
     height: 6px;
   }
   *::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #c9c2ae;
     border-radius: 999px;
   }
   .dark *::-webkit-scrollbar-thumb {
     background: #524540;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #a39a80;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
@@ -372,13 +363,11 @@
 @layer components {
   /* Crisp Premium Card */
   .rafi-card {
-    border-radius: 1.25rem;
+    border-radius: 0.5rem;
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--card-foreground);
-    box-shadow:
-      0 1px 3px rgba(39, 29, 24, 0.04),
-      0 6px 18px -4px rgba(39, 29, 24, 0.06);
+    box-shadow: none;
   }
 
   /* Dark surfaces gain depth from a faint top highlight + deeper shadow
@@ -398,7 +387,7 @@
   }
 
   .rafi-card-hover:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: #fdb685;
     box-shadow:
       0 12px 30px -8px rgba(39, 29, 24, 0.1),
@@ -471,7 +460,7 @@
     border-radius: inherit;
     pointer-events: none;
     opacity: 0.35;
-    background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+    background-image: radial-gradient(#d8d2c2 1.2px, transparent 1.2px);
     background-size: 20px 20px;
   }
   .dark .rf-zellige::before {
@@ -574,4 +563,92 @@
   .rf-slide {
     transition: none;
   }
+}
+
+/* ── Quiet Editorial design system (ported from the accepted space) ──
+   Motion language: uncover, orange trail, spring settle, recede. */
+:root{
+  --qe-ink:#171b16; --qe-porcelain:#f7f4ec; --qe-signal:#f26a1b;
+  --qe-hairline:#d8d2c2; --qe-ease-out:cubic-bezier(0.23,1,0.32,1);
+  --qe-ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --qe-shell:80rem;
+}
+.dark{ --qe-ink:#f3efe4; --qe-porcelain:#0e130f; --qe-hairline:#3c4a3a; }
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{transition:background-color .35s ease,color .35s ease}
+.qe-shell{margin-inline:auto;width:100%;max-width:var(--qe-shell);padding-inline:1rem}
+@media(min-width:640px){.qe-shell{padding-inline:1.5rem}}
+@media(min-width:1024px){.qe-shell{padding-inline:2rem}}
+.qe-numeral{font-family:var(--font-heading),sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.qe-rule{border-top:1px solid var(--qe-hairline)}
+.qe-press{transition:transform .14s var(--qe-ease-out),background-color .18s ease,color .18s ease,border-color .18s ease}
+.qe-press:active{transform:scale(.97)}
+/* line-mask headline reveal */
+@keyframes qe-line-up{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.qe-line-mask{display:block;overflow:hidden}
+.qe-line-mask>span{display:block;animation:qe-line-up .7s var(--qe-ease-out) both}
+.qe-line-mask:nth-child(2)>span{animation-delay:.08s}
+.qe-line-mask:nth-child(3)>span{animation-delay:.16s}
+/* logo circular-mask reveal + wordmark slide-out + shine */
+@keyframes qe-logo-mask{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes qe-wordmark-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
+html[dir="rtl"] .qe-wordmark-anim{animation-name:qe-wordmark-in-rtl}
+@keyframes qe-wordmark-in-rtl{from{opacity:0;transform:translateX(.6rem)}to{opacity:1;transform:translateX(0)}}
+.qe-logo-mark{animation:qe-logo-mask .65s var(--qe-ease-out) both}
+.qe-wordmark-anim{animation:qe-wordmark-in .55s var(--qe-ease-out) .18s both}
+.qe-logo-shine{position:relative;overflow:hidden}
+.qe-logo-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.qe-logo-shine:hover::after{transform:translateX(120%);transition:transform .6s var(--qe-ease-out)}
+/* Index drawer: layered sheets + fade-sweep links */
+@keyframes qe-sheet-in{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes qe-link-sweep{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:translateY(0)}}
+.qe-index-sheet{animation:qe-sheet-in .45s var(--qe-ease-in-out) both}
+.qe-index-sheet-trail{animation:qe-sheet-in .45s var(--qe-ease-in-out) .07s both}
+.qe-index-link{animation:qe-link-sweep .5s var(--qe-ease-out) both}
+.qe-index-link .qe-index-label{background-image:linear-gradient(currentColor,currentColor);background-size:0% 3px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .3s var(--qe-ease-out),color .2s ease}
+html[dir="rtl"] .qe-index-link .qe-index-label{background-position:100% 100%}
+.qe-index-link:hover .qe-index-label,.qe-index-link:focus-visible .qe-index-label{background-size:100% 3px;color:var(--qe-signal)}
+/* chapter-card / logo-cover wipe */
+@keyframes qe-wipe-in{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes qe-wipe-out{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
+.qe-wipe-in{animation:qe-wipe-in .38s var(--qe-ease-in-out) both}
+.qe-wipe-out{animation:qe-wipe-out .38s var(--qe-ease-in-out) both}
+@keyframes qe-ring-sweep{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:rotate(0deg) scale(1);opacity:1}}
+.qe-ring-sweep{animation:qe-ring-sweep .5s var(--qe-ease-out) both}
+/* diagonal clip reveal + sweep reveal */
+.qe-diagonal{clip-path:polygon(0 2.5rem,100% 0,100% calc(100% - 2.5rem),0 100%)}
+@keyframes qe-sweep-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+html[dir="rtl"] .qe-sweep{animation-name:qe-sweep-in-rtl}
+@keyframes qe-sweep-in-rtl{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.qe-sweep{animation:qe-sweep-in .6s var(--qe-ease-out) both}
+/* color-stack sheets (offset layer behind, never over content) */
+.qe-stack{position:relative;isolation:isolate}
+.qe-stack::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--qe-signal);transform:translate(.55rem,.55rem)}
+html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
+/* spotlight: hovered/focused item full, siblings recede (floor keeps text legible) */
+@media(hover:hover) and (pointer:fine){
+  .qe-spotlight-group:hover .qe-spotlight-item,.qe-spotlight-group:focus-within .qe-spotlight-item{opacity:.62}
+  .qe-spotlight-group .qe-spotlight-item:hover,.qe-spotlight-group .qe-spotlight-item:focus-within{opacity:1}
+}
+.qe-spotlight-item{transition:opacity .25s ease}
+/* skeleton shimmer, theme-adaptive */
+@keyframes qe-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.qe-skeleton{border-radius:.375rem;background:linear-gradient(90deg,var(--muted) 25%,var(--secondary) 50%,var(--muted) 75%);background-size:200% 100%;animation:qe-shimmer 1.4s linear infinite}
+/* pulse-to-confirm ring */
+@keyframes qe-pulse-ring{0%{box-shadow:0 0 0 0 rgba(242,106,27,.55)}100%{box-shadow:0 0 0 14px rgba(242,106,27,0)}}
+.qe-pulse-confirm{animation:qe-pulse-ring .9s var(--qe-ease-out) infinite}
+/* mascot moods */
+@keyframes qe-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14%) scale(.98,1.02)}65%{transform:translateY(0) scale(1.03,.97)}}
+.qe-mood-happy{animation:qe-hop .6s var(--qe-ease-out)}
+@keyframes qe-celebrate{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18%) rotate(-4deg)}60%{transform:translateY(-6%) rotate(4deg)}}
+.qe-mood-celebrate{animation:qe-celebrate .9s var(--qe-ease-out)}
+@keyframes qe-thinking{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.qe-mood-thinking{animation:qe-thinking 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .qe-line-mask>span,.qe-logo-mark,.qe-wordmark-anim,.qe-index-sheet,.qe-index-sheet-trail,.qe-index-link,
+  .qe-wipe-in,.qe-wipe-out,.qe-ring-sweep,.qe-sweep,.qe-pulse-confirm,.qe-mood-happy,.qe-mood-celebrate,.qe-mood-thinking{animation:none}
+  .qe-skeleton{animation:none}
+  .qe-press:active{transform:none}
+  body{transition:none}
 }

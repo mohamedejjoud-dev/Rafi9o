@@ -63,7 +63,7 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
           <div className="relative h-2.5 rounded-full border border-border bg-muted shadow-inner">
             {/* Orange-amber progress line */}
             <div
-              className="h-full rounded-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 shadow-sm shadow-orange-500/30 transition-all duration-700 ease-out rtl:bg-gradient-to-l"
+              className="h-full rounded-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500  shadow-orange-500/30 transition-all duration-700 ease-out rtl:bg-gradient-to-l"
               style={{ width: `${safe}%` }}
               role="progressbar"
               aria-valuenow={safe}
@@ -87,9 +87,9 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all duration-300 ${
                       isReached
-                        ? "border-emerald-500 bg-emerald-500 text-white shadow-xs"
+                        ? "border-emerald-500 bg-emerald-500 text-white "
                         : isActive
-                          ? "border-orange-500 bg-card text-orange-600 shadow-md ring-4 ring-orange-100 dark:text-orange-400 dark:ring-orange-900/50"
+                          ? "border-orange-500 bg-card text-orange-600  ring-4 ring-orange-100 dark:text-orange-400 dark:ring-orange-900/50"
                           : "border-slate-300 bg-card text-muted-foreground dark:border-slate-600"
                     }`}
                   >

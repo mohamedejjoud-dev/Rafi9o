@@ -19,7 +19,7 @@ export default function HowItWorks() {
   const { t } = useI18n();
 
   return (
-    <section aria-labelledby="etapes-titre" className="bg-stone-950 py-20 text-white sm:py-24">
+    <section aria-labelledby="etapes-titre" className="qe-diagonal bg-[#141a15] py-24 text-stone-100 dark:bg-[#0a0f0b] sm:py-32">
       <PageContainer>
         <SectionHeading
           id="etapes-titre"
@@ -28,17 +28,15 @@ export default function HowItWorks() {
           tone="dark"
         />
 
-        <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ol className="qe-spotlight-group mt-14">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="flex flex-col items-center text-center">
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-white/5" aria-hidden>
-                <step.icon className="h-7 w-7 text-orange-400" />
-                <span className="absolute -top-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-xs font-extrabold text-stone-950">
-                  {index + 1}
-                </span>
-              </span>
-              <h3 className="mt-5 text-lg font-bold text-white">{t(step.title)}</h3>
-              <p className="mt-1.5 text-sm text-stone-300">{t(step.text)}</p>
+            <li key={step.title} className="qe-spotlight-item grid items-baseline gap-3 border-t border-white/15 py-8 sm:grid-cols-[6rem_1fr_1fr] sm:gap-8">
+              <span className="qe-numeral text-5xl text-orange-400">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="flex items-center gap-3 font-display text-2xl font-bold text-white">
+                <step.icon className="h-6 w-6 shrink-0 text-orange-400" aria-hidden />
+                {t(step.title)}
+              </h3>
+              <p className="leading-relaxed text-stone-300">{t(step.text)}</p>
             </li>
           ))}
         </ol>

@@ -83,7 +83,7 @@ export default function ReviewSummary({ questions, values, onEdit, onBack, onCon
         message={guideMsg}
       />
 
-      <div className="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm">
+      <div className="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 ">
         <div className="border-b border-stone-100 dark:border-stone-800 px-5 py-4">
           <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900 dark:text-stone-100">
             <CheckCircle2 className="h-5 w-5 text-orange-600" aria-hidden />

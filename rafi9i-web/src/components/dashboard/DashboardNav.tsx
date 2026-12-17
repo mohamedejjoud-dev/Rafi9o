@@ -57,11 +57,11 @@ export function SidebarNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={[
-              "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all duration-200",
+              "qe-press group flex items-center gap-2.5 border-b border-[var(--qe-hairline)] px-2 py-3 text-sm",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400",
               active
-                ? "bg-gradient-to-r from-orange-100 to-amber-100/60 dark:from-orange-950/70 dark:to-amber-950/40 font-bold text-orange-900 dark:text-orange-200 shadow-[inset_0_0_0_1px_rgba(192,80,45,0.18)]"
-                : "font-medium text-stone-600 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-800 hover:text-orange-800 dark:hover:text-orange-300",
+                ? "font-bold text-foreground shadow-[inset_3px_0_0_var(--qe-signal)]"
+                : "font-medium text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300",
             ].join(" ")}
           >
             <item.icon
@@ -90,10 +90,10 @@ export function MobileNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={[
-              "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors",
+              "qe-press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs",
               active
-                ? "border-orange-500/40 bg-gradient-to-r from-orange-100 to-amber-100/70 dark:from-orange-950 dark:to-amber-950 font-bold text-orange-900 dark:text-orange-200"
-                : "border-stone-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900 font-medium text-stone-600 dark:text-slate-300 hover:border-orange-300 hover:text-orange-700",
+                ? "border-foreground bg-foreground font-bold text-background"
+                : "border-[var(--qe-hairline)] font-medium text-muted-foreground hover:border-orange-500 hover:text-foreground",
             ].join(" ")}
           >
             <item.icon className="h-3.5 w-3.5" aria-hidden />

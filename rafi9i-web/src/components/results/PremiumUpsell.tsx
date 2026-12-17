@@ -23,7 +23,7 @@ export default function PremiumUpsell({ className = "" }: { className?: string }
 
   return (
     <section
-      className={`overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-5 dark:border-orange-900/50 dark:from-orange-950/40 dark:via-card dark:to-amber-950/30 shadow-sm sm:p-6 ${className}`}
+      className={`overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-5 dark:border-orange-900/50 dark:from-orange-950/40 dark:via-card dark:to-amber-950/30  sm:p-6 ${className}`}
       aria-labelledby="premium-upsell-title"
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">

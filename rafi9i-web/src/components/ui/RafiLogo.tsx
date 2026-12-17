@@ -31,7 +31,7 @@ export default function RafiLogo({
       alt={iconOnly ? brandName : ""}
       width={Math.round(size * MARK_RATIO)}
       height={size}
-      className={iconOnly ? `object-contain ${className}` : "object-contain"}
+      className={iconOnly ? `object-contain ${className}` : "object-contain qe-logo-mark"}
       fetchPriority="high"
     />
   );
@@ -44,9 +44,9 @@ export default function RafiLogo({
   // Arabic & Darija pages are RTL (set before paint), so the wordmark swaps
   // with CSS (.rafi-wordmark-* in globals.css) and never flashes the Latin name.
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`} role="img" aria-label={brandName}>
+    <span className={`qe-logo-shine inline-flex items-center gap-2 ${className}`} role="img" aria-label={brandName}>
       {mark}
-      <span className="rafi-wordmark-latin">
+      <span className="rafi-wordmark-latin qe-wordmark-anim">
         {onDark ? (
           <Image src="/images/rafi9i-wordmark-light.png" alt="" width={wordWidth} height={wordHeight} />
         ) : (

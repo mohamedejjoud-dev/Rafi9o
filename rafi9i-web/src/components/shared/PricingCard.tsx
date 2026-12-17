@@ -37,20 +37,20 @@ export default function PricingCard({
   const { t } = useI18n();
   return (
     <article
-      className={`rafi-card rafi-card-hover relative flex h-full flex-col p-7 sm:p-8 ${
+      className={`relative flex h-full flex-col border-t-2 p-7 sm:p-8 ${
         highlighted
-          ? "border-2 border-orange-500 shadow-xl shadow-orange-500/10"
-          : "shadow-sm"
+          ? "qe-stack border-orange-500 bg-[#141a15] text-stone-100 dark:bg-[#1d271e]"
+          : "border-foreground bg-card text-card-foreground"
       }`}
     >
       {badge && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-950 shadow-sm">
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-950 ">
           {badge}
         </span>
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-2xl font-bold text-slate-950 dark:text-white">{name}</h3>
+        <h3 className="font-display text-2xl font-bold">{name}</h3>
         {highlighted && !badge && (
           <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800 dark:bg-orange-950/50 dark:text-orange-300">
             {recommendationLabel ?? t("pricing.recommended")}
@@ -58,11 +58,11 @@ export default function PricingCard({
         )}
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</p>
+      <p className="mt-2 text-sm leading-relaxed opacity-80">{description}</p>
 
-      <div className="mt-6 flex items-baseline gap-2 border-b border-slate-100 dark:border-slate-800 pb-6">
+      <div className="mt-6 flex items-baseline gap-2 border-b border-current/15 pb-6">
         {price ? (
-          <span className="text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">{price}</span>
+          <span className="qe-numeral text-5xl tracking-tight">{price}</span>
         ) : (
           <span className="text-2xl font-bold text-orange-600 dark:text-orange-400">{unavailableLabel ?? t("status.soon")}</span>
         )}
@@ -75,7 +75,7 @@ export default function PricingCard({
 
       <ul className="mt-6 flex-1 space-y-3">
         {features.map((feature) => (
-          <li key={feature} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
+          <li key={feature} className="flex items-start gap-3 text-sm">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" strokeWidth={3} aria-hidden />
             <span>{feature}</span>
           </li>

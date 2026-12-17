@@ -25,7 +25,7 @@ const TABS: { id: Tab; icon: LucideIcon; label: string }[] = [
 
 function RateBar({ value }: { value: number }) {
   return (
-    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden>
+    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--qe-hairline)]" aria-hidden>
       <div className="h-full rounded-full bg-orange-500" style={{ width: `${value}%` }} />
     </div>
   );
@@ -59,10 +59,10 @@ export default function ProductPreview() {
       <PageContainer>
         <SectionHeading id="apercu-titre" eyebrow={t("preview.eyebrow")} title={t("preview.title")} />
 
-        <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-slate-900/5">
+        <div className="mt-12 border-t-2 border-foreground">
           {/* Top bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5">
-            <div className="flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 p-1" role="tablist">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--qe-hairline)] py-4">
+            <div className="flex items-center gap-1 rounded-full bg-[var(--qe-hairline)] p-1" role="tablist">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -70,10 +70,10 @@ export default function ProductPreview() {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  className={`qe-press flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold ${
                     activeTab === tab.id
-                      ? "bg-white dark:bg-slate-950 text-slate-950 dark:text-white shadow-sm"
-                      : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-[var(--qe-hairline)] text-muted-foreground hover:border-orange-500 hover:text-foreground"
                   }`}
                 >
                   <tab.icon className={`h-3.5 w-3.5 ${activeTab === tab.id ? "text-orange-500" : ""}`} aria-hidden />
@@ -86,24 +86,22 @@ export default function ProductPreview() {
             </StatusBadge>
           </div>
 
-          <div className="p-6 sm:p-8">
+          <div className="py-8">
             {activeTab === "orientation" && (
-              <div className="grid gap-5 md:grid-cols-3">
+              <div className="qe-spotlight-group grid gap-10 md:grid-cols-3 md:gap-12">
                 {schools.map((school, index) => (
                   <div
                     key={school.name}
-                    className={`rafi-card-hover rounded-2xl border p-5 ${
-                      index === 0 ? "border-orange-300 bg-orange-50/60 dark:border-orange-800 dark:bg-orange-950/30" : "border-slate-200 dark:border-slate-800"
-                    }`}
+className="qe-spotlight-item border-t-2 border-foreground pt-6"
                   >
                     <div className="flex items-center justify-between">
                       <school.icon className="h-5 w-5 text-orange-500" aria-hidden />
-                      <span className="text-lg font-extrabold text-slate-950 dark:text-white">{school.rate}%</span>
+                      <span className="qe-numeral text-4xl text-foreground">{school.rate}%</span>
                     </div>
                     <RateBar value={school.rate} />
-                    <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{school.name}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{school.sub}</p>
-                    <p className="mt-4 border-t border-slate-200/70 dark:border-slate-800 pt-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <h3 className="mt-4 font-display text-xl font-bold text-foreground">{school.name}</h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{school.sub}</p>
+                    <p className="mt-4 border-t border-[var(--qe-hairline)] pt-3 text-sm font-medium text-muted-foreground">
                       {school.route}
                     </p>
                   </div>
@@ -112,49 +110,45 @@ export default function ProductPreview() {
             )}
 
             {activeTab === "skills" && (
-              <div className="grid gap-5 md:grid-cols-3">
+              <div className="qe-spotlight-group grid gap-10 md:grid-cols-3 md:gap-12">
                 {skills.map((skill) => (
-                  <div key={skill.name} className="rafi-card-hover rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                  <div key={skill.name} className="qe-spotlight-item border-t-2 border-foreground pt-6">
                     <div className="flex items-center justify-between">
                       <skill.icon className="h-5 w-5 text-orange-500" aria-hidden />
-                      <span className="text-lg font-extrabold text-slate-950 dark:text-white">{skill.rate}%</span>
+                      <span className="qe-numeral text-4xl text-foreground">{skill.rate}%</span>
                     </div>
                     <RateBar value={skill.rate} />
-                    <h3 className="mt-4 font-bold text-slate-950 dark:text-white">{skill.name}</h3>
+                    <h3 className="mt-4 font-display text-xl font-bold text-foreground">{skill.name}</h3>
                   </div>
                 ))}
               </div>
             )}
 
             {activeTab === "roadmap" && (
-              <ol className="space-y-3">
+              <ol>
                 {roadmap.map((item, index) => (
                   <li
                     key={item.step}
-                    className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${
-                      item.active
-                        ? "border-orange-300 bg-orange-50/60 dark:border-orange-800 dark:bg-orange-950/30"
-                        : "border-slate-200 dark:border-slate-800"
-                    } ${!item.done && !item.active ? "opacity-60" : ""}`}
+className={`flex items-center justify-between gap-3 border-b border-[var(--qe-hairline)] py-5 ${!item.done && !item.active ? "opacity-70" : ""}`}
                   >
                     <div className="flex items-center gap-3.5">
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                           item.done
-                            ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                            ? "bg-foreground text-background"
                             : item.active
                               ? "bg-orange-500 text-slate-950"
-                              : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                              : "border border-[var(--qe-hairline)] text-muted-foreground"
                         }`}
                       >
                         {item.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : index + 1}
                       </span>
                       <div>
-                        <p className="text-sm font-bold text-slate-950 dark:text-white">{item.step}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{item.date}</p>
+                        <p className="text-sm font-display text-xl font-bold text-foreground">{item.step}</p>
+                        <p className="text-sm text-muted-foreground">{item.date}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">{item.status}</span>
+                    <span className="shrink-0 text-sm font-semibold text-muted-foreground">{item.status}</span>
                   </li>
                 ))}
               </ol>

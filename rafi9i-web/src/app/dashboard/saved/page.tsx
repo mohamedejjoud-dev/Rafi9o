@@ -105,7 +105,7 @@ export default function SavedPage() {
 
       {/* Schools — coming soon */}
       <section
-        className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm"
+        className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 "
         aria-labelledby="schools-soon"
       >
         <div className="flex items-start gap-3">

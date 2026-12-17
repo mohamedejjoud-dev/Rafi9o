@@ -27,14 +27,15 @@ export default function ProductPillars() {
           title={t("home.features.title")}
         />
 
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {PILLARS.map((pillar) => (
-            <article key={pillar.title} className="rafi-card rafi-card-hover p-7">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500 text-slate-950" aria-hidden>
-                <pillar.icon className="h-6 w-6" />
-              </span>
-              <h3 className="mt-6 text-lg font-bold text-slate-950 dark:text-white">{t(pillar.title)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t(pillar.text)}</p>
+        <div className="qe-spotlight-group mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
+          {PILLARS.map((pillar, i) => (
+            <article key={pillar.title} className="qe-spotlight-item border-t-2 border-foreground pt-6">
+              <div className="flex items-baseline justify-between">
+                <span className="qe-numeral text-5xl text-orange-600 dark:text-orange-400">{String(i + 1).padStart(2, "0")}</span>
+                <pillar.icon className="h-6 w-6 text-foreground" aria-hidden />
+              </div>
+              <h3 className="mt-6 font-display text-2xl font-bold text-foreground">{t(pillar.title)}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{t(pillar.text)}</p>
             </article>
           ))}
         </div>

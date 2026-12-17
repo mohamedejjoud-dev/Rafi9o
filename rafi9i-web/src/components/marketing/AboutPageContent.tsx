@@ -4,6 +4,7 @@ import { Bot, Calculator, Rocket } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
 import SectionHeading from "@/components/shared/SectionHeading";
+import PageHeader from "@/components/design/PageHeader";
 import RafiFox from "@/components/mascot/RafiFox";
 import { useI18n } from "@/lib/i18n";
 
@@ -82,13 +83,7 @@ export default function AboutPageContent() {
 
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         <div className="max-w-3xl">
-          <SectionHeading
-            as="h1"
-            align="left"
-            eyebrow={eyebrow}
-            title={title}
-            description={description}
-          />
+<PageHeader index="05" eyebrow={eyebrow} title={title} description={description} />
         </div>
         <div className="rf-float mx-auto" aria-hidden>
           <RafiFox stage="welcome" mood="encouraging" size={200} decorative />
@@ -97,11 +92,11 @@ export default function AboutPageContent() {
 
       {/* What is Rafi9i */}
       <section aria-labelledby="definition-titre" className="mt-14">
-        <div className="rafi-card p-6 sm:p-8 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <h2 id="definition-titre" className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="rafi-card p-6 sm:p-8 border border-[var(--qe-hairline)] bg-card">
+          <h2 id="definition-titre" className="text-xl font-bold text-foreground">
             {isAr ? "رفيقي في تعريف موجز" : isEn ? "Rafi9i in One Definition" : "Rafi9i, en une définition"}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             <strong className="text-slate-800 dark:text-slate-100">
               {isAr
                 ? "رفيقي منصة ويب للتوجيه الأكاديمي، وتطوير المهارات الشخصية، والتحضير للمباريات، صُممت خصيصاً لتلاميذ وطلاب المغرب."
@@ -127,7 +122,7 @@ export default function AboutPageContent() {
           </h2>
           <ul className="mt-4 space-y-3">
             {isItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
                 {item}
               </li>
@@ -140,7 +135,7 @@ export default function AboutPageContent() {
           </h2>
           <ul className="mt-4 space-y-3">
             {isNotItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
                 {item}
               </li>
@@ -163,14 +158,14 @@ export default function AboutPageContent() {
           }
         />
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          <article className="rafi-card p-7 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <article className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
             <span className="rafi-icon-chip" aria-hidden>
               <Calculator className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="mt-4 text-lg font-bold text-foreground">
               {isAr ? "حساب موضوعي ومنهجي أولاً" : isEn ? "Deterministic scoring first" : "Un calcul déterministe d'abord"}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {isAr
                 ? "يتم احتساب التوافق بين ملفك والشعب المغربية عبر قواعد واضحة وموزونة ومتحقق منها: نفس الإجابات تعطي دائماً نفس النتيجة الموضوعية."
                 : isEn
@@ -178,14 +173,14 @@ export default function AboutPageContent() {
                     : "La compatibilité entre ton profil et les filières marocaines est calculée par des règles explicites, pondérées et vérifiables : mêmes réponses, même score objectif."}
             </p>
           </article>
-          <article className="rafi-card p-7 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <article className="rafi-card p-7 border border-[var(--qe-hairline)] bg-card">
             <span className="rafi-icon-chip" aria-hidden>
               <Bot className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="mt-4 text-lg font-bold text-foreground">
               {isAr ? "رافي للشرح والمرافقة" : isEn ? "Rafi to explain & counsel" : "Rafi pour expliquer et conseiller"}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {isAr
                 ? "يشرح لك رافي نتائجك في صورة نصائح عملية، ويساعدك على التحضير لمراحل المباريات، ويكيف تشجيعه مع شعبة بكالوريتك (علوم رياضية، تجريبية، اقتصاد أو آداب)."
                 : isEn

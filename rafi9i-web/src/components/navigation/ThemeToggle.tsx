@@ -18,7 +18,7 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
       onClick={toggleTheme}
       aria-label={isDark ? t("theme.light") : t("theme.dark")}
       title={isDark ? t("theme.light") : t("theme.dark")}
-      className="relative flex h-8 w-8 items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 overflow-hidden"
+      className="relative flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 overflow-hidden"
     >
       {/* Sun icon */}
       <Sun
