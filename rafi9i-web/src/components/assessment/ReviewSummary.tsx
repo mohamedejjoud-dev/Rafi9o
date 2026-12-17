@@ -31,7 +31,7 @@ export default function ReviewSummary({
   onConfirm,
   submitting,
 }: ReviewSummaryProps) {
-  const { locale, dir } = useI18n();
+  const { t, locale, dir } = useI18n();
   const pick = (fr: string, en: string, ar: string) =>
     locale === "ar" ? ar : locale === "en" ? en : fr;
 
@@ -52,7 +52,7 @@ export default function ReviewSummary({
   );
   const notAnsweredText = pick("Pas encore répondu", "Not answered yet", "لم تتم الإجابة بعد");
   const editText = pick("Modifier", "Edit", "تعديل");
-  const backText = pick("Revenir aux questions", "Back to questions", "الرجوع إلى الأسئلة");
+  const backText = t("common.back");
   const confirmText = submitting
     ? pick("Génération en cours…", "Generating results…", "جارٍ التوليد…")
     : pick(
@@ -69,7 +69,7 @@ export default function ReviewSummary({
         </span>
         <div className="min-w-0">
           <h1 className={`${RF.h2} text-foreground`}>{headerTitle}</h1>
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-[#414c3d] dark:text-[#c9d2c0]">
             {guideMsg}
           </p>
           <p className="mt-2 text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]">
@@ -78,7 +78,7 @@ export default function ReviewSummary({
         </div>
       </div>
 
-      <ul className={`mt-12 border-t ${RF.hairline}`}>
+      <ul className={`mt-12 border-t border-[#bcc7ae] dark:border-[#4f6049]`}>
         {questions.map((q, index) => {
           const v = values[q.id];
           const labels = Array.isArray(v)
@@ -91,7 +91,7 @@ export default function ReviewSummary({
           return (
             <li
               key={q.id}
-              className={`flex items-start gap-4 border-b ${RF.hairline} py-5 sm:gap-6`}
+              className={`flex items-start gap-4 border-b border-[#bcc7ae] dark:border-[#4f6049] py-5 sm:gap-6`}
             >
               <span
                 className="font-display w-8 shrink-0 pt-0.5 text-sm font-extrabold tabular-nums text-orange-600 dark:text-orange-400"
@@ -102,9 +102,9 @@ export default function ReviewSummary({
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-foreground">{questionLabel(questions, q.id)}</p>
                 {labels.length === 0 ? (
-                  <p className="mt-1 text-sm italic text-muted-foreground">{notAnsweredText}</p>
+                  <p className="mt-1 text-sm italic text-[#5b6654] dark:text-[#a9b59e]">{notAnsweredText}</p>
                 ) : (
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-sm leading-relaxed text-[#414c3d] dark:text-[#c9d2c0]">
                     {labels.join(" · ")}
                   </p>
                 )}
@@ -123,12 +123,12 @@ export default function ReviewSummary({
         })}
       </ul>
 
-      <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-20 mt-10 flex items-center justify-between gap-4 rounded-full border border-[var(--qe-hairline)] bg-[#f5f6f3]/85 px-3 py-2.5 backdrop-blur-md dark:bg-[#1d271e]/85">
+      <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-20 mt-10 flex flex-col-reverse gap-2 rounded-[2rem] border border-[#bcc7ae] bg-[#f5f6f3]/85 px-3 py-2.5 backdrop-blur-md dark:border-[#4f6049] dark:bg-[#1d271e]/85 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-full">
         <button
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold text-[#5b6654] transition-colors duration-200 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#a9b59e] dark:hover:text-orange-300"
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-extrabold text-[#414c3d] transition-colors duration-200 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#c9d2c0] dark:hover:text-orange-300 sm:self-auto"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
           {backText}
@@ -137,10 +137,13 @@ export default function ReviewSummary({
           type="button"
           onClick={onConfirm}
           disabled={submitting}
-          className={`${RF.btnStd} ${RF.btnOrange} qe-pulse-confirm min-w-40 disabled:cursor-not-allowed disabled:opacity-60`}
+          className={`group ${RF.btnStd} qe-pulse-confirm w-full cursor-pointer bg-orange-500 text-[#0b0f0d] enabled:hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-40`}
         >
           {confirmText}
-          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          <ArrowRight
+            className="h-4 w-4 shrink-0 transition-transform duration-[180ms] group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px] rtl:group-hover:rotate-180"
+            aria-hidden
+          />
         </button>
       </div>
     </div>

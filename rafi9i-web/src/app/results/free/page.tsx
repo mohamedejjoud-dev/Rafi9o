@@ -100,7 +100,6 @@ export default function FreeResultPage() {
           <div className="mt-9 flex justify-center">
             <Link href="/assessment/basic" className={`${RF.btnStd} ${RF.btnInk}`}>
               {t("asm.free.startCta")}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>
           </div>
         </PageContainer>
@@ -147,7 +146,7 @@ export default function FreeResultPage() {
               )}
               {`, ${session.user.name.split(" ")[0]}`}
             </h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-[#414c3d] dark:text-[#c9d2c0]">
               {pick(
                 "Classés par affinité, à partir de tes réponses. Des pistes pour explorer, pas des verdicts.",
                 "Ranked by affinity, from your answers. Paths to explore, not verdicts.",
@@ -158,11 +157,11 @@ export default function FreeResultPage() {
         </div>
 
         {/* Profile summary — ruled block, meta as a quiet line */}
-        <section className={`mt-14 border-t ${RF.hairline} pt-10`} aria-labelledby="profile-summary">
+        <section className={`mt-14 border-t border-[#bcc7ae] dark:border-[#4f6049] pt-10`} aria-labelledby="profile-summary">
           <h2 id="profile-summary" className={`${RF.h3} text-foreground`}>
             {t("asm.free.profileTitle")}
           </h2>
-          <p className={`${RF.body} mt-3 max-w-3xl text-muted-foreground`}>
+          <p className={`${RF.body} mt-3 max-w-3xl text-[#414c3d] dark:text-[#c9d2c0]`}>
             {orientation.profileSummary}
           </p>
           <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]">
@@ -187,13 +186,15 @@ export default function FreeResultPage() {
               field={field}
               index={index}
               primary={index === 0}
-              detailed={index === 0}
+              detailed
               saved={store.savedFields.includes(field.id)}
               onToggleSave={() => store.toggleSavedField(field.id)}
             />
           ))}
-          <p className="mt-4 text-xs text-muted-foreground">{t("asm.free.scoreNote")}</p>
         </section>
+
+        {/* Premium CTA — space order: fields, premium panel, soft skills */}
+        <PremiumUpsell className="mt-16" />
 
         {/* Strengths */}
         <section className="mt-16" aria-labelledby="strengths">
@@ -215,21 +216,18 @@ export default function FreeResultPage() {
               )}
             />
             <div className="mt-12 grid gap-x-12 lg:grid-cols-3">
-              <SoftSkillCard skill={orientation.softSkillPriorities[0]} />
+              <SoftSkillCard skill={orientation.softSkillPriorities[0]} index={0} />
             </div>
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-[#5b6654] dark:text-[#a9b59e]">
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {t("asm.free.softLocked")}
             </p>
           </section>
         )}
 
-        {/* Premium CTA — space ink panel */}
-        <PremiumUpsell className="mt-16" />
-
         {/* Space bottom actions */}
         <div
-          className={`mt-14 flex flex-col items-start gap-3 border-t ${RF.hairline} pt-10 sm:flex-row sm:items-center sm:gap-7`}
+          className={`mt-14 flex flex-col items-start gap-3 border-t border-[#bcc7ae] dark:border-[#4f6049] pt-10 sm:flex-row sm:items-center sm:gap-7`}
         >
           <Link href="/dashboard/roadmap" className={`${RF.btnStd} ${RF.btnInk}`}>
             {pick("Voir ma roadmap", "See my roadmap", "عرض خريطة طريقي")}

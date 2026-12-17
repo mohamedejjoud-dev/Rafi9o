@@ -13,10 +13,8 @@ import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import MotionProvider from "@/components/motion/MotionProvider";
 
-/* Typography (UI/UX skill "clean, accessible, professional" pairing):
-   Figtree for headings, Noto Sans for body text, and its sister family
-   Noto Sans Arabic so Arabic and Darija read as one consistent system. */
-/* Quiet Editorial type system: Archivo display + Manrope body. */
+/* Quiet Editorial type system (Space): Archivo display + Manrope
+   body, Noto Kufi Arabic display + Noto Sans Arabic body for RTL. */
 const manrope = Manrope({
   variable: "--font-body",
   subsets: ["latin"],
@@ -112,7 +110,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${manrope.variable} ${archivo.variable} ${geistMono.variable} ${notoSansArabic.variable} ${notoKufiArabic.variable} font-sans antialiased bg-background text-foreground selection:bg-orange-500/20 selection:text-orange-950`}
+        className={`${manrope.variable} ${archivo.variable} ${geistMono.variable} ${notoSansArabic.variable} ${notoKufiArabic.variable} font-sans antialiased bg-background text-foreground`}
       >
         <ThemeProvider>
           <I18nProvider>

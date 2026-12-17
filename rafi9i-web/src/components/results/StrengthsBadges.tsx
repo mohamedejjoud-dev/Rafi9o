@@ -12,10 +12,10 @@ export default function StrengthsBadges({ strengths }: { strengths: string[] }) 
       {strengths.map((s) => (
         <li
           key={s}
-          className="flex items-start gap-2 border-t border-[var(--qe-hairline)] py-3.5 text-sm font-semibold text-[#414c3d] dark:text-[#c9d2c0]"
+          className="flex items-start gap-2 border-t border-[#bcc7ae] dark:border-[#4f6049] py-3.5 text-sm font-semibold text-[#333b31] dark:text-[#dde1d8]"
         >
           <Check
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#4c8067] dark:text-[#77a58b]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#3e4a41] dark:text-[#93b29b]"
             strokeWidth={3}
             aria-hidden
           />

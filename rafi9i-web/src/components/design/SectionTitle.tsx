@@ -19,7 +19,7 @@ export default function SectionTitle({
       {description && (
         <p
           className={`${RF.lead} max-w-xl lg:col-span-5 lg:pb-1 ${
-            dark ? RF.onPanelDim : "text-muted-foreground"
+            dark ? RF.onPanelDim : "text-[#414c3d] dark:text-[#c9d2c0]"
           }`}
         >
           {description}

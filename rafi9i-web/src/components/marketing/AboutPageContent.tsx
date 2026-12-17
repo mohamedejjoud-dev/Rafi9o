@@ -7,7 +7,54 @@ import PageContainer from "@/components/shared/PageContainer";
 import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import PageHeader from "@/components/design/PageHeader";
-import RafiFox from "@/components/mascot/RafiFox";
+import RafiLogo from "@/components/ui/RafiLogo";
+import { SpaceMotionStyles, SpaceReveal } from "@/components/marketing/space-motion";
+import { useRef, useState, type ReactNode } from "react";
+
+const STACK_CSS = `
+.pub-stack{position:relative;isolation:isolate}
+.pub-stack::before,.pub-stack::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.25,.64,1)}
+.pub-stack::before{background:#e85a17;transform:rotate(1.15deg) translate(6px,7px)}
+.pub-stack::after{background:#d8ded0;transform:rotate(-.8deg) translate(-5px,9px)}
+.dark .pub-stack::after{background:#263126}
+@media(hover:hover) and (pointer:fine){.pub-stack:hover::before{transform:rotate(.35deg) translate(3px,4px)}.pub-stack:hover::after{transform:rotate(-.25deg) translate(-2px,5px)}}
+@media(max-width:40rem){.pub-stack::before{transform:rotate(.7deg) translate(4px,5px)}.pub-stack::after{transform:rotate(-.5deg) translate(-3px,6px)}}
+.pub-bend{transform:perspective(1100px) rotateX(var(--bx,0deg)) rotateY(var(--by,0deg));transition:transform .45s cubic-bezier(.34,1.25,.64,1);transform-style:preserve-3d;will-change:transform}
+.pub-bend[data-bending="true"]{transition:transform .12s ease-out}
+@media(prefers-reduced-motion:reduce){.pub-stack::before,.pub-stack::after,.pub-bend{transition:none!important}}
+`;
+
+/** Space Bend: pointer-driven perspective tilt (max 2.2deg here). */
+function Bend({ children, max = 2.2 }: { children: ReactNode; max?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [bending, setBending] = useState(false);
+  return (
+    <div
+      ref={ref}
+      data-bending={bending}
+      className="pub-bend"
+      onPointerMove={(e) => {
+        const el = ref.current;
+        if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        const rect = el.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.setProperty("--by", `${(px * max * 2).toFixed(2)}deg`);
+        el.style.setProperty("--bx", `${(-py * max * 2).toFixed(2)}deg`);
+        setBending(true);
+      }}
+      onPointerLeave={() => {
+        const el = ref.current;
+        if (el) { el.style.setProperty("--bx", "0deg"); el.style.setProperty("--by", "0deg"); }
+        setBending(false);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth-client";
 
@@ -68,6 +115,8 @@ export default function AboutPageContent() {
 
   return (
     <PageContainer className={RF.pagepad} dir={dir}>
+      <SpaceMotionStyles />
+      <style>{STACK_CSS}</style>
       <Breadcrumbs
         items={[
           { name: pick("Accueil", "Home", "الرئيسية"), path: "/" },
@@ -89,12 +138,13 @@ export default function AboutPageContent() {
         )}
       />
 
-      <section className="mt-14">
-        <div className="qe-stack relative rounded-[1.25rem]">
+      <SpaceReveal variant="diagonal" className="mt-14">
+      <Bend>
+        <div className="pub-stack relative rounded-[1.25rem]">
           <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
             <div className="relative flex items-end gap-4 sm:gap-8">
               <p
-                className={`${RF.h3} ${RF.onPanel} min-w-0 flex-1 font-extrabold sm:text-[1.75rem] sm:leading-[1.3]`}
+                className={`${RF.h3} ${RF.onPanel} min-w-0 flex-1 font-extrabold ![font-family:inherit] ![font-stretch:normal] dark:text-[#eef1ea] sm:text-[1.75rem] sm:leading-[1.3]`}
               >
                 {pick(
                   "Rafi9i est une plateforme d'orientation, de soft skills et de préparation aux concours, pensée pour les lycéens et étudiants du Maroc.",
@@ -102,25 +152,14 @@ export default function AboutPageContent() {
                   "رفيقي منصة للتوجيه الأكاديمي وتطوير المهارات الشخصية والتحضير للمباريات، صُممت لتلاميذ وطلاب المغرب.",
                 )}
               </p>
-              {/* Space fox is h-32 w-32 sm:h-48 sm:w-48; RafiFox takes a
-                  fixed px size, so the wrapper carries the responsive box
-                  and the fox scales into it below sm. */}
-              <span
-                className="pointer-events-none -mb-12 flex h-32 w-32 shrink-0 items-center justify-center self-end sm:-mb-16 sm:h-48 sm:w-48"
-                aria-hidden
-              >
-                <RafiFox
-                  stage="welcome"
-                  mood="encouraging"
-                  size={192}
-                  decorative
-                  className="origin-center scale-[0.6667] sm:scale-100"
-                />
+              <span className="pointer-events-none -mb-12 shrink-0 self-end sm:-mb-16" aria-hidden>
+                <RafiLogo iconOnly size={224} className="hrp-peek h-32 w-32 object-contain sm:h-48 sm:w-48" />
               </span>
             </div>
           </div>
         </div>
-      </section>
+      </Bend>
+      </SpaceReveal>
 
       <div className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
         <article className="border-t-2 border-foreground pt-7">
@@ -129,21 +168,21 @@ export default function AboutPageContent() {
           </h3>
           <ul className="mt-5 space-y-4">
             {isItems.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
+              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-[#333b31] dark:text-[#dde1d8]">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />
                 {item}
               </li>
             ))}
           </ul>
         </article>
-        <article className={`border-t ${RF.hairline} pt-7`}>
+        <article className="border-t border-[#bcc7ae] pt-7 dark:border-[#4f6049]">
           <h3 className={`${RF.h3} text-foreground`}>
             {pick("Ce que Rafi9i n'est pas", "What Rafi9i is not", "ما ليس رفيقي")}
           </h3>
           <ul className="mt-5 space-y-4">
             {isNotItems.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
-                <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={3} aria-hidden />
+              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-[#333b31] dark:text-[#dde1d8]">
+                <X className="mt-0.5 h-4 w-4 shrink-0 text-[#67735e] dark:text-[#a9b59e]" strokeWidth={3} aria-hidden />
                 {item}
               </li>
             ))}
@@ -153,10 +192,10 @@ export default function AboutPageContent() {
 
       <Link
         href={session ? "/assessment/basic" : PRODUCT_ROUTES.register}
-        className={`${RF.btnStd} ${RF.btnInk} mt-12`}
+        className={`${RF.btnStd} ${RF.btnInk} hrp-btn group mt-12`}
       >
         {t("cta.button")}
-        <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+        <ArrowRight className="h-5 w-5 transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px] motion-reduce:transition-none" aria-hidden />
       </Link>
     </PageContainer>
   );

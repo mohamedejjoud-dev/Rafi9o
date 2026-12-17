@@ -22,9 +22,9 @@ export default function LockedPremiumCard({
         <h3 className={`${RF.h3} text-foreground`}>{title}</h3>
         <p className={`${RF.small} mt-2 max-w-2xl text-muted-foreground`}>{teaser}</p>
         <div className="mt-4 space-y-2.5">
-          <div className="h-1.5 w-3/4 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]" />
-          <div className="h-1.5 w-2/3 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]" />
-          <div className="h-1.5 w-1/2 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]" />
+          <div className="h-1.5 w-3/4 rounded-full bg-[#d8ded0] dark:bg-[#2a332d]" />
+          <div className="h-1.5 w-2/3 rounded-full bg-[#d8ded0] dark:bg-[#2a332d]" />
+          <div className="h-1.5 w-1/2 rounded-full bg-[#d8ded0] dark:bg-[#2a332d]" />
         </div>
       </div>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/45">

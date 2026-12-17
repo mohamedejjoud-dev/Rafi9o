@@ -1,7 +1,9 @@
 /**
- * Rafi9i — OFFICIAL FoxGuide (3D Character Interface)
+ * Rafi9i — FoxGuide
  * ----------------------------------------------------
- * The 3D Fox speaking directly to the student with clear dialogue.
+ * Rafi (Space Mascot) speaking directly to the student with clear
+ * dialogue. No extra float wrapper: the fox carries its own mood
+ * motion, exactly like the Space.
  */
 "use client";
 
@@ -64,9 +66,7 @@ export default function FoxGuide({
       role="status"
       aria-live="polite"
     >
-      <div className="rf-float shrink-0">
-        <RafiFox mood={resolvedMood} stage={stage} size={size} decorative />
-      </div>
+      <RafiFox mood={resolvedMood} stage={stage} size={size} decorative />
       <FoxMessage message={message} progress={progress} compact={compact} />
     </div>
   );

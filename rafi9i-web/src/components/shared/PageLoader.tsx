@@ -1,28 +1,47 @@
 "use client";
-import FoxGuide from "@/components/fox/FoxGuide";
+
+/**
+ * Rafi9i — PageLoader (Space DashboardSkeleton shape): layout-shaped
+ * skeleton shown ONLY while real content loads. No visible message
+ * or mascot — the message is the status label, as in the Space.
+ */
 import { useI18n } from "@/lib/i18n";
-/** Skeleton shell shown only while real content is loading. */
+
+function Skel({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`qe-skeleton block ${className}`} />;
+}
+
 export default function PageLoader({ message }: { message?: string }) {
   const { t } = useI18n();
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-10" role="status" aria-live="polite" aria-label={message ?? t("pub.pageLoader.default")}>
-      <div aria-hidden className="space-y-8">
-        <div className="space-y-3 border-t-2 border-foreground pt-8">
-          <div className="qe-skeleton h-4 w-32" />
-          <div className="qe-skeleton h-12 w-3/4" />
-          <div className="qe-skeleton h-4 w-1/2" />
-        </div>
-        <div className="grid gap-8 sm:grid-cols-3">
-          {[0,1,2].map((i)=>(<div key={i} className="space-y-3 border-t border-[var(--qe-hairline)] pt-5">
-            <div className="qe-skeleton h-10 w-16" /><div className="qe-skeleton h-4 w-full" /><div className="qe-skeleton h-4 w-2/3" />
-          </div>))}
-        </div>
-        <div className="space-y-3">
-          {[0,1,2,3].map((i)=>(<div key={i} className="qe-skeleton h-14 w-full" />))}
-        </div>
+    <div
+      role="status"
+      aria-label={message ?? t("pub.pageLoader.default")}
+      className="qe-shell pb-28 pt-12 sm:pt-16"
+    >
+      <Skel className="qe-skel-line w-40" />
+      <Skel className="mt-4 h-12 w-3/5" />
+      <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-b border-[#bcc7ae] pb-3 dark:border-[#4f6049]">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Skel key={i} className="qe-skel-line w-24" />
+        ))}
       </div>
-      <div className="mt-8 flex justify-center">
-        <FoxGuide stage="dashboard" mood="thinking" message={message ?? t("pub.pageLoader.default")} compact />
+      <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="border-t-2 border-[#bcc7ae] pt-5 dark:border-[#4f6049]">
+            <Skel className="qe-skel-line w-32" />
+            <Skel className="mt-4 h-12 w-24" />
+            <Skel className="qe-skel-line mt-3 w-40" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-14 space-y-1 border-t border-[#bcc7ae] pt-4 dark:border-[#4f6049]">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center justify-between py-4">
+            <Skel className="qe-skel-line w-56" />
+            <Skel className="h-8 w-16" />
+          </div>
+        ))}
       </div>
     </div>
   );

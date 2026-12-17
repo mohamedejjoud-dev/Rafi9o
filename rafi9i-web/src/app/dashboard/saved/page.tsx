@@ -6,6 +6,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BookmarkX } from "lucide-react";
 import PageLoader from "@/components/shared/PageLoader";
 import { FieldRow, TextActionLink, pick } from "@/components/dashboard/DashboardUI";
@@ -28,20 +29,19 @@ export default function SavedPage() {
   return (
     <div>
       <h2 className="sr-only">{t("dash.saved")}</h2>
-      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.saved.subtitle")}</p>
 
       {/* Saved fields */}
-      <section className="mt-12" aria-labelledby="saved-fields">
-        <h2 id="saved-fields" className={`${RF.h3} text-foreground`}>
+      <section aria-labelledby="saved-fields">
+        <h2 id="saved-fields" className="sr-only">
           {t("dsh.saved.fields")}
         </h2>
         {savedFields.length === 0 ? (
-          <div className={`mt-6 border-b ${RF.hairline} py-16 text-center`}>
-            <h3 className={`${RF.h3} text-foreground`}>
+          <div className={`border-b ${RF.hairline} py-20 text-center`}>
+            <Image src="/images/rafi9i-mark.png" alt="" width={80} height={80} className="rf-float mx-auto h-20 w-20 object-contain" />
+            <h3 className={`${RF.h3} mt-4 text-foreground`}>
               {pick(locale, "Aucun favori pour l'instant", "No favorites yet", "لا مفضلات بعد")}
             </h3>
             <p className={`${RF.small} mx-auto mt-2 max-w-md text-muted-foreground`}>
-              {t("dsh.saved.noFields")}{" "}
               {pick(
                 locale,
                 "Enregistre les domaines qui t'intéressent depuis ton résultat ou l'onglet Orientation.",
@@ -56,19 +56,13 @@ export default function SavedPage() {
               {t("dash.orientation")}
               <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
             </Link>
-            <div>
-              <TextActionLink className="mt-2" href="/dashboard/orientation">
-                {t("dsh.saved.exploreLink")}
-              </TextActionLink>
-            </div>
           </div>
         ) : (
-          <div className="mt-2">
-            {savedFields.map((f, i) => (
+          <div>
+            {savedFields.map((f) => (
               <FieldRow
                 key={f.id}
                 field={f}
-                index={i}
                 saved
                 removeAction
                 onToggleSave={() => store.toggleSavedField(f.id)}
@@ -111,7 +105,7 @@ export default function SavedPage() {
                 <button
                   type="button"
                   onClick={() => store.toggleSavedResource(r.id)}
-                  className="qe-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#7d8a72] text-muted-foreground hover:border-red-400 hover:text-red-600 dark:border-[#4f6049] dark:hover:border-red-400 dark:hover:text-red-400"
+                  className="qe-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#7d8a72] text-muted-foreground hover:border-red-400 hover:text-red-600 dark:border-[#2a332d] dark:hover:border-red-400"
                   aria-label={t("dsh.res.remove", { title: r.title })}
                 >
                   <BookmarkX className="h-5 w-5" aria-hidden />

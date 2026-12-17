@@ -23,13 +23,15 @@ export interface QuestionCardProps {
 /** Space rf-option row: ruled, lettered, ink selected, others recede. */
 function optionClasses(selected: boolean, recede: boolean): string {
   return [
-    "qe-press flex w-full cursor-pointer items-center gap-4 px-4 py-5 text-start",
-    "transition-[background-color,color,padding,opacity] duration-200",
-    "hover:ps-[1.4rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
+    "flex w-full cursor-pointer items-center gap-4 px-4 py-5 text-start active:scale-[0.99]",
+    "[transition:background-color_.16s_ease,color_.16s_ease,padding_.2s_cubic-bezier(0.23,1,0.32,1),transform_.14s_cubic-bezier(0.23,1,0.32,1),opacity_.25s_ease]",
+    "motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
+    // Space rf-option: indent on hover, fine pointers only, unselected only.
+    selected ? "" : "[@media(hover:hover)_and_(pointer:fine)]:hover:ps-[1.4rem]",
     recede ? "opacity-65" : "",
     selected
-      ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#111613]"
-      : "text-[#414c3d] hover:bg-orange-50 dark:text-[#c9d2c0] dark:hover:bg-[#1d271e]",
+      ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#0e130f]"
+      : "text-[#333b31] hover:bg-orange-50 dark:text-[#dde1d8] dark:hover:bg-[#263126]",
   ].join(" ");
 }
 
@@ -39,8 +41,8 @@ function LetterBadge({ index, selected }: { index: number; selected: boolean }) 
       aria-hidden
       className={`font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-extrabold ${
         selected
-          ? "border-orange-400 text-orange-400 dark:border-[#111613] dark:text-[#111613]"
-          : "border-[#bcc7ae] text-[#5b6654] dark:border-[#45543f] dark:text-[#a9b59e]"
+          ? "border-orange-400 text-orange-400 dark:border-[#0e130f] dark:text-[#0e130f]"
+          : "border-[#7d8a72] text-[#5b6654] dark:border-[#4f6049] dark:text-[#a9b59e]"
       }`}
     >
       {String.fromCharCode(65 + index)}
@@ -67,7 +69,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
           <div className="relative pt-8">
             <span
               aria-hidden
-              className="absolute -top-1.5 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-[#111613] text-base font-extrabold text-orange-400 transition-[left,opacity] duration-200 dark:bg-orange-500 dark:text-[#111613]"
+              className="absolute -top-[0.4rem] flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-[#111613] text-base font-extrabold text-orange-400 [transition:left_.2s_cubic-bezier(0.23,1,0.32,1),opacity_.18s_ease] motion-reduce:transition-none dark:bg-orange-500 dark:text-[#1d271e]"
               style={{
                 left: `calc((100% - 2.1rem) * ${max > min ? (shown - min) / (max - min) : 0} + 1.05rem)`,
                 opacity: current !== undefined ? 1 : 0.35,
@@ -88,16 +90,19 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
                 "[&::-webkit-slider-runnable-track]:h-[0.4rem] [&::-webkit-slider-runnable-track]:rounded-full",
                 "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(90deg,#e85a17_var(--fill,0%),rgb(125_138_114/0.35)_var(--fill,0%))]",
+                "dark:[&::-webkit-slider-runnable-track]:bg-[linear-gradient(90deg,#f2762e_var(--fill,0%),rgb(100_117_90/0.35)_var(--fill,0%))]",
                 "[&::-webkit-slider-thumb]:h-[1.9rem] [&::-webkit-slider-thumb]:w-[1.9rem] [&::-webkit-slider-thumb]:appearance-none",
                 "[&::-webkit-slider-thumb]:-mt-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px]",
                 "[&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#111613]",
                 "[&::-webkit-slider-thumb]:shadow-[0_14px_34px_-16px_rgb(17_22_19/0.45)]",
                 "dark:[&::-webkit-slider-thumb]:border-[#18201a] dark:[&::-webkit-slider-thumb]:bg-orange-400",
-                "[&::-moz-range-track]:h-[0.4rem] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[rgb(125_138_114/0.35)]",
-                "[&::-moz-range-progress]:h-[0.4rem] [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-orange-500",
+                "[&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-[160ms] active:[&::-webkit-slider-thumb]:scale-110 motion-reduce:[&::-webkit-slider-thumb]:transition-none",
+                "[&::-moz-range-track]:h-[0.4rem] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[rgb(125_138_114/0.35)] dark:[&::-moz-range-track]:bg-[rgb(100_117_90/0.35)]",
+                "[&::-moz-range-progress]:h-[0.4rem] [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-orange-500 dark:[&::-moz-range-progress]:bg-orange-400",
                 "[&::-moz-range-thumb]:h-[1.6rem] [&::-moz-range-thumb]:w-[1.6rem] [&::-moz-range-thumb]:rounded-full",
                 "[&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#111613]",
                 "dark:[&::-moz-range-thumb]:border-[#18201a] dark:[&::-moz-range-thumb]:bg-orange-400",
+                "[&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:duration-[160ms] active:[&::-moz-range-thumb]:scale-110 motion-reduce:[&::-moz-range-thumb]:transition-none",
               ].join(" ")}
               style={{ "--fill": `${fill}%` } as CSSProperties}
             />
@@ -114,7 +119,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
                 className={`qe-press flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-base font-extrabold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
                   current === n
                     ? "qe-mood-happy bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300"
-                    : "text-[#5b6654] hover:bg-orange-50 hover:text-orange-600 dark:text-[#a9b59e] dark:hover:bg-[#1d271e] dark:hover:text-orange-300"
+                    : "text-[#5b6654] hover:bg-orange-50 hover:text-orange-600 dark:text-[#a9b59e] dark:hover:bg-[#263126]"
                 }`}
               >
                 {n}
@@ -152,7 +157,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
       <ul
         role={type === "multi" ? "group" : "radiogroup"}
         aria-labelledby={`q-${question.id}`}
-        className="border-t border-[var(--qe-hairline)]"
+        className="border-t border-[#bcc7ae] dark:border-[#4f6049]"
       >
         {question.options?.map((opt, oi) => {
           const selected =
@@ -161,7 +166,7 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
           return (
             <li
               key={opt.value}
-              className="qe-rise border-b border-[var(--qe-hairline)]"
+              className="qe-rise border-b border-[#bcc7ae] dark:border-[#4f6049]"
               style={{ "--d": `${oi * 0.04}s` } as CSSProperties}
             >
               <button
@@ -205,15 +210,6 @@ export default function QuestionCard({ question, value, error, onChange }: Quest
             "choix — moins tu hésites, plus ton profil est net.",
             "choices — fewer, sharper picks make a clearer profile.",
             "اختيارات — كلما قلّ التردد، اتضح ملفك.",
-          )}
-          {atMax && (
-            <span className="mt-1 block text-xs font-semibold text-amber-700 dark:text-amber-400">
-              {pick(
-                "Maximum atteint — désélectionne pour changer.",
-                "Maximum reached — uncheck to change.",
-                "تم الوصول إلى الحد الأقصى — قم بإلغاء التحديد للتغيير.",
-              )}
-            </span>
           )}
         </p>
       )}

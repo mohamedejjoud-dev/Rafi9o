@@ -28,12 +28,12 @@ export default function Peel({
   const stage = value < 34 ? 0 : value < 72 ? 1 : 2;
   const clips = [peel1, peel2, 0];
   const styles = [
-    { cls: "bg-orange-500 text-[#111613]", chipCls: "border-[#111613]/30" },
+    { cls: "bg-orange-500 text-[#0b0f0d] dark:text-[#0e130f]", chipCls: "border-[rgb(11_15_13/0.3)]" },
     {
-      cls: "bg-white text-[#111613] dark:bg-[#263126] dark:text-[#f5f6f3]",
-      chipCls: "border-[#bcc7ae] dark:border-[#45543f]",
+      cls: "bg-white text-[#111613] dark:bg-[#263126] dark:text-[#eef1ea]",
+      chipCls: "border-[#7d8a72] dark:border-[#4f6049]",
     },
-    { cls: "bg-[#111613] text-[#f5f6f3] dark:bg-[#1d271e]", chipCls: "border-[#f5f6f3]/30" },
+    { cls: "bg-[#111613] text-[#f5f6f3] dark:bg-[#1d271e] dark:text-[#eef1ea]", chipCls: "border-[rgb(245_246_243/0.3)] dark:border-[rgb(238_241_234/0.3)]" },
   ];
   const edge = value < 50 ? peel1 : peel2;
   return (
@@ -41,7 +41,7 @@ export default function Peel({
       <div className="qe-stack relative rounded-[1.25rem]">
         <div
           dir="ltr"
-          className={`relative h-[21rem] overflow-hidden rounded-[1.25rem] border ${RF.hairline} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-orange-600 sm:h-80`}
+          className="relative h-[21rem] overflow-hidden rounded-[1.25rem] border border-[#bcc7ae] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-orange-600 dark:border-[#4f6049] sm:h-80"
         >
           {[2, 1, 0].map((i) => {
             const sheet = sheets[i]!;
@@ -55,7 +55,7 @@ export default function Peel({
                 aria-hidden={stage !== i}
               >
                 <div className="flex h-full flex-col justify-center p-7 text-start sm:p-10">
-                  <h3 className={`${RF.h2} font-extrabold ${i === 0 ? "!text-[#111613]" : i === 2 ? "!text-[#f5f6f3]" : ""}`}>
+                  <h3 className={`${RF.h2} font-extrabold ${i === 0 ? "!text-[#0b0f0d] dark:!text-[#0e130f]" : i === 2 ? "!text-[#f5f6f3] dark:!text-[#eef1ea]" : ""}`}>
                     {sheet.title}
                   </h3>
                   <p className={`${RF.body} mt-4 max-w-xl font-medium`}>{sheet.body}</p>
@@ -78,8 +78,8 @@ export default function Peel({
             style={{ left: `${edge}%` }}
             aria-hidden
           >
-            <span className="absolute left-1/2 top-1/2 flex h-[2.6rem] w-[2.6rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-orange-500 shadow-lg">
-              <ChevronsLeftRight className="h-5 w-5 text-[#111613]" aria-hidden />
+            <span className="absolute left-1/2 top-1/2 flex h-[2.6rem] w-[2.6rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-orange-500 shadow-[var(--rf-shadow-float)]">
+              <ChevronsLeftRight className="h-5 w-5 text-[#0b0f0d] dark:text-[#0e130f]" aria-hidden />
             </span>
           </span>
           <input
@@ -102,14 +102,14 @@ export default function Peel({
             className={`text-xs font-extrabold transition-colors duration-200 sm:text-sm ${
               stage === i
                 ? "text-orange-700 dark:text-orange-300"
-                : "text-muted-foreground opacity-70"
+                : "text-[#67735e] dark:text-[#8b9780]"
             }`}
           >
             {sheet.title}
           </span>
         ))}
       </div>
-      <p className="mt-2 text-xs font-semibold text-muted-foreground">{hint}</p>
+      <p className="mt-2 text-xs font-semibold text-[#5b6654] dark:text-[#a9b59e]">{hint}</p>
     </div>
   );
 }

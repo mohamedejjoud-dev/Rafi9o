@@ -7,6 +7,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import CountUp from "@/components/motion/CountUp";
 import { ArrowRight, Check, CircleDashed } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
@@ -54,7 +56,7 @@ export default function RoadmapPage() {
 
   if (error) {
     return (
-      <div className="py-6">
+      <div className="mt-10">
         <ErrorState description={t(error)} onRetry={() => window.location.reload()} />
       </div>
     );
@@ -68,11 +70,11 @@ export default function RoadmapPage() {
   return (
     <div>
       <h2 className="sr-only">{t("dsh.road.title")}</h2>
-      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.road.subtitle")}</p>
 
       {steps.length === 0 ? (
-        <div className={`mt-12 border-b ${RF.hairline} py-20 text-center`}>
-          <h2 className={`${RF.h3} text-foreground`}>{t("dsh.road.empty.title")}</h2>
+        <div className={`mt-10 border-b ${RF.hairline} py-20 text-center`}>
+          <Image src="/images/rafi9i-mark.png" alt="" width={80} height={80} className="rf-float mx-auto h-20 w-20 object-contain" />
+          <h2 className={`${RF.h3} mt-4 text-foreground`}>{t("dsh.road.empty.title")}</h2>
           <p className={`${RF.small} mx-auto mt-2 max-w-md text-muted-foreground`}>
             {t("dsh.road.empty.body")}
           </p>
@@ -84,20 +86,17 @@ export default function RoadmapPage() {
       ) : (
         <>
           {/* Overall progress */}
-          <div className="mt-12">
-            <div className="flex items-baseline justify-between text-sm font-extrabold text-muted-foreground">
-              <span>{t("dsh.road.overall")}</span>
+          <div className="mt-10">
+            <div className="flex items-baseline justify-between text-sm font-extrabold text-[#414c3d] dark:text-[#c9d2c0]">
+              <span>{t("dsh.home.stageProgress")}</span>
               <span className={`${RF.numMd} text-orange-600 dark:text-orange-400`}>
-                {done.length}/{steps.length} · {pct}%
+                {done.length}/{steps.length} · <CountUp value={`${pct}%`} />
               </span>
             </div>
             <RateBar value={pct} label={t("dsh.road.overall")} />
-            <p className={`${RF.small} mt-3 max-w-2xl text-muted-foreground`}>
-              {t("dsh.road.milestonesText", { done: done.length, total: steps.length })}
-            </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-4">
             <RoadmapTasks steps={steps} onToggle={toggle} />
           </div>
 

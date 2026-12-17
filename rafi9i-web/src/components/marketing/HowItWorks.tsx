@@ -55,15 +55,13 @@ export default function HowItWorks() {
             {t("home.how.title")}
           </h2>
           <div className="mt-8 flex items-center gap-5">
-            <span key={litStep} className="qe-mood-happy shrink-0" aria-hidden>
-              <RafiLogo iconOnly size={80} />
-            </span>
+            <RafiLogo key={litStep} iconOnly size={80} mood="happy" />
             <div className="min-w-0 flex-1">
               <p className="qe-numeral text-sm text-orange-400" aria-hidden>
                 0{litStep + 1} <span className={RF.onPanelMuted}>/ 03</span>
               </p>
               <div
-                className="mt-3 h-1.5 max-w-56 overflow-hidden rounded-full bg-white/15"
+                className="qe-progress mt-3 h-1.5 max-w-56 rounded-full bg-[rgb(245_246_243/0.15)] dark:bg-[rgb(238_241_234/0.15)]"
                 role="progressbar"
                 aria-valuenow={litStep + 1}
                 aria-valuemin={1}
@@ -71,7 +69,7 @@ export default function HowItWorks() {
                 aria-label={t("home.how.title")}
               >
                 <div
-                  className="h-full rounded-full bg-orange-500 transition-[width] duration-500"
+                  className="qe-progress-fill"
                   style={{ width: `${((litStep + 1) / 3) * 100}%` }}
                 />
               </div>
@@ -87,15 +85,15 @@ export default function HowItWorks() {
                 stepRefs.current[i] = el;
               }}
               data-lit={litStep === i}
-              className={`flex min-h-[52vh] flex-col justify-center border-t border-white/[0.12] py-12 transition-opacity duration-500 first:border-t-0 motion-reduce:opacity-100 lg:min-h-[68vh] lg:first:border-t ${
+              className={`flex min-h-[52vh] flex-col justify-center border-t border-[rgb(245_246_243/0.12)] py-12 transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.23,1,0.32,1)] dark:border-[rgb(238_241_234/0.12)] first:border-t-0 motion-reduce:opacity-100 lg:min-h-[68vh] lg:first:border-t ${
                 litStep === i ? "opacity-100" : "opacity-[0.62]"
               }`}
             >
               <span
-                className={`qe-numeral inline-flex h-16 w-16 items-center justify-center rounded-full text-3xl ring-1 transition-all duration-300 ${
+                className={`qe-numeral inline-flex h-16 w-16 items-center justify-center rounded-full text-3xl ring-1 transition-[background-color,color,transform] duration-[350ms] ease-[cubic-bezier(0.34,1.25,0.64,1)] ${
                   litStep === i
-                    ? "scale-110 bg-orange-500 text-[#111613] ring-orange-500"
-                    : "text-orange-400 ring-white/25"
+                    ? "scale-[1.14] bg-orange-500 text-[#0b0f0d] ring-orange-500 dark:text-[#0e130f]"
+                    : "text-orange-400 ring-[rgb(245_246_243/0.25)] dark:ring-[rgb(238_241_234/0.25)]"
                 }`}
                 aria-hidden
               >

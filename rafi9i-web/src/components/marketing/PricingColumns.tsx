@@ -10,6 +10,20 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { RF } from "@/components/design/space";
 
+const STACK_CSS = `
+.pub-stack{position:relative;isolation:isolate}
+.pub-stack::before,.pub-stack::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.25,.64,1)}
+.pub-stack::before{background:#e85a17;transform:rotate(1.15deg) translate(6px,7px)}
+.pub-stack::after{background:#d8ded0;transform:rotate(-.8deg) translate(-5px,9px)}
+.dark .pub-stack::after{background:#263126}
+@media(hover:hover) and (pointer:fine){.pub-stack:hover::before{transform:rotate(.35deg) translate(3px,4px)}.pub-stack:hover::after{transform:rotate(-.25deg) translate(-2px,5px)}}
+@media(max-width:40rem){.pub-stack::before{transform:rotate(.7deg) translate(4px,5px)}.pub-stack::after{transform:rotate(-.5deg) translate(-3px,6px)}}
+.pub-bend{transform:perspective(1100px) rotateX(var(--bx,0deg)) rotateY(var(--by,0deg));transition:transform .45s cubic-bezier(.34,1.25,.64,1);transform-style:preserve-3d;will-change:transform}
+.pub-bend[data-bending="true"]{transition:transform .12s ease-out}
+@media(prefers-reduced-motion:reduce){.pub-stack::before,.pub-stack::after,.pub-bend{transition:none!important}}
+`;
+
+
 export interface PricingColumnData {
   name: string;
   price: string;
@@ -48,6 +62,7 @@ export default function PricingColumns({
 }: { free: PricingColumnData; premium: PricingColumnData }) {
   return (
     <div className="qe-spot grid items-stretch gap-12 md:grid-cols-2">
+      <style>{STACK_CSS}</style>
       <article className="flex flex-col border-t-2 border-foreground pt-8 sm:pt-11 lg:pt-[3.25rem]">
         <div className="flex min-h-7 items-center justify-between gap-3">
           <h3 className="text-base font-extrabold text-foreground">{free.name}</h3>
@@ -65,12 +80,12 @@ export default function PricingColumns({
         </div>
       </article>
 
-      <div className="qe-stack relative flex rounded-[1.25rem]">
-        <article className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative flex w-full flex-col`}>
+      <div className="pub-stack relative flex rounded-[1.25rem]">
+        <article className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative flex w-full flex-col dark:text-[#eef1ea]`}>
           <div className="flex min-h-7 items-center justify-between gap-3">
             <h3 className="text-base font-extrabold !text-orange-400">{premium.name}</h3>
             {premium.recommendedLabel && (
-              <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-[#111613]">
+              <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-[#0b0f0d] dark:text-[#0e130f]">
                 {premium.recommendedLabel}
               </span>
             )}
@@ -82,9 +97,9 @@ export default function PricingColumns({
           <p className={`${RF.small} ${RF.onPanelDim} mt-3 max-w-sm`}>{premium.description}</p>
           <FeatureList features={premium.features} dark />
           <div className="mt-9">
-            <Link href={premium.cta.href} className={`${RF.btnStd} ${RF.btnOrange} hrp-btn w-full sm:w-auto`}>
+            <Link href={premium.cta.href} className={`${RF.btnStd} ${RF.btnOrange} hrp-btn group w-full text-[#0b0f0d] dark:text-[#0e130f] sm:w-auto`}>
               {premium.cta.label}
-              {premium.cta.arrow && <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />}
+              {premium.cta.arrow && <ArrowRight className="h-4 w-4 transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px] motion-reduce:transition-none" aria-hidden />}
             </Link>
             {premium.note && (
               <p className="mt-3 text-xs font-extrabold text-orange-300">{premium.note}</p>

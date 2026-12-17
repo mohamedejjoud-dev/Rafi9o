@@ -1,7 +1,11 @@
 /**
- * Rafi9i — SectionHeading
- * Orange eyebrow + confident ink heading + optional short description.
+ * Rafi9i — SectionHeading (Space SectionHeading, App.tsx):
+ * rf-h2 across 7 of 12 columns, rf-lead description across the
+ * other 5, baseline-aligned. No eyebrow, no rule — the type scale
+ * carries the hierarchy. `eyebrow`/`align` are accepted for
+ * call-site compatibility and not rendered, as in the Space.
  */
+import { RF } from "@/components/design/space";
 
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -11,42 +15,34 @@ interface SectionHeadingProps {
   as?: "h1" | "h2";
   /** Id on the heading, for `aria-labelledby` on the parent section. */
   id?: string;
-  /** "dark" when the section sits on a dark band. */
+  /** "dark" when the section sits on an ink band. */
   tone?: "light" | "dark";
   className?: string;
 }
 
 export default function SectionHeading({
-  eyebrow,
   title,
   description,
-  align = "left",
   as: Tag = "h2",
   id,
   tone = "light",
   className = "",
 }: SectionHeadingProps) {
-  const alignment = align === "center" ? "items-center text-center" : "items-start text-start";
   const dark = tone === "dark";
   return (
-    <div className={`flex flex-col gap-3 border-t border-[var(--qe-hairline)] pt-8 ${alignment} ${className}`}>
-      {eyebrow && (
-        <span className={`text-xs font-bold uppercase tracking-[0.14em] ${dark ? "text-orange-400" : "text-orange-700 dark:text-orange-300"}`}>
-          {eyebrow}
-        </span>
-      )}
+    <div className={`grid items-end gap-5 lg:grid-cols-12 lg:gap-12 ${className}`}>
       <Tag
         id={id}
-        className={`max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1] ${
-          dark ? "text-white" : "text-foreground"
+        className={`${Tag === "h1" ? RF.h1 : RF.h2} lg:col-span-7 ${
+          dark ? RF.onPanelHeading : "text-foreground"
         }`}
       >
         {title}
       </Tag>
       {description && (
         <p
-          className={`max-w-2xl text-base leading-relaxed sm:text-lg ${align === "center" ? "mx-auto" : ""} ${
-            dark ? "text-stone-300" : "text-muted-foreground"
+          className={`${RF.lead} max-w-xl lg:col-span-5 lg:pb-1 ${
+            dark ? "text-[#c3cabd]" : "text-[#414c3d] dark:text-[#c9d2c0]"
           }`}
         >
           {description}

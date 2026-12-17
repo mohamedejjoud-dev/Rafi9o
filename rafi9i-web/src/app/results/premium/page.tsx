@@ -8,12 +8,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, Compass, Map, Sprout, TrendingUp } from "lucide-react";
+import { ArrowRight, TrendingUp } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoBadge from "@/components/shared/DemoBadge";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import FieldMatchCard from "@/components/results/FieldMatchCard";
+import FieldMatchCard, { AnimatedNumber, RateBar } from "@/components/results/FieldMatchCard";
 import SoftSkillCard from "@/components/results/SoftSkillCard";
 import StrengthsBadges from "@/components/results/StrengthsBadges";
 import ResourceList from "@/components/resources/ResourceList";
@@ -150,7 +150,7 @@ export default function PremiumResultPage() {
   const textAction =
     "group inline-flex min-h-11 items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300";
   const tabTrigger =
-    "h-auto flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 py-3 text-sm font-extrabold text-[#5b6654] shadow-none data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:text-[#a9b59e] dark:data-[state=active]:border-orange-500 dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-foreground";
+    "h-auto flex-none cursor-pointer rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-3 pt-0 text-sm font-extrabold text-[#5b6654] shadow-none transition-colors duration-200 hover:text-orange-700 data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:text-[#a9b59e] dark:hover:text-orange-300 dark:data-[state=active]:border-orange-500 dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-foreground sm:text-base";
 
   return (
     <main>
@@ -175,7 +175,7 @@ export default function PremiumResultPage() {
               )}
               {`, ${session.user.name.split(" ")[0]}`}
             </h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-[#414c3d] dark:text-[#c9d2c0]">
               {pick(
                 "Classés par affinité, à partir de tes réponses. Des pistes pour explorer, pas des verdicts.",
                 "Ranked by affinity, from your answers. Paths to explore, not verdicts.",
@@ -195,15 +195,15 @@ export default function PremiumResultPage() {
         )}
 
         {/* Profile summary + strengths — ruled block */}
-        <section className={`mt-14 border-t ${RF.hairline} pt-10`}>
+        <section className={`mt-14 border-t border-[#bcc7ae] dark:border-[#4f6049] pt-10`}>
           <h2 className={`${RF.h3} text-foreground`}>
             {primary ? primary.name : t("asm.prem.yourOrientation")}
           </h2>
-          <p className={`${RF.body} mt-3 max-w-3xl text-muted-foreground`}>
+          <p className={`${RF.body} mt-3 max-w-3xl text-[#414c3d] dark:text-[#c9d2c0]`}>
             {orientation.profileSummary}
           </p>
-          <h3 className="mt-8 text-sm font-extrabold text-[#4c8067] dark:text-[#77a58b]">
-            {t("asm.prem.strengths")}
+          <h3 className="mt-8 text-sm font-extrabold text-[#3e4a41] dark:text-[#93b29b]">
+            {pick("Tes atouts", "Your strengths", "نقاط قوتك")}
           </h3>
           <div className="mt-3">
             <StrengthsBadges strengths={orientation.strengths} />
@@ -213,13 +213,13 @@ export default function PremiumResultPage() {
         {/* ------------------------- 4 sections ------------------------- */}
         <Tabs defaultValue="orientation" className="mt-16 w-full">
           <TabsList
-            className={`flex h-auto w-full flex-wrap justify-start gap-x-8 gap-y-1 rounded-none border-b ${RF.hairline} bg-transparent p-0 text-muted-foreground`}
+            className="flex h-auto w-full flex-wrap justify-start gap-x-8 gap-y-1 rounded-none border-b border-[#bcc7ae] bg-transparent p-0 dark:border-[#4f6049]"
             aria-label={t("asm.prem.tabsLabel")}
           >
-            <TabsTrigger value="orientation" className={tabTrigger}><Compass className="h-4 w-4" aria-hidden />{t("asm.prem.tab.orientation")}</TabsTrigger>
-            <TabsTrigger value="soft-skills" className={tabTrigger}><Sprout className="h-4 w-4" aria-hidden />{t("asm.prem.tab.softSkills")}</TabsTrigger>
-            <TabsTrigger value="resources" className={tabTrigger}><BookOpen className="h-4 w-4" aria-hidden />{t("asm.prem.tab.resources")}</TabsTrigger>
-            <TabsTrigger value="roadmap" className={tabTrigger}><Map className="h-4 w-4" aria-hidden />{t("asm.prem.tab.roadmap")}</TabsTrigger>
+            <TabsTrigger value="orientation" className={tabTrigger}>{t("asm.prem.tab.orientation")}</TabsTrigger>
+            <TabsTrigger value="soft-skills" className={tabTrigger}>{t("asm.prem.tab.softSkills")}</TabsTrigger>
+            <TabsTrigger value="resources" className={tabTrigger}>{t("asm.prem.tab.resources")}</TabsTrigger>
+            <TabsTrigger value="roadmap" className={tabTrigger}>{t("asm.prem.tab.roadmap")}</TabsTrigger>
           </TabsList>
 
           {/* 1 — Orientation */}
@@ -264,10 +264,11 @@ export default function PremiumResultPage() {
               description={t("asm.prem.softIntro")}
             />
             <div className="mt-12 grid gap-x-12 lg:grid-cols-3">
-              {orientation.softSkillPriorities.map((skill) => (
+              {orientation.softSkillPriorities.map((skill, i) => (
                 <SoftSkillCard
                   key={skill.id}
                   skill={skill}
+                  index={i}
                   completed={store.completedSoftSkillActions.includes(skill.id)}
                   onToggleComplete={() => store.toggleSoftSkillAction(skill.id)}
                 />
@@ -286,7 +287,7 @@ export default function PremiumResultPage() {
             )}
             <div className="flex items-center justify-between">
               <h2 className={`${RF.h3} text-foreground`}>{t("asm.prem.resourcesTitle")}</h2>
-              <span className="text-xs font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-[#5b6654] dark:text-[#a9b59e]">
                 {t("asm.prem.resourcesDone", { done: resourcesDone, total: orientation.resources.length })}
               </span>
             </div>
@@ -300,30 +301,24 @@ export default function PremiumResultPage() {
 
           {/* 4 — Roadmap */}
           <TabsContent value="roadmap" className="mt-12 space-y-8">
-            <div className={`border-t ${RF.hairline} pt-8`}>
+            <div className={`border-t border-[#bcc7ae] dark:border-[#4f6049] pt-8`}>
               <div className="flex items-baseline justify-between gap-4">
                 <h2 className={`${RF.h3} flex items-center gap-2 text-foreground`}>
                   <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden />
                   {t("asm.prem.roadmapProgress")}
                 </h2>
                 <span className={`font-display ${RF.numMd} font-extrabold text-orange-600 dark:text-orange-400`}>
-                  {Math.round((roadmapDone / Math.max(1, orientation.roadmap.length)) * 100)}%
+                  <AnimatedNumber
+                    value={Math.round((roadmapDone / Math.max(1, orientation.roadmap.length)) * 100)}
+                    suffix="%"
+                  />
                 </span>
               </div>
-              <div
-                className="qe-progress mt-3 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#263126]"
-                role="progressbar"
-                aria-valuenow={Math.round((roadmapDone / Math.max(1, orientation.roadmap.length)) * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={t("asm.prem.roadmapProgress")}
-              >
-                <div
-                  className="qe-progress-fill"
-                  style={{ width: `${(roadmapDone / Math.max(1, orientation.roadmap.length)) * 100}%` }}
-                />
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
+              <RateBar
+                value={(roadmapDone / Math.max(1, orientation.roadmap.length)) * 100}
+                label={t("asm.prem.roadmapProgress")}
+              />
+              <p className="mt-3 text-sm text-[#414c3d] dark:text-[#c9d2c0]">
                 {t(roadmapDone > 1 ? "asm.prem.milestones.other" : "asm.prem.milestones.one", {
                   done: roadmapDone,
                   total: orientation.roadmap.length,
@@ -336,7 +331,7 @@ export default function PremiumResultPage() {
 
         {/* Space bottom actions */}
         <div
-          className={`mt-14 flex flex-col items-start gap-3 border-t ${RF.hairline} pt-10 sm:flex-row sm:items-center sm:gap-7`}
+          className={`mt-14 flex flex-col items-start gap-3 border-t border-[#bcc7ae] dark:border-[#4f6049] pt-10 sm:flex-row sm:items-center sm:gap-7`}
         >
           <Link href="/dashboard/roadmap" className={`${RF.btnStd} ${RF.btnInk}`}>
             {pick("Voir ma roadmap", "See my roadmap", "عرض خريطة طريقي")}

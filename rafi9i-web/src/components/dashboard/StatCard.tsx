@@ -27,14 +27,14 @@ export default function StatCard({
       className="qe-rise border-t-2 border-foreground pt-5"
       style={{ "--d": `${index * 0.05}s` } as CSSProperties}
     >
-      <p className="flex items-center gap-2 text-sm font-extrabold text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm font-extrabold text-[#414c3d] dark:text-[#c9d2c0]">
         <Icon className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden />
         {label}
       </p>
       <p className={`${RF.numLg} mt-2 text-foreground`}>
         <CountUp value={value} />
       </p>
-      {hint && <p className="mt-2 text-xs font-semibold text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-2 text-xs font-semibold text-[#5b6654] dark:text-[#a9b59e]">{hint}</p>}
     </article>
   );
 }

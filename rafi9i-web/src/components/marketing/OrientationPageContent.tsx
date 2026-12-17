@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -14,10 +14,55 @@ import { useI18n } from "@/lib/i18n";
 import { getFieldsCatalog } from "@/lib/mocks";
 import { useAssessmentStore } from "@/lib/assessment-store";
 import { useSession } from "@/lib/auth-client";
+import { SpaceMotionStyles } from "@/components/marketing/space-motion";
+
+const HAIRLINE = "border-[#bcc7ae] dark:border-[#4f6049]";
+const SLATE600 = "text-[#414c3d] dark:text-[#c9d2c0]";
+const SLATE500 = "text-[#5b6654] dark:text-[#a9b59e]";
+
+const LOCAL_CSS = `
+.pub-reveal{opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.23,1,.32,1),transform .5s cubic-bezier(.23,1,.32,1);transition-delay:var(--d,0s)}
+.pub-reveal.pub-in{opacity:1;transform:translateY(0)}
+.pub-reveal-sweep{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .65s cubic-bezier(.23,1,.32,1),clip-path .72s cubic-bezier(.23,1,.32,1);transition-delay:var(--d,0s);clip-path:inset(-2% 102% -2% -2%)}
+[dir="rtl"] .pub-reveal-sweep{clip-path:inset(-2% -2% -2% 102%)}
+.pub-reveal-sweep.pub-in{opacity:1;transform:translateY(0);clip-path:inset(-2% -2% -2% -2%)}
+.pub-press{transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .18s ease,background-color .18s ease,color .18s ease}
+.pub-press:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){.pub-reveal,.pub-reveal-sweep{opacity:1;transform:none;clip-path:none;transition:opacity .18s ease}.pub-press:active{transform:none}}
+`;
+
+/** Space Reveal (rise / sweep), observed wrapper stays unclipped. */
+function Reveal({ children, delay = 0, variant = "rise" }: { children: ReactNode; delay?: number; variant?: "rise" | "sweep" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(true); return; }
+    const io = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.1, rootMargin: "0px 0px -6% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref}>
+      <div className={`${variant === "rise" ? "pub-reveal" : "pub-reveal-sweep"} ${shown ? "pub-in" : ""} h-full`} style={{ "--d": `${delay}s` } as CSSProperties}>{children}</div>
+    </div>
+  );
+}
+
+/** Space RateBar: fill grows from 0 on mount. */
+function RateBar({ value }: { value: number }) {
+  const [width, setWidth] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? value : 0));
+  useEffect(() => { const raf = requestAnimationFrame(() => setWidth(value)); return () => cancelAnimationFrame(raf); }, [value]);
+  return (
+    <div className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="qe-progress-fill" style={{ width: `${Math.min(100, Math.max(0, width))}%` }} />
+    </div>
+  );
+}
 
 /** Animated counter, space AnimatedNumber (650ms ease-out-expo). */
 function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? value : 0));
   const fromRef = useRef(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -186,6 +231,8 @@ export default function OrientationPageContent() {
 
   return (
     <PageContainer className={RF.pagepad} dir={dir}>
+      <SpaceMotionStyles />
+      <style>{LOCAL_CSS}</style>
       <Breadcrumbs
         items={[
           { name: pick("Accueil", "Home", "الرئيسية"), path: "/" },
@@ -208,15 +255,18 @@ export default function OrientationPageContent() {
       />
 
       <div className="mt-14 grid gap-x-12 sm:grid-cols-2">
-        {items.map((it) => (
-          <article key={it.title} className={`${RF.row} h-full border-t ${RF.hairline}`}>
-            <h3 className={`${RF.h3} text-foreground`}>{it.title}</h3>
-            <p className={`${RF.body} mt-2 max-w-sm text-muted-foreground`}>{it.text}</p>
-          </article>
+        {items.map((it, i) => (
+          <Reveal key={it.title} variant="sweep" delay={i * 0.07}>
+            <article className={`${RF.row} h-full border-t ${HAIRLINE}`}>
+              <h3 className={`${RF.h3} text-foreground`}>{it.title}</h3>
+              <p className={`${RF.body} mt-2 max-w-sm ${SLATE600}`}>{it.text}</p>
+            </article>
+          </Reveal>
         ))}
       </div>
 
       <section className="mt-16">
+        <Reveal>
         <SectionTitle
           title={pick(
             "Les domaines que Rafi explore avec toi",
@@ -224,7 +274,8 @@ export default function OrientationPageContent() {
             "المجالات التي يستكشفها رافي معك",
           )}
         />
-        <p className="mt-4 text-sm font-semibold text-muted-foreground">
+        </Reveal>
+        <p className={`mt-4 text-sm font-semibold ${SLATE500}`}>
           {pick(
             "Survole ou touche un domaine : il s'éclaire, les autres s'effacent.",
             "Hover or tap a field: it lights up, the rest recede.",
@@ -232,7 +283,7 @@ export default function OrientationPageContent() {
           )}
         </p>
         <div
-          className={`qe-spot mt-8 border-t ${RF.hairline}`}
+          className={`qe-spot mt-8 border-t ${HAIRLINE}`}
           data-focus={litField ?? undefined}
         >
           {fields.map((f, i) => {
@@ -243,7 +294,7 @@ export default function OrientationPageContent() {
                 key={f.id}
                 data-lit={lit}
                 onMouseEnter={() => setLitField(f.id)}
-                className={`border-b ${RF.hairline}`}
+                className={`border-b ${HAIRLINE}`}
               >
                 <div className="flex items-center gap-4 py-5 sm:gap-6">
                   <button
@@ -261,7 +312,7 @@ export default function OrientationPageContent() {
                     </span>
                     <span
                       className={`min-w-0 flex-1 font-extrabold leading-tight text-foreground transition-[font-size] duration-300 ${
-                        lit ? RF.h2 : "text-xl sm:text-2xl"
+                        lit ? `${RF.h2} ![font-family:inherit] ![font-stretch:normal]` : "text-xl sm:text-2xl"
                       }`}
                     >
                       {f.name}
@@ -279,40 +330,22 @@ export default function OrientationPageContent() {
                     aria-pressed={saved}
                     aria-label={`${pick("Enregistrer", "Save", "حفظ")} ${f.name}`}
                     onClick={() => toggleSavedField(f.id)}
-                    className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-transform active:scale-95 ${
+                    className={`pub-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border ${
                       saved
                         ? "border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-300"
-                        : `border-[var(--qe-hairline)] text-muted-foreground hover:border-orange-400 hover:text-orange-600 dark:hover:text-orange-300`
+                        : `border-[#7d8a72] ${SLATE500} hover:border-orange-400 hover:text-orange-600 dark:border-[#4f6049] dark:hover:text-orange-300`
                     }`}
                   >
-                    <Bookmark className="h-5 w-5" fill={saved ? "currentColor" : "none"} aria-hidden />
+                    <span key={String(saved)} className={saved ? "hrp-saved-pulse flex rounded-full" : "flex"}>
+                      <Bookmark className="h-5 w-5" fill={saved ? "currentColor" : "none"} aria-hidden />
+                    </span>
                   </button>
                 </div>
-                <div
-                  className="grid transition-[grid-template-rows] duration-[340ms]"
-                  style={{ gridTemplateRows: lit ? "1fr" : "0fr" }}
-                >
-                  <div className="min-h-0 overflow-hidden">
-                    <div
-                      className={`pb-7 ps-12 pe-2 transition-[opacity,transform] duration-300 sm:ps-14 ${
-                        lit ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
-                      }`}
-                    >
-                      <div className="max-w-2xl">
-                        <div
-                          className="qe-progress mt-2.5 h-1.5 rounded-full bg-[var(--qe-hairline)]"
-                          role="progressbar"
-                          aria-valuenow={Math.round(f.score)}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                        >
-                          <div
-                            className="qe-progress-fill"
-                            style={{ width: `${Math.min(100, Math.max(0, f.score))}%` }}
-                          />
-                        </div>
-                      </div>
-                      <p className={`${RF.small} mt-4 max-w-2xl text-muted-foreground`}>
+                <div className="hrp-expand" data-open={lit}>
+                  <div>
+                    <div className="hrp-expand-inner pb-7 ps-12 pe-2 sm:ps-14">
+                      <div className="max-w-2xl"><RateBar value={f.score} /></div>
+                      <p className={`${RF.small} mt-4 max-w-2xl ${SLATE600}`}>
                         {f.explanation}
                       </p>
                       <p className={`${RF.small} mt-3 max-w-2xl font-medium text-foreground`}>
@@ -331,6 +364,7 @@ export default function OrientationPageContent() {
       </section>
 
       <section className="mt-16">
+        <Reveal>
         <SectionTitle
           title={pick("Derrière le score", "Behind the score", "خلف النتيجة")}
           description={pick(
@@ -339,6 +373,7 @@ export default function OrientationPageContent() {
             "لا صندوق أسود: ارفع الطبقات وانظر كيف يحسب رافي توافقك.",
           )}
         />
+        </Reveal>
         <div className="mt-12">
           <Peel
             sheets={sheets}
@@ -380,31 +415,31 @@ export default function OrientationPageContent() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r[0]} className={`border-b ${RF.hairline}`}>
+                <tr key={r[0]} className={`border-b ${HAIRLINE}`}>
                   <th
                     scope="row"
                     className="py-5 pe-6 align-top text-start font-bold text-foreground"
                   >
                     {r[0]}
                   </th>
-                  <td className="py-5 pe-6 align-top leading-relaxed text-muted-foreground">
+                  <td className={`py-5 pe-6 align-top leading-relaxed ${SLATE600}`}>
                     {r[1]}
                   </td>
-                  <td className="py-5 align-top leading-relaxed text-muted-foreground">{r[2]}</td>
+                  <td className={`py-5 align-top leading-relaxed ${SLATE600}`}>{r[2]}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-6 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+        <p className={`mt-6 max-w-2xl text-xs leading-relaxed ${SLATE500}`}>
           {t("footer.disclaimer")}
         </p>
         <Link
           href={session ? "/assessment/basic" : PRODUCT_ROUTES.register}
-          className={`${RF.btnStd} ${RF.btnInk} mt-10`}
+          className={`${RF.btnStd} ${RF.btnInk} hrp-btn group mt-10`}
         >
           {t("hero.cta.free")}
-          <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+          <ArrowRight className="h-5 w-5 transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px] motion-reduce:transition-none" aria-hidden />
         </Link>
       </section>
     </PageContainer>

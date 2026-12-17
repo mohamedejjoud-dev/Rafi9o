@@ -11,11 +11,13 @@ import { trialBadge } from "@/lib/access";
 import { useI18n } from "@/lib/i18n";
 import type { TrialStatus } from "@/lib/types";
 
-export default function TrialChip() {
+export default function TrialChip({ trial: trialProp }: { trial?: TrialStatus | null } = {}) {
   const { t } = useI18n();
-  const [trial, setTrial] = useState<TrialStatus | null>(null);
+  const [fetched, setTrial] = useState<TrialStatus | null>(null);
+  const trial = trialProp !== undefined ? trialProp : fetched;
 
   useEffect(() => {
+    if (trialProp !== undefined) return;
     let alive = true;
     api.trial
       .status()
@@ -24,7 +26,7 @@ export default function TrialChip() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [trialProp]);
 
   if (!trial) return null;
   const badge = trialBadge(trial, t);

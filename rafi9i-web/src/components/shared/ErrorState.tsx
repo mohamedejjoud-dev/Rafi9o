@@ -1,11 +1,14 @@
-/**
- * Rafi9i — Shared error state with retry + demo fallback (Developer 2)
- */
 "use client";
 
+/**
+ * Rafi9i — Shared error state: ruled editorial block (Space system:
+ * border-t-2 ink rule, rf-h3 title, rf-small body, pill actions).
+ * Retry is the ink primary; the optional fallback stays a quiet
+ * outline. No red card, no demo badge.
+ */
 import { RotateCcw, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
 
 export interface ErrorStateProps {
@@ -30,31 +33,29 @@ export default function ErrorState({
   const { t } = useI18n();
   return (
     <div
-      className={`mx-auto max-w-md rounded-2xl border border-red-100 bg-card p-6  dark:border-red-900/50 ${className}`}
+      className={`border-t-2 border-foreground pt-7 ${className}`}
       role="alert"
     >
-      <FoxGuide
-        stage="results"
-        mood="concerned"
-        message={t("pub.errorState.fox")}
-        compact
-      />
-      <h3 className="mt-4 text-base font-semibold text-foreground">{title ?? t("pub.errorState.title")}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {onRetry && (
-          <Button variant="outline" size="sm" onClick={onRetry} className="gap-1.5">
-            <RotateCcw className="h-4 w-4" aria-hidden />
-            {retryLabel ?? t("pub.common.retry")}
-          </Button>
-        )}
-        {onDemoFallback && (
-          <Button size="sm" onClick={onDemoFallback} className="gap-1.5">
-            <Sparkles className="h-4 w-4" aria-hidden />
-            {fallbackLabel ?? t("pub.errorState.fallback")}
-          </Button>
-        )}
-      </div>
+      <h3 className={`${RF.h3} text-foreground`}>{title ?? t("pub.errorState.title")}</h3>
+      <p className={`${RF.small} mt-2 max-w-xl text-[#414c3d] dark:text-[#c9d2c0]`}>
+        {description}
+      </p>
+      {(onRetry || onDemoFallback) && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {onRetry && (
+            <PrimaryButton size="md" onClick={onRetry}>
+              <RotateCcw className="h-4 w-4" aria-hidden />
+              {retryLabel ?? t("pub.common.retry")}
+            </PrimaryButton>
+          )}
+          {onDemoFallback && (
+            <SecondaryButton size="md" onClick={onDemoFallback}>
+              <Sparkles className="h-4 w-4" aria-hidden />
+              {fallbackLabel ?? t("pub.errorState.fallback")}
+            </SecondaryButton>
+          )}
+        </div>
+      )}
     </div>
   );
 }

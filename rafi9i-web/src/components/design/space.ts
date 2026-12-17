@@ -10,6 +10,11 @@ export const RF = {
   section: "py-[4.5rem] sm:py-[6.5rem]",
   /** rf-pagepad */
   pagepad: "pb-28 pt-12 sm:pt-16",
+  /** rf-focus: narrow task column (48rem) */
+  focus: "mx-auto w-full max-w-[48rem] px-4 sm:px-6",
+  /** rf-display */
+  display:
+    "font-display text-[clamp(2.65rem,6.2vw,4.85rem)] font-extrabold leading-none tracking-[-0.025em] rtl:leading-[1.18] rtl:tracking-normal",
   /* rtl:leading/tracking mirror space [dir="rtl"] .rf-h1/h2/h3
      (line-height 1.18, letter-spacing 0); as utilities they must
      sit here to override the leading/tracking utilities above the
@@ -31,20 +36,22 @@ export const RF = {
     "rounded-[1.25rem] px-6 py-8 shadow-(--rf-shadow-panel) sm:px-10 sm:py-11 lg:px-12 lg:py-[3.25rem]",
   /** rf-row: ruled rows, one vertical padding */
   row: "py-[1.625rem] sm:py-[1.875rem]",
-  hairline: "border-[var(--qe-hairline)]",
+  /** Space hairline: slate-200 / dark pine-700. */
+  hairline: "border-[#bcc7ae] dark:border-[#4f6049]",
   /** Ink panel (space pine-900 / dark pine-900) + on-panel tones.
       Headings on ink need the `!` — globals forces ink h1–h6 in light mode. */
   panelBg: "bg-[#111613] dark:bg-[#1d271e]",
-  onPanel: "text-[#f5f6f3]",
-  onPanelHeading: "!text-[#f5f6f3]",
+  onPanel: "text-[#f5f6f3] dark:text-[#eef1ea]",
+  onPanelHeading: "!text-[#f5f6f3] dark:!text-[#eef1ea]",
   onPanelDim: "text-[#c3cabd]",
   onPanelMuted: "text-[#9aa693]",
   /** rf-btn-std: one height/padding/size; ink primary, orange on ink panels */
   btnStd:
-    "qe-press inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-extrabold leading-[1.2] sm:px-7",
+    "qe-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] sm:px-7",
   btnInk:
-    "bg-[#111613] text-[#f5f6f3] hover:bg-orange-600 dark:bg-[#f5f6f3] dark:text-[#0e130f] dark:hover:bg-orange-500",
-  btnOrange: "bg-orange-500 text-[#111613] hover:bg-orange-400",
+    "bg-[#111613] text-[#f5f6f3] hover:bg-orange-600 dark:bg-[#eef1ea] dark:text-[#0e130f] dark:hover:bg-orange-500 dark:hover:text-[#0e130f]",
+  btnOrange: "bg-orange-500 text-[#0b0f0d] hover:bg-orange-400 dark:text-[#0e130f]",
+  /** Space SecondaryBtn: slate-300 border, ink on hover. */
   btnOutline:
-    "border border-[var(--qe-hairline)] text-foreground hover:border-foreground",
+    "border border-[#7d8a72] bg-transparent text-foreground hover:border-[#111613] dark:border-[#64755a] dark:hover:border-[#eef1ea]",
 } as const;

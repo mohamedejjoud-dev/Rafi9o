@@ -5,7 +5,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Clock, Crown, Search, ShieldAlert, UserX, Users } from "lucide-react";
+import { Check, Clock, Crown, Search, ShieldAlert, UserX } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import EmptyState from "@/components/shared/EmptyState";
+import Image from "next/image";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import { useToast } from "@/hooks/use-toast";
@@ -93,7 +93,10 @@ export default function AdminPremiumPage() {
 
   if (!isAdmin) {
     return (
-      <EmptyState icon={ShieldAlert} title={t("admin.forbidden")} />
+      <div className={`mt-10 border-b ${RF.hairline} py-20 text-center`} role="alert">
+        <ShieldAlert className="mx-auto h-8 w-8 text-orange-600 dark:text-orange-400" aria-hidden />
+        <h2 className={`${RF.h3} mt-4 text-foreground`}>{t("admin.forbidden")}</h2>
+      </div>
     );
   }
 
@@ -202,7 +205,7 @@ export default function AdminPremiumPage() {
   const pagination = data?.pagination;
 
   return (
-    <div>
+    <div className="mt-10">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className={`${RF.h2} text-foreground`}>{t("admin.title")}</h2>
@@ -232,7 +235,7 @@ export default function AdminPremiumPage() {
                   setStatus(f.value);
                   setPage(1);
                 }}
-                className={`qe-press relative cursor-pointer pb-3 pt-1 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
+                className={`qe-press relative cursor-pointer pb-3 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300"
@@ -260,7 +263,7 @@ export default function AdminPremiumPage() {
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full border-b-2 border-[#7d8a72] bg-transparent py-3 pe-3 ps-7 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 focus:border-orange-500 dark:border-[#4f6049]"
+              className="w-full border-b-2 border-[#7d8a72] bg-transparent py-3 pe-3 ps-7 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 focus:border-orange-500 dark:border-[#3e4a41]"
             />
           </div>
         </div>
@@ -270,7 +273,12 @@ export default function AdminPremiumPage() {
 
       {!loading && error && <div className="mt-10"><ErrorState description={error} onRetry={load} /></div>}
 
-      {!loading && !error && items.length === 0 && <div className="mt-10"><EmptyState icon={Users} title={t("admin.empty")} /></div>}
+      {!loading && !error && items.length === 0 && (
+        <div className={`mt-10 border-b ${RF.hairline} py-20 text-center`}>
+          <Image src="/images/rafi9i-mark.png" alt="" width={80} height={80} className="rf-float mx-auto h-20 w-20 object-contain" />
+          <h2 className={`${RF.h3} mt-4 text-foreground`}>{t("admin.empty")}</h2>
+        </div>
+      )}
 
       {!loading && !error && items.length > 0 && (
         <>
@@ -342,7 +350,7 @@ export default function AdminPremiumPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className={`${RF.btnStd} ${RF.btnOutline} cursor-pointer disabled:opacity-50`}
+                className={`${RF.btnStd} cursor-pointer border border-[#7d8a72] text-foreground hover:border-foreground disabled:opacity-50 dark:border-[#3e4a41]`}
               >
                 {t("admin.prev")}
               </button>
@@ -353,7 +361,7 @@ export default function AdminPremiumPage() {
                 type="button"
                 disabled={page >= pagination.last_page}
                 onClick={() => setPage((p) => p + 1)}
-                className={`${RF.btnStd} ${RF.btnOutline} cursor-pointer disabled:opacity-50`}
+                className={`${RF.btnStd} cursor-pointer border border-[#7d8a72] text-foreground hover:border-foreground disabled:opacity-50 dark:border-[#3e4a41]`}
               >
                 {t("admin.next")}
               </button>

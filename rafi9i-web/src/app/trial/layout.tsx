@@ -1,20 +1,15 @@
 /**
- * Rafi9i — noindex layout for private segments (Developer 1)
- * Server-only layout that keeps authenticated routes out of search
- * indexes, with the shared focused-flow top bar (brand, back, language).
+ * Rafi9i — noindex layout for the Premium segment, with the global
+ * Index navigation + footer + Rafi FAB (PublicShell, as in the space
+ * root and on the space pricing page this screen aligns to).
  */
 import type { Metadata } from "next";
-import AppTopBar from "@/components/navigation/AppTopBar";
+import PublicShell from "@/components/navigation/PublicShell";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
 export default function PrivateSegmentLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <AppTopBar />
-      {children}
-    </>
-  );
+  return <PublicShell>{children}</PublicShell>;
 }

@@ -17,7 +17,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 const CSS = `
-.hrp-btn{position:relative;overflow:hidden;isolation:isolate}
+.hrp-btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .14s var(--qe-ease-out,cubic-bezier(.23,1,.32,1)),background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.hrp-btn:active{transform:scale(.97)}
+.hrp-btn svg{transition:transform .18s var(--qe-ease-out,cubic-bezier(.23,1,.32,1))}
+@media(hover:hover) and (pointer:fine){.hrp-btn:hover svg.hrp-arrow{transform:translateX(3px)}[dir="rtl"] .hrp-btn:hover svg.hrp-arrow{transform:translateX(-3px) rotate(180deg)}}
 .hrp-btn::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.28) 50%,transparent 65%);transform:translateX(-130%);transition:transform .5s var(--qe-ease-out,cubic-bezier(.23,1,.32,1));pointer-events:none}
 [dir="rtl"] .hrp-btn::after{transform:translateX(130%)}
 @media(hover:hover) and (pointer:fine){.hrp-btn:hover::after{transform:translateX(130%)}[dir="rtl"] .hrp-btn:hover::after{transform:translateX(-130%)}}
@@ -49,6 +52,11 @@ const CSS = `
 .hrp-reveal-diagonal.hrp-in{clip-path:polygon(0 0,118% 0,100% 100%,0 100%)}
 [dir="rtl"] .hrp-reveal-diagonal{clip-path:polygon(100% 0,100% 0,118% 100%,100% 100%)}
 [dir="rtl"] .hrp-reveal-diagonal.hrp-in{clip-path:polygon(100% 0,-18% 0,0 100%,100% 100%)}
+.hrp-reveal-clip{opacity:1;transform:none;transition:clip-path .72s var(--qe-ease-out,cubic-bezier(.23,1,.32,1)),opacity .5s ease;transition-delay:var(--d,0s);clip-path:inset(-2% -2% 102% -2%)}
+.hrp-reveal-clip.hrp-in{clip-path:inset(-2% -2% -2% -2%)}
+.hrp-reveal-sweep{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .65s var(--qe-ease-out,cubic-bezier(.23,1,.32,1)),clip-path .72s var(--qe-ease-out,cubic-bezier(.23,1,.32,1));transition-delay:var(--d,0s);clip-path:inset(-2% 102% -2% -2%)}
+[dir="rtl"] .hrp-reveal-sweep{clip-path:inset(-2% -2% -2% 102%)}
+.hrp-reveal-sweep.hrp-in{opacity:1;transform:translateY(0);clip-path:inset(-2% -2% -2% -2%)}
 .hrp-fan-card{transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));transform-origin:50% 115%;transition:transform .38s cubic-bezier(.34,1.25,.64,1),background-color .25s ease,color .25s ease,border-color .25s ease}
 @media(hover:hover) and (pointer:fine){.hrp-fan-card:hover{transform:rotate(0deg) translateY(-8px)}}
 .hrp-fan-card[data-active="true"]{transform:rotate(0deg) translateY(-10px)}
@@ -77,7 +85,7 @@ const CSS = `
 .hrp-peek,.hrp-marquee-track{animation:none!important}
 .hrp-caret{animation:none;opacity:1}
 .hrp-reveal{opacity:1;transform:none;transition:opacity .18s ease}
-.hrp-reveal-diagonal{clip-path:none!important;opacity:1;transform:none;transition:opacity .18s ease!important}
+.hrp-reveal-diagonal,.hrp-reveal-clip,.hrp-reveal-sweep{clip-path:none!important;opacity:1;transform:none;transition:opacity .18s ease!important}
 .hrp-btn::after,.hrp-xfade>svg,.hrp-fan-card,.hrp-expand,.hrp-expand-inner,.hrp-tilt-tag,.hrp-accordion,.hrp-tab,.hrp-tab::after{transition-duration:.01ms!important;transition-delay:0s!important}
 .hrp-saved-pulse{animation:none!important}
 }
@@ -103,7 +111,7 @@ export function SpaceReveal({
   children: ReactNode;
   delay?: number;
   className?: string;
-  variant?: "rise" | "diagonal";
+  variant?: "rise" | "diagonal" | "clip" | "sweep";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -125,7 +133,7 @@ export function SpaceReveal({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const variantCls = variant === "rise" ? "hrp-reveal" : "hrp-reveal-diagonal";
+  const variantCls = variant === "rise" ? "hrp-reveal" : `hrp-reveal-${variant}`;
   return (
     <div ref={ref} className={className}>
       <div
@@ -134,6 +142,78 @@ export function SpaceReveal({
       >
         {children}
       </div>
+    </div>
+  );
+}
+
+/** Space useParallax: writes --py (px) from distance to viewport
+ *  centre, rAF-throttled; pair with the qe-parallax class. */
+export function useSpaceParallax<T extends HTMLElement>(factor = 0.06) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -factor;
+      el.style.setProperty("--py", `${Math.max(-42, Math.min(42, offset)).toFixed(1)}px`);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [factor]);
+  return ref;
+}
+
+/** Space Bend: pointer-driven perspective tilt (<=4deg), springs flat
+ *  on leave. Fine pointers only; touch/reduced-motion stay flat. */
+export function SpaceBend({
+  children,
+  className = "",
+  max = 4,
+}: {
+  children: ReactNode;
+  className?: string;
+  max?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [bending, setBending] = useState(false);
+  const onMove = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty("--by", `${(px * max * 2).toFixed(2)}deg`);
+    el.style.setProperty("--bx", `${(-py * max * 2).toFixed(2)}deg`);
+    setBending(true);
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (el) {
+      el.style.setProperty("--bx", "0deg");
+      el.style.setProperty("--by", "0deg");
+    }
+    setBending(false);
+  };
+  return (
+    <div
+      ref={ref}
+      data-bending={bending}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className={`qe-bend ${className}`}
+    >
+      {children}
     </div>
   );
 }

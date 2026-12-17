@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import Image from "next/image";
 import { pick } from "@/components/dashboard/DashboardUI";
 import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
@@ -34,8 +35,12 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
 
   return (
     <div>
+      <div className="flex items-center gap-3">
+        {celebrate > 0 && (
+          <Image src="/images/rafi9i-mark.png" alt="" width={44} height={44} className="qe-mood-celebrate h-11 w-11 shrink-0 object-contain" />
+        )}
       <p
-        className="text-sm font-semibold text-muted-foreground"
+        className="text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]"
         role={celebrate > 0 ? "status" : undefined}
       >
         {celebrate > 0
@@ -52,6 +57,7 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
               "مرّر: تتراكم الخطوات. لإتمام خطوة، المس رقمها ثم أكّد."
             )}
       </p>
+      </div>
       <ol className="mt-8 pb-10">
         {steps.map((step, i) => {
           const done = step.completed;
@@ -60,12 +66,12 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
           return (
             <li
               key={step.id}
-              className={`sticky mb-4 flex items-start gap-5 rounded-[1.25rem] border p-5 shadow-(--rf-shadow-panel) transition-colors duration-300 sm:p-7 ${
+              className={`sticky mb-4 flex items-start gap-5 rounded-[1.25rem] border p-5 shadow-[0_1px_2px_rgb(17_22_19/.05),0_12px_32px_-20px_rgb(17_22_19/.22)] dark:shadow-[0_1px_2px_rgb(0_0_0/.35),0_14px_34px_-20px_rgb(0_0_0/.7)] transition-colors duration-300 sm:p-7 ${
                 done
-                  ? `${RF.panelBg} ${RF.onPanel} border-transparent`
+                  ? "border-[#111613] bg-[#111613] text-[#f5f6f3]"
                   : isNext
-                    ? "border-orange-400 bg-card"
-                    : `border-[var(--qe-hairline)] bg-card`
+                    ? "border-orange-400 bg-white dark:bg-[#111613]"
+                    : "border-[#bcc7ae] bg-white dark:border-[#2a332d] dark:bg-[#111613]"
               }`}
               style={{
                 top: `calc(5.75rem + ${i * 0.85}rem)`,
@@ -105,7 +111,7 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
                 className={`qe-press qe-numeral flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 text-lg ${
                   done || isArmed
                     ? "border-orange-500 bg-orange-500 text-[#111613]"
-                    : "border-[#7d8a72] text-muted-foreground hover:border-orange-500 hover:text-orange-600 dark:border-[#4f6049] dark:hover:text-orange-300"
+                    : "border-[#7d8a72] text-[#5b6654] hover:border-orange-500 hover:text-orange-600 dark:border-[#2a332d] dark:text-[#a9b59e] dark:hover:text-orange-300"
                 } ${isArmed ? "qe-pulse-confirm" : ""}`}
               >
                 {done || isArmed ? (
@@ -140,7 +146,7 @@ export default function RoadmapTasks({ steps, onToggle }: RoadmapTasksProps) {
                 </p>
                 <p
                   className={`${RF.small} mt-1.5 max-w-2xl ${
-                    done ? RF.onPanelDim : "text-muted-foreground"
+                    done ? "text-[#c3cabd]" : "text-muted-foreground"
                   }`}
                 >
                   {step.description}

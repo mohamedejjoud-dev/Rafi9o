@@ -1,12 +1,15 @@
 /**
- * Rafi9i — global error boundary
- * Client component with Rafi in his concerned/amber state.
+ * Rafi9i — global error boundary. No space equivalent: aligned to the
+ * space focus pattern (mark, orange-dot eyebrow, rf-h2, ink primary +
+ * quiet text action), same composition as the 404.
  */
 "use client";
 
 import { useEffect } from "react";
-import RafiFox from "@/components/mascot/RafiFox";
-import { PrimaryButton, SecondaryButton } from "@/components/shared/Buttons";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
 
 export default function GlobalError({
@@ -23,27 +26,42 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-24 text-center">
-      <div className="rf-pulse">
-        <RafiFox mood="concerned" size={150} />
-      </div>
-      <span className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500 dark:bg-amber-400" />
+    <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-16 text-center sm:px-6">
+      <Image
+        src="/images/rafi9i-mark.png"
+        alt=""
+        width={112}
+        height={112}
+        className="rf-float mx-auto h-28 w-28 object-contain"
+      />
+      <p className="mt-6 flex items-center justify-center gap-2 text-sm font-extrabold text-orange-700 dark:text-orange-300">
+        <span className="h-2 w-2 rounded-full bg-orange-500" aria-hidden />
         {t("pub.error.badge")}
-      </span>
-      <h1 className="mt-4 text-3xl font-extrabold text-foreground sm:text-5xl">
-        {t("pub.error.title")}
-      </h1>
-      <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+      </p>
+      <h1 className={`${RF.h2} mt-3 text-foreground`}>{t("pub.error.title")}</h1>
+      <p className={`${RF.lead} mx-auto mt-4 max-w-md text-muted-foreground`}>
         {t("pub.error.body")}
       </p>
-      <div className="mt-8 flex flex-col gap-3.5 sm:flex-row">
-        <PrimaryButton onClick={reset} size="lg">
+      <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
+        <button
+          type="button"
+          onClick={reset}
+          className={`${RF.btnStd} ${RF.btnInk} w-full cursor-pointer sm:w-auto`}
+        >
           {t("pub.common.retry")}
-        </PrimaryButton>
-        <SecondaryButton href="/" size="lg">
-          {t("pub.common.backHome")}
-        </SecondaryButton>
+        </button>
+        <Link
+          href="/"
+          className="group inline-flex items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+        >
+          <span className="border-b-2 border-orange-500 pb-0.5">
+            {t("pub.common.backHome")}
+          </span>
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+            aria-hidden
+          />
+        </Link>
       </div>
     </div>
   );

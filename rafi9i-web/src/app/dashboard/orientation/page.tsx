@@ -45,7 +45,7 @@ export default function OrientationPage() {
 
   if (error) {
     return (
-      <div className="py-6">
+      <div className="mt-10">
         <ErrorState description={t(error)} onRetry={() => window.location.reload()} />
       </div>
     );
@@ -60,12 +60,39 @@ export default function OrientationPage() {
   return (
     <div>
       <h2 className="sr-only">{t("dash.orientation")}</h2>
-      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.ori.subtitle")}</p>
+
+      {/* Top matches */}
+      <section aria-labelledby="top-matches">
+<h2 id="top-matches" className="sr-only">{t("dsh.ori.topMatches")}</h2>
+        {topFields.length === 0 ? (
+          <>
+            <p className={`${RF.small} mt-8 max-w-xl text-muted-foreground`}>
+              {t("dsh.ori.noMatches")}
+            </p>
+            <Link href="/assessment/basic" className={`${RF.btnStd} ${RF.btnInk} mt-10`}>
+              {t("hero.cta.free")}
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+            </Link>
+          </>
+        ) : (
+          <div>
+            {topFields.map((f, i) => (
+              <FieldRow
+                key={f.id}
+                field={f}
+                index={i}
+                saved={store.savedFields.includes(f.id)}
+                onToggleSave={() => store.toggleSavedField(f.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Assessment status */}
       <section
         aria-labelledby="status-title"
-        className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2"
+        className="mt-16 grid gap-x-12 gap-y-12 lg:grid-cols-2"
       >
         <h2 id="status-title" className="sr-only">
           {t("dsh.ori.statusTitle")}
@@ -134,30 +161,6 @@ export default function OrientationPage() {
             </Link>
           )}
         </article>
-      </section>
-
-      {/* Top matches */}
-      <section className="mt-16" aria-labelledby="top-matches">
-        <h2 id="top-matches" className={`${RF.h3} text-foreground`}>
-          {t("dsh.ori.topMatches")}
-        </h2>
-        {topFields.length === 0 ? (
-          <p className={`${RF.small} mt-4 max-w-xl text-muted-foreground`}>
-            {t("dsh.ori.noMatches")}
-          </p>
-        ) : (
-          <div className="mt-2">
-            {topFields.map((f, i) => (
-              <FieldRow
-                key={f.id}
-                field={f}
-                index={i}
-                saved={store.savedFields.includes(f.id)}
-                onToggleSave={() => store.toggleSavedField(f.id)}
-              />
-            ))}
-          </div>
-        )}
       </section>
 
       {/* Fields explored */}

@@ -15,7 +15,7 @@ import RafiFab from "@/components/agent/RafiFab";
 
 export default function PublicShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[var(--rf-bg)] text-[var(--rf-text)]">
       <SkipLink />
       <PublicNavbar />
       <main id="contenu-principal" tabIndex={-1} className="flex-1 outline-none">

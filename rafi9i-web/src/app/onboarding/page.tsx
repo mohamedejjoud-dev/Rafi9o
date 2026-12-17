@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -16,7 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import FoxGuide from "@/components/fox/FoxGuide";
+import Image from "next/image";
+import PublicShell from "@/components/navigation/PublicShell";
 import PageLoader from "@/components/shared/PageLoader";
 import { RF } from "@/components/design/space";
 import { api } from "@/lib/api";
@@ -26,10 +27,10 @@ import { useI18n } from "@/lib/i18n";
 
 /* Space auth field treatment: underline inputs, extrabold labels. */
 const inputCls =
-  "w-full border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 placeholder:text-muted-foreground focus:border-orange-500 dark:border-[#4f6049]";
+  "w-full border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 placeholder:text-[#67735e] focus:border-orange-500 dark:border-[#3e4a41] dark:placeholder:text-[#67735e]";
 const labelCls = "mb-1 block text-sm font-extrabold text-foreground";
 const selectCls =
-  "h-auto w-full rounded-none border-0 border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground shadow-none focus-visible:border-orange-500 focus-visible:ring-0 dark:border-[#4f6049] dark:bg-transparent";
+  "h-auto w-full rounded-none border-0 border-b-2 border-[#7d8a72] bg-transparent px-0 py-3 text-base font-medium text-foreground shadow-none focus-visible:border-orange-500 focus-visible:ring-0 dark:border-[#3e4a41] dark:bg-transparent";
 
 export default function OnboardingPage() {
   const { session, loading } = useRequireAuth();
@@ -41,12 +42,13 @@ export default function OnboardingPage() {
   const [bacStream, setBacStream] = useState<string>("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     if (session) setName(session.user.name ?? "");
   }, [session]);
 
-  if (loading || !session) return <PageLoader message={t("asm.loadingSpace")} />;
+  if (loading || !session) return (<PublicShell><div className="qe-shell pb-28 pt-10"><PageLoader message={t("asm.loadingSpace")} /></div></PublicShell>);
 
   const cityOptions = BASIC_QUESTIONS.find((q) => q.id === "city")?.options ?? [];
   const streamOptions = BASIC_QUESTIONS.find((q) => q.id === "bacStream")?.options ?? [];
@@ -68,6 +70,7 @@ export default function OnboardingPage() {
         onboardingCompleted: true,
       });
       updateSessionUser(updated);
+      setDone(true);
       router.push("/assessment/basic");
     } catch {
       setErrors({ form: "asm.onb.err.form" });
@@ -76,8 +79,14 @@ export default function OnboardingPage() {
   };
 
   return (
+    <PublicShell>
     <main className="qe-shell grid gap-12 pb-28 pt-10 lg:grid-cols-2 lg:gap-12">
-      <div className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative overflow-hidden lg:min-h-[34rem]`}>
+      <div className="qe-stack relative rounded-[1.25rem]">
+      <div className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative h-full overflow-hidden lg:min-h-[34rem]`}>
+        <span className="pointer-events-none absolute -bottom-10 -end-4" aria-hidden>
+          <Image src="/images/rafi9i-mark.png" alt="" width={240} height={240} className="rf-float h-44 w-44 object-contain sm:h-60 sm:w-60" />
+        </span>
+        <div className="relative pe-24 sm:pe-40">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 py-1 text-sm font-bold text-[#c3cabd] transition-colors duration-200 hover:text-orange-300"
@@ -89,24 +98,20 @@ export default function OnboardingPage() {
           {t("asm.onb.title")}
           <span className="text-orange-400">.</span>
         </h1>
-        <p className="mt-6 flex items-start gap-2 text-sm font-bold text-[#9aa693]">
-          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" aria-hidden />
+        <p className="mt-6 flex items-center gap-2 text-sm font-bold text-[#9aa693]">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" aria-hidden />
           {t("asm.onb.subtitle")}
         </p>
-        <div className="mt-12">
-          <FoxGuide
-            stage="onboarding"
-            mood="celebrating"
-            message={
-              session.user.name
-                ? t("asm.onb.welcomeNamed", { name: session.user.name.split(" ")[0] })
-                : t("asm.onb.welcome")
-            }
-          />
+        <p className="mt-6 max-w-sm text-sm font-semibold leading-relaxed text-[#c3cabd]">
+          {session.user.name
+            ? t("asm.onb.welcomeNamed", { name: session.user.name.split(" ")[0] })
+            : t("asm.onb.welcome")}
+        </p>
         </div>
       </div>
+      </div>
 
-      <div className="w-full max-w-xl self-center lg:py-6">
+      <div className="qe-rise w-full max-w-xl self-center lg:py-6">
         <div className="space-y-7">
           <div>
             <label htmlFor="name" className={labelCls}>
@@ -202,14 +207,15 @@ export default function OnboardingPage() {
               onClick={submit}
               disabled={busy}
               aria-busy={busy}
-              className={`${RF.btnStd} ${RF.btnOrange} w-full cursor-pointer disabled:opacity-60 sm:w-auto`}
+              className={`${RF.btnStd} w-full cursor-pointer bg-orange-600 text-orange-50 hover:bg-orange-700 disabled:opacity-60 sm:w-auto`}
             >
-              {busy ? (
-                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              {busy && !done ? (
+                <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
+              ) : done ? (
+                <Check className="qe-msg h-5 w-5" strokeWidth={3} aria-hidden />
               ) : (
-                <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+                t("asm.onb.submit")
               )}
-              {t("asm.onb.submit")}
             </button>
             <button
               type="button"
@@ -227,5 +233,6 @@ export default function OnboardingPage() {
         </div>
       </div>
     </main>
+    </PublicShell>
   );
 }

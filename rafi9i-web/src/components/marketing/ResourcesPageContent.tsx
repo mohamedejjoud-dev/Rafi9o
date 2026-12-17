@@ -6,12 +6,12 @@ import ResourcesExplorer from "@/components/marketing/ResourcesExplorer";
 import { useI18n } from "@/lib/i18n";
 
 export default function ResourcesPageContent() {
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
 
   return (
     // Route wrapper already pads pt-8; top up to the space pagepad
     // (pt-12 → sm:pt-16) and close with pb-28.
-    <div className="pb-28 pt-4 sm:pt-8">
+    <div className="pb-28 pt-4 sm:pt-8" dir={dir}>
       <Breadcrumbs
         items={[
           { name: t("nav.home"), path: "/" },
@@ -20,7 +20,6 @@ export default function ResourcesPageContent() {
       />
       <PageHeader
         index="03"
-        eyebrow={t("resources.eyebrow")}
         title={t("resources.title")}
         description={t("resources.description")}
       />

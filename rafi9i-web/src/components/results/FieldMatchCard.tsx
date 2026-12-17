@@ -14,7 +14,7 @@ import type { FieldMatch } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
 
 /** Animated counter, space AnimatedNumber (650ms ease-out-expo). */
-function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
+export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
   const [display, setDisplay] = useState(0);
   const fromRef = useRef(0);
   useEffect(() => {
@@ -56,6 +56,34 @@ function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string
       {display}
       {suffix}
     </span>
+  );
+}
+
+/** Space RateBar: fill grows from 0 on mount (.65s ease-out). */
+export function RateBar({ value, label }: { value: number; label?: string }) {
+  const [width, setWidth] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? value
+      : 0
+  );
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setWidth(value));
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return (
+    <div
+      className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]"
+      role="progressbar"
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div
+        className="qe-progress-fill"
+        style={{ width: `${Math.min(100, Math.max(0, width))}%` }}
+      />
+    </div>
   );
 }
 
@@ -123,7 +151,7 @@ export default function FieldMatchCard({
                   ? "border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-300"
                   : ink
                     ? "border-[#f5f6f3]/30 text-[#c3cabd] hover:border-orange-400 hover:text-orange-300"
-                    : "border-[#bcc7ae] text-[#5b6654] hover:border-orange-400 hover:text-orange-600 dark:border-[#45543f] dark:text-[#a9b59e] dark:hover:text-orange-300"
+                    : "border-[#7d8a72] text-[#5b6654] hover:border-orange-400 hover:text-orange-600 dark:border-[#4f6049] dark:text-[#a9b59e] dark:hover:text-orange-300"
               }`}
             >
               <span key={String(saved)} className={saved ? "qe-mood-happy flex" : "flex"}>
@@ -134,23 +162,11 @@ export default function FieldMatchCard({
         </div>
       </div>
 
-      <div
-        className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#263126]"
-        role="progressbar"
-        aria-valuenow={Math.round(field.score)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={t("asm.score.aria")}
-      >
-        <div
-          className="qe-progress-fill"
-          style={{ width: `${Math.min(100, Math.max(0, field.score))}%` }}
-        />
-      </div>
+      <RateBar value={field.score} label={t("asm.score.aria")} />
 
       <p
         className={`${RF.small} mt-4 max-w-3xl ${detailed ? "" : "line-clamp-3"} ${
-          ink ? RF.onPanelDim : "text-muted-foreground"
+          ink ? RF.onPanelDim : "text-[#414c3d] dark:text-[#c9d2c0]"
         }`}
       >
         {field.explanation}
@@ -161,7 +177,7 @@ export default function FieldMatchCard({
           <div>
             <h4
               className={`text-sm font-extrabold ${
-                ink ? "text-[#77a58b]" : "text-[#4c8067] dark:text-[#77a58b]"
+                ink ? "text-[#93b29b]" : "text-[#3e4a41] dark:text-[#93b29b]"
               }`}
             >
               {pick("Tes atouts", "Your strengths", "نقاط قوتك")}
@@ -176,7 +192,7 @@ export default function FieldMatchCard({
                 >
                   <Check
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      ink ? "text-[#77a58b]" : "text-[#4c8067] dark:text-[#77a58b]"
+                      ink ? "text-[#93b29b]" : "text-[#3e4a41] dark:text-[#93b29b]"
                     }`}
                     strokeWidth={3}
                     aria-hidden
@@ -221,7 +237,7 @@ export default function FieldMatchCard({
       )}
 
       {!detailed && !primary && field.potentialChallenges.length > 0 && (
-        <p className={`${RF.small} mt-4 flex items-start gap-2 text-muted-foreground`}>
+        <p className={`${RF.small} mt-4 flex items-start gap-2 text-[#414c3d] dark:text-[#c9d2c0]`}>
           <Target className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" aria-hidden />
           {field.potentialChallenges[0]}
         </p>
@@ -242,7 +258,7 @@ export default function FieldMatchCard({
 
   return (
     <article
-      className={`qe-rise border-b ${RF.hairline} ${index !== undefined ? "py-12" : "py-6"}`}
+      className={`qe-rise border-b border-[#bcc7ae] dark:border-[#4f6049] ${index !== undefined ? "py-12" : "py-6"}`}
       style={riseStyle}
     >
       {body}

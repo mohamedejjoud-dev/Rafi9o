@@ -7,24 +7,17 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import CountUp from "@/components/motion/CountUp";
 import { ArrowRight, Check, Flame, Lock } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import { RateBar, pick } from "@/components/dashboard/DashboardUI";
 import { RF } from "@/components/design/space";
-import dynamic from "next/dynamic";
-import { localizeWeekLabel } from "@/lib/chart-theme";
-
-/* recharts is heavy: load the chart after the page content. */
-const SoftSkillTrendChart = dynamic(() => import("@/components/progress/SoftSkillTrendChart"), {
-  ssr: false,
-  loading: () => <div className="h-full w-full qe-skeleton" />,
-});
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useAssessmentStore } from "@/lib/assessment-store";
 import { useI18n } from "@/lib/i18n";
-import { SOFT_SKILL_TREND } from "@/lib/mocks";
 import type { LatestResult } from "@/lib/types";
 
 export default function SoftSkillsPage() {
@@ -49,7 +42,7 @@ export default function SoftSkillsPage() {
 
   if (error) {
     return (
-      <div className="py-6">
+      <div className="mt-10">
         <ErrorState description={t(error)} onRetry={() => window.location.reload()} />
       </div>
     );
@@ -60,16 +53,15 @@ export default function SoftSkillsPage() {
   const completedActions = store.completedSoftSkillActions.filter((id) =>
     skills.some((s) => s.id === id)
   );
-  const trend = SOFT_SKILL_TREND.map((d) => ({ ...d, week: localizeWeekLabel(d.week, t) }));
 
   return (
     <div>
       <h2 className="sr-only">{t("dash.soft")}</h2>
-      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.soft.subtitle")}</p>
 
       {skills.length === 0 ? (
-        <div className={`mt-12 border-b ${RF.hairline} py-16 text-center`}>
-          <h2 className={`${RF.h3} text-foreground`}>{t("dsh.soft.empty.title")}</h2>
+        <div className={`border-b ${RF.hairline} py-20 text-center`}>
+          <Image src="/images/rafi9i-mark.png" alt="" width={80} height={80} className="rf-float mx-auto h-20 w-20 object-contain" />
+          <h2 className={`${RF.h3} mt-4 text-foreground`}>{t("dsh.soft.empty.title")}</h2>
           <p className={`${RF.small} mx-auto mt-2 max-w-md text-muted-foreground`}>
             {t("dsh.soft.empty.body")}
           </p>
@@ -80,7 +72,7 @@ export default function SoftSkillsPage() {
         </div>
       ) : (
         <>
-          <section aria-label={t("dsh.soft.priorities")} className="mt-8 grid gap-x-12 lg:grid-cols-2">
+          <section aria-label={t("dsh.soft.priorities")} className="grid gap-x-12 lg:grid-cols-2">
             {skills.map((skill, i) => {
               const completed = store.completedSoftSkillActions.includes(skill.id);
               return (
@@ -97,13 +89,12 @@ export default function SoftSkillsPage() {
                       className={`${RF.numMd} shrink-0 text-orange-600 dark:text-orange-400`}
                       aria-label={t("asm.level", { n: skill.currentLevel })}
                     >
-                      {Math.round(skill.currentLevel)}%
+                      <CountUp value={`${Math.round(skill.currentLevel)}%`} />
                     </span>
                   </div>
                   <RateBar value={skill.currentLevel} label={skill.name} />
                   <p className={`${RF.small} mt-3 line-clamp-2 max-w-2xl text-muted-foreground`}>
-                    <span className="font-extrabold text-foreground">{t("asm.skill.why")}</span>{" "}
-                    {skill.reason}
+{skill.reason}
                   </p>
                   <p className="mt-3 text-sm font-semibold leading-relaxed text-foreground">
                     <span className="text-orange-600 dark:text-orange-400">
@@ -170,7 +161,7 @@ export default function SoftSkillsPage() {
                   store.setWeeklyChallengeCompleted(!store.weeklyChallengeCompleted)
                 }
                 className={`${RF.btnStd} mt-6 cursor-pointer ${
-                  store.weeklyChallengeCompleted ? RF.btnOutline : RF.btnInk
+                  store.weeklyChallengeCompleted ? "border border-[#7d8a72] text-foreground hover:border-foreground dark:border-[#3e4a41]" : RF.btnInk
                 }`}
               >
                 {store.weeklyChallengeCompleted ? t("dsh.weekly.resume") : t("dsh.markDone")}
@@ -220,18 +211,6 @@ export default function SoftSkillsPage() {
             )}
           </section>
 
-          {/* Trend chart */}
-          <section className="mt-16" aria-labelledby="trend">
-            <h2 id="trend" className={`${RF.h3} text-foreground`}>
-              {t("dsh.soft.trend")}
-            </h2>
-            <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>
-              {t("dsh.soft.trendBody")}
-            </p>
-            <div className="mt-6 h-52 w-full" role="img" aria-label={t("dsh.soft.trendAria")}>
-              <SoftSkillTrendChart data={trend} avgLabel={t("dsh.soft.avgLevel")} />
-            </div>
-          </section>
         </>
       )}
     </div>

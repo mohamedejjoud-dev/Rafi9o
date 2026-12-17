@@ -1,37 +1,44 @@
-/**
- * Rafi9i — Theme Toggle (Dark / Light Mode)
- * Animated sun ↔ moon button.
- */
 "use client";
 
-import { Sun, Moon } from "lucide-react";
+/**
+ * Rafi9i — Theme toggle (Space ThemeSwitch): sliding sun/moon knob
+ * with crossfade-blur icons, theme cross-fade via .qe-theming.
+ */
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { isDark, toggleTheme } = useTheme();
   const { t } = useI18n();
+  void compact;
+
+  const onToggle = () => {
+    const root = document.documentElement;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("qe-theming");
+      window.setTimeout(() => root.classList.remove("qe-theming"), 360);
+    }
+    toggleTheme();
+  };
 
   return (
     <button
-      id="theme-toggle-btn"
-      onClick={toggleTheme}
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      data-on={isDark}
       aria-label={isDark ? t("theme.light") : t("theme.dark")}
       title={isDark ? t("theme.light") : t("theme.dark")}
-      className="relative flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 overflow-hidden"
+      onClick={onToggle}
+      className="qe-switch"
     >
-      {/* Sun icon */}
-      <Sun
-        className={`absolute h-4 w-4 transition-all duration-300 ${
-          isDark ? "translate-y-8 opacity-0" : "translate-y-0 opacity-100"
-        }`}
-      />
-      {/* Moon icon */}
-      <Moon
-        className={`absolute h-4 w-4 transition-all duration-300 ${
-          isDark ? "translate-y-0 opacity-100" : "-translate-y-8 opacity-0"
-        }`}
-      />
+      <span className="qe-knob" aria-hidden>
+        <span className="qe-xfade h-3.5 w-3.5">
+          <Sun data-show={!isDark} className="h-full w-full" />
+          <Moon data-show={isDark} className="h-full w-full" />
+        </span>
+      </span>
     </button>
   );
 }

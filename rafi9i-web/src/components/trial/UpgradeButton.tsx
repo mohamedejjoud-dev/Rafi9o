@@ -31,7 +31,7 @@ export default function UpgradeButton({
   const { toast } = useToast();
   const { t, locale } = useI18n();
   const { session } = useSession();
-  const classes = `${RF.btnStd} ${variant === "outline" ? RF.btnOutline : RF.btnOrange} ${className}`;
+  const classes = `${RF.btnStd} ${variant === "outline" ? "border border-[#7d8a72] text-foreground hover:border-foreground dark:border-[#3e4a41]" : RF.btnOrange} ${className}`;
 
   if (!session) {
     return (

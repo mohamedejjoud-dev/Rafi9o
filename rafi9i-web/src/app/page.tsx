@@ -3,8 +3,8 @@
  * Server-rendered, static demo content only: the landing works even
  * when the backend is unavailable. Space HomePage order:
  * hero → schools marquee → pillars → journey → preview → pricing → CTA.
- * Per-element reveals live inside the sections (space Reveal);
- * only the closing CTA is wrapped here (diagonal), as in the space.
+ * Per-element reveals live inside the sections (space Reveal),
+ * including the closing CTA diagonal reveal inside its shell.
  */
 import type { Metadata } from "next";
 import PublicShell from "@/components/navigation/PublicShell";
@@ -15,7 +15,7 @@ import HowItWorks from "@/components/marketing/HowItWorks";
 import ProductPreview from "@/components/marketing/ProductPreview";
 import PricingPreview from "@/components/marketing/PricingPreview";
 import FinalCTA from "@/components/marketing/FinalCTA";
-import { SpaceMotionStyles, SpaceReveal } from "@/components/marketing/space-motion";
+import { SpaceMotionStyles } from "@/components/marketing/space-motion";
 import { buildMetadata } from "@/lib/metadata";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
@@ -68,9 +68,7 @@ export default function LandingPage() {
       <HowItWorks />
       <ProductPreview />
       <PricingPreview />
-      <SpaceReveal variant="diagonal">
-        <FinalCTA />
-      </SpaceReveal>
+      <FinalCTA />
     </PublicShell>
   );
 }

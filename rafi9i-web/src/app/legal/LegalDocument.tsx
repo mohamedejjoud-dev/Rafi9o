@@ -50,7 +50,7 @@ export default function LegalDocument({
             <section
               key={section}
               aria-labelledby={headingId}
-              className={`${RF.row} border-t ${RF.hairline}`}
+              className={`${RF.row} border-t border-[#bcc7ae] dark:border-[#4f6049]`}
             >
               <h2
                 id={headingId}
@@ -65,7 +65,7 @@ export default function LegalDocument({
                 {t(`${section}.title`)}
               </h2>
               {Array.from({ length: count }, (_, p) => (
-                <p key={p} className={`${RF.small} mt-2 ps-8 text-muted-foreground`}>
+                <p key={p} className={`${RF.small} mt-2 ps-8 text-[#414c3d] dark:text-[#c9d2c0]`}>
                   {t(`${section}.p${p + 1}`)}
                 </p>
               ))}

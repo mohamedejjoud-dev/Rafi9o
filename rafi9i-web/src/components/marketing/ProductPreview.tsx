@@ -162,10 +162,10 @@ export default function ProductPreview() {
                   <span
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                       r.done
-                        ? "bg-orange-500 text-[#111613]"
+                        ? "bg-orange-500 text-[#0b0f0d] dark:text-[#0e130f]"
                         : r.active
                           ? "border-2 border-orange-500 text-orange-600 dark:text-orange-400"
-                          : "border border-[#7d8a72] text-[#67735e] dark:border-[#4f6049]"
+                          : "border border-[#7d8a72] text-[#67735e] dark:border-[#4f6049] dark:text-[#a9b59e]"
                     }`}
                   >
                     {r.done ? (

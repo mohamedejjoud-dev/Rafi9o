@@ -16,12 +16,15 @@ import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useSession } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
+import { SpaceBend, SpaceReveal, useSpaceParallax } from "@/components/marketing/space-motion";
 
 export default function FinalCTA({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
   const { session } = useSession();
+  const foxRef = useSpaceParallax<HTMLSpanElement>(0.07);
 
   const panel = (
+    <SpaceBend max={2.2}>
     <div className="qe-stack relative rounded-[1.25rem]">
       <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
         <div className="relative flex items-end gap-4 sm:gap-8">
@@ -34,12 +37,13 @@ export default function FinalCTA({ embedded = false }: { embedded?: boolean }) {
               className={`${RF.btnStd} ${RF.btnOrange} hrp-btn mt-10 w-full sm:w-auto`}
             >
               {t("cta.button")}
-              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+              <ArrowRight className="hrp-arrow h-5 w-5 rtl:rotate-180" aria-hidden />
             </Link>
             <p className={`mt-4 text-sm font-semibold ${RF.onPanelMuted}`}>{t("cta.badge")}</p>
           </div>
           <span
-            className="pointer-events-none -mb-14 shrink-0 self-end sm:-mb-20 lg:-mb-24"
+            ref={foxRef}
+            className="qe-parallax pointer-events-none -mb-14 shrink-0 self-end sm:-mb-20 lg:-mb-24"
             aria-hidden
           >
             <RafiLogo
@@ -51,13 +55,16 @@ export default function FinalCTA({ embedded = false }: { embedded?: boolean }) {
         </div>
       </div>
     </div>
+    </SpaceBend>
   );
 
   if (embedded) return panel;
 
   return (
     <section aria-labelledby="cta-finale-titre" className="pb-20 sm:pb-24">
-      <PageContainer>{panel}</PageContainer>
+      <PageContainer>
+        <SpaceReveal variant="diagonal">{panel}</SpaceReveal>
+      </PageContainer>
     </section>
   );
 }

@@ -11,10 +11,17 @@ import { useI18n } from "@/lib/i18n";
 import { getSoftSkillsCatalog } from "@/lib/mocks";
 import { useSession } from "@/lib/auth-client";
 import PageHeader from "@/components/design/PageHeader";
+import { SpaceMotionStyles } from "@/components/marketing/space-motion";
+
+const LOCAL_CSS = `
+.pub-step{transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .35s cubic-bezier(.23,1,.32,1),background-color .25s ease}
+@media(hover:hover) and (pointer:fine){.pub-steps:hover .pub-step:not(:hover){opacity:.7}}
+@media(prefers-reduced-motion:reduce){.pub-steps:hover .pub-step:not(:hover){opacity:1}.pub-step{transition:none}}
+`;
 
 /** Animated counter, space AnimatedNumber (650ms ease-out-expo). */
 function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? value : 0));
   const fromRef = useRef(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -68,7 +75,6 @@ export default function SoftSkillsPageContent() {
   const { locale, dir } = useI18n();
   const { session } = useSession();
   const [openSkill, setOpenSkill] = useState<string | null>(null);
-  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
 
   const isAr = locale === "ar";
   const isEn = locale === "en";
@@ -80,6 +86,8 @@ export default function SoftSkillsPageContent() {
 
   return (
     <PageContainer className={RF.pagepad} dir={dir}>
+      <SpaceMotionStyles />
+      <style>{LOCAL_CSS}</style>
       <Breadcrumbs
         items={[
           { name: pick("Accueil", "Home", "الرئيسية"), path: "/" },
@@ -101,29 +109,25 @@ export default function SoftSkillsPageContent() {
         )}
       />
 
-      <p className="mt-14 text-sm font-semibold text-muted-foreground">
+      <p className="mt-14 text-sm font-semibold text-[#5b6654] dark:text-[#a9b59e]">
         {pick(
           "L'escalier de tes compétences, de la plus fragile à la plus solide. Touche une marche pour voir comment la monter.",
           "Your skills staircase, from the shakiest step to the strongest. Tap a step to see how to climb it.",
           "سلّم مهاراتك، من الأضعف إلى الأقوى. المس درجة لترى كيف تصعدها.",
         )}
       </p>
-      <ol className="mt-8" onMouseLeave={() => setHoveredStep(null)}>
+      <ol className="pub-steps mt-8">
         {skills.map((s, i) => {
           const open = (openSkill ?? skills[0]?.id) === s.id;
           return (
             <li
               key={s.id}
-              className="transition-opacity duration-300 motion-reduce:transition-none"
-              style={{
-                marginInlineStart: `min(${i * 5}%, ${i * 2.75}rem)`,
-                opacity: hoveredStep !== null && hoveredStep !== i ? 0.7 : 1,
-              }}
-              onMouseEnter={() => setHoveredStep(i)}
+              className="pub-step"
+              style={{ marginInlineStart: `min(${i * 5}%, ${i * 2.75}rem)` }}
             >
               <article
                 className={`border-t-2 py-5 pe-1 transition-colors duration-300 ${
-                  open ? "border-orange-500" : RF.hairline
+                  open ? "border-orange-500" : "border-[#bcc7ae] dark:border-[#4f6049]"
                 }`}
               >
                 <button
@@ -137,7 +141,7 @@ export default function SoftSkillsPageContent() {
                     className={`qe-numeral flex h-10 w-10 shrink-0 translate-y-1 items-center justify-center self-center rounded-full text-sm transition-colors duration-300 ${
                       open
                         ? "bg-orange-500 text-[#111613]"
-                        : "bg-[var(--qe-hairline)]/60 text-muted-foreground"
+                        : "bg-[#d8ded0]/70 text-[#5b6654] dark:bg-[#263126] dark:text-[#a9b59e]"
                     }`}
                     aria-hidden
                   >
@@ -159,7 +163,7 @@ export default function SoftSkillsPageContent() {
                   </span>
                 </button>
                 <div
-                  className="ms-14 mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--qe-hairline)]"
+                  className="ms-14 mt-3 h-1.5 overflow-hidden rounded-full bg-[#d8ded0] dark:bg-[#4f6049]"
                   role="progressbar"
                   aria-valuenow={s.currentLevel}
                   aria-valuemin={0}
@@ -167,21 +171,14 @@ export default function SoftSkillsPageContent() {
                   aria-label={s.name}
                 >
                   <div
-                    className="h-full rounded-full bg-orange-500 transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                    className="h-full rounded-full bg-orange-500 transition-[width] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
                     style={{ width: `${s.currentLevel}%` }}
                   />
                 </div>
-                <div
-                  className="grid transition-[grid-template-rows] duration-[340ms] motion-reduce:transition-none"
-                  style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
-                >
-                  <div className="min-h-0 overflow-hidden">
-                    <div
-                      className={`ms-14 max-w-2xl pb-2 pt-4 transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
-                        open ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
-                      }`}
-                    >
-                      <p className={`${RF.small} text-muted-foreground`}>{s.reason}</p>
+                <div className="hrp-expand" data-open={open}>
+                  <div>
+                    <div className="hrp-expand-inner ms-14 max-w-2xl pb-2 pt-4">
+                      <p className={`${RF.small} text-[#414c3d] dark:text-[#c9d2c0]`}>{s.reason}</p>
                       <p className="mt-3 text-sm font-semibold leading-relaxed text-foreground">
                         <span className="text-orange-600 dark:text-orange-400">
                           {pick("Cette semaine — ", "This week — ", "هذا الأسبوع — ")}
@@ -198,10 +195,10 @@ export default function SoftSkillsPageContent() {
       </ol>
       <Link
         href={session ? "/dashboard/soft-skills" : PRODUCT_ROUTES.register}
-        className={`${RF.btnStd} ${RF.btnInk} mt-10`}
+        className={`${RF.btnStd} ${RF.btnInk} hrp-btn group mt-10`}
       >
         {pick("Travailler mes soft skills", "Work on my soft skills", "طوّر مهاراتي الشخصية")}
-        <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+        <ArrowRight className="h-5 w-5 transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px] motion-reduce:transition-none" aria-hidden />
       </Link>
     </PageContainer>
   );

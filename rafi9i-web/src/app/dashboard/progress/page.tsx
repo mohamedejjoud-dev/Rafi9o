@@ -9,21 +9,14 @@ import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Heart } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
-import FoxGuide from "@/components/fox/FoxGuide";
+import Image from "next/image";
+import CountUp from "@/components/motion/CountUp";
 import { RateBar, TextActionLink, pick } from "@/components/dashboard/DashboardUI";
 import { RF } from "@/components/design/space";
-import dynamic from "next/dynamic";
-
-/* recharts is heavy: load the chart after the page content. */
-const TrendChart = dynamic(() => import("@/components/progress/TrendChart"), {
-  ssr: false,
-  loading: () => <div className="h-52 w-full qe-skeleton" />,
-});
 import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useAssessmentStore } from "@/lib/assessment-store";
 import { useI18n } from "@/lib/i18n";
-import { WEEKLY_ACTIVITY } from "@/lib/mocks";
 import type { DashboardData, LatestResult } from "@/lib/types";
 
 export default function ProgressPage() {
@@ -64,9 +57,9 @@ export default function ProgressPage() {
       : 0;
     return [
       { labelKey: "dsh.prog.cat.profile", value: dashboard?.profileCompletion ?? 0 },
+      { labelKey: "dsh.prog.cat.roadmap", value: roadmap },
       { labelKey: "dsh.prog.cat.resources", value: resources },
       { labelKey: "dsh.prog.cat.soft", value: softSkills },
-      { labelKey: "dsh.prog.cat.roadmap", value: roadmap },
     ];
   }, [latest, dashboard, store.completedSoftSkillActions, store.weeklyChallengeCompleted]);
 
@@ -75,7 +68,7 @@ export default function ProgressPage() {
 
   if (error || !dashboard) {
     return (
-      <div className="py-6">
+      <div className="mt-10">
         <ErrorState
           description={error ? t(error) : t("dsh.dataUnavailable")}
           onRetry={() => window.location.reload()}
@@ -95,35 +88,23 @@ export default function ProgressPage() {
   return (
     <div>
       <h2 className="sr-only">{t("dash.progress")}</h2>
-      <p className={`${RF.lead} max-w-xl text-muted-foreground`}>{t("dsh.prog.subtitle")}</p>
 
-      {/* Overall */}
-      <section className="mt-12 flex flex-wrap items-end gap-x-12 gap-y-6 border-t-2 border-foreground pt-8">
-        <p className={`${RF.numXl} text-orange-600 dark:text-orange-400`}>{overall}%</p>
-        <div className="min-w-0 flex-1 pb-1">
-          <h2 className={`${RF.h3} text-foreground`}>
-            {t("dsh.prog.overall", { value: overall })}
-          </h2>
-          <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>{summary}</p>
-        </div>
-      </section>
-
-      <div className="mt-14 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+      <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-2">
         <article aria-labelledby="categories">
           <h2
             id="categories"
             className={`${RF.h3} flex items-center gap-2 text-foreground`}
           >
             <BarChart3 className="h-5 w-5 text-orange-500" aria-hidden />
-            {t("dsh.prog.byCategory")}
+            {t("dash.progress")}
           </h2>
           <div className="mt-7 space-y-6">
             {categories.map((c) => (
               <div key={c.labelKey}>
-                <div className="flex items-baseline justify-between text-sm font-extrabold text-foreground">
+                <div className="flex items-baseline justify-between text-sm font-extrabold text-[#333b31] dark:text-[#c9d2c0]">
                   <span>{t(c.labelKey)}</span>
                   <span className={`${RF.numMd} text-orange-600 dark:text-orange-400`}>
-                    {c.value}%
+                    <CountUp value={`${c.value}%`} />
                   </span>
                 </div>
                 <RateBar value={c.value} label={t(c.labelKey)} />
@@ -137,8 +118,11 @@ export default function ProgressPage() {
             <Heart className="h-5 w-5 text-orange-500" aria-hidden />
             {pick(locale, "Message de Rafi", "A word from Rafi", "كلمة من رافي")}
           </h2>
-          <div className="mt-6">
-            <FoxGuide stage="progress" mood="encouraging" message={dashboard.nextAction} />
+          <div className="mt-6 flex items-start gap-4">
+            <Image src="/images/rafi9i-mark.png" alt="" width={64} height={64} className="rf-float h-16 w-16 shrink-0 object-contain" />
+            <p className="rounded-[1.25rem] rounded-ss-md border border-orange-200 bg-orange-100 px-5 py-4 text-[0.95rem] font-medium leading-[1.66] text-[#111613] dark:border-orange-800/70 dark:bg-orange-950/60 dark:text-orange-50">
+              {dashboard.nextAction}
+            </p>
           </div>
           <TextActionLink className="mt-6" href="/agent">
             {t("nav.agent")}
@@ -146,18 +130,17 @@ export default function ProgressPage() {
         </article>
       </div>
 
-      {/* Activity chart */}
-      <section className={`mt-16 border-t ${RF.hairline} pt-8`} aria-labelledby="activity-chart">
-        <h2 id="activity-chart" className={`${RF.h3} text-foreground`}>
-          {t("dsh.prog.activity")}
-        </h2>
-        <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>
-          {t("dsh.prog.activityBody")}
-        </p>
-        <div className="mt-6">
-          <TrendChart data={WEEKLY_ACTIVITY} label={t("dsh.prog.actions")} />
+      {/* Overall */}
+      <section className="mt-14 flex flex-wrap items-end gap-x-12 gap-y-6 border-t-2 border-foreground pt-8">
+        <p className={`${RF.numXl} text-orange-600 dark:text-orange-400`}><CountUp value={`${overall}%`} /></p>
+        <div className="min-w-0 flex-1 pb-1">
+          <h2 className={`${RF.h3} text-foreground`}>
+            {t("dsh.prog.overall", { value: overall })}
+          </h2>
+          <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>{summary}</p>
         </div>
       </section>
+
     </div>
   );
 }

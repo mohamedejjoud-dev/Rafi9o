@@ -3,25 +3,22 @@
  * space pricing composition (ink premium panel, big price numeral,
  * ruled steps/benefits). States: free → pending (WhatsApp payment sent,
  * awaiting admin verification) → subscribed, plus expired. The 3-day
- * preview ("active") exists only in demo mode. Logic unchanged.
+ * Logic unchanged; no demo tools or demo preview on the real site.
  */
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Crown, FlaskConical, RefreshCw } from "lucide-react";
-import FoxGuide from "@/components/fox/FoxGuide";
+import { ArrowRight, Clock, Crown, RefreshCw } from "lucide-react";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import BenefitsList from "@/components/trial/BenefitsList";
 import TrialCountdown from "@/components/trial/TrialCountdown";
 import UpgradeButton from "@/components/trial/UpgradeButton";
-import DemoTrialTools from "@/components/trial/DemoTrialTools";
 import { RF } from "@/components/design/space";
-import { api, getApiMode, onApiModeChange, type ApiMode } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { useI18n } from "@/lib/i18n";
-import { startTrial as startDemoPreview } from "@/lib/mocks";
 import { formatPremiumDate } from "@/lib/premium";
 import type { LatestResult, TrialStatus } from "@/lib/types";
 
@@ -36,12 +33,6 @@ export default function PremiumPage() {
   const [error, setError] = useState("");
   const [fetching, setFetching] = useState(true);
   const [checking, setChecking] = useState(false);
-  const [apiMode, setApiMode] = useState<ApiMode>("live");
-
-  useEffect(() => {
-    setApiMode(getApiMode());
-    return onApiModeChange(setApiMode);
-  }, []);
 
   const load = useCallback(() => {
     setFetching(true);
@@ -70,7 +61,6 @@ export default function PremiumPage() {
 
   if (loading || !session) return <PageLoader message={t("premium.loading")} />;
 
-  const isDemo = apiMode === "demo";
   const advancedDone = latest?.kind === "premium";
   const premiumNextStep = (tone: string) =>
     advancedDone ? (
@@ -87,12 +77,6 @@ export default function PremiumPage() {
 
   return (
     <main className={`qe-shell ${RF.pagepad}`} dir={dir}>
-      {isDemo && (
-        <div className="mb-10">
-          <DemoTrialTools onChanged={load} />
-        </div>
-      )}
-
       {fetching && <PageLoader message={t("premium.loading")} />}
 
       {!fetching && error && <ErrorState description={error} onRetry={load} />}
@@ -100,15 +84,18 @@ export default function PremiumPage() {
       {!fetching && !error && trial && (
         <>
           {trial.status === "subscribed" && (
-            <section className={`${RF.panel} ${RF.panelBg} ${RF.onPanel}`}>
-              <FoxGuide stage="trial" mood="celebrating" message={t("premium.active.text")} />
-              <span className="mt-10 inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-[#111613]">
+            <section className="qe-stack relative rounded-[1.25rem]">
+            <div className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative`}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-[#111613]">
                 <Crown className="h-3.5 w-3.5" aria-hidden />
                 {t("premium.badge")}
               </span>
               <h1 className={`${RF.h1} ${RF.onPanelHeading} mt-4 max-w-2xl`}>
                 {t("premium.active.title")}
               </h1>
+              <p className={`${RF.small} ${RF.onPanelDim} mt-4 max-w-sm`}>
+                {t("premium.active.text")}
+              </p>
               <p className={`${RF.lead} ${RF.onPanelDim} mt-4 max-w-xl`}>
                 {trial.expiresAt
                   ? `${t("premium.active.until")} ${formatPremiumDate(trial.expiresAt, locale)}`
@@ -118,26 +105,26 @@ export default function PremiumPage() {
                 {premiumNextStep(RF.btnOrange)}
                 <Link
                   href="/dashboard"
-                  className={`${RF.btnStd} flex-1 border border-[#4f6049] text-[#f5f6f3] hover:border-[#f5f6f3]`}
+                  className={`${RF.btnStd} flex-1 border border-[#3e4a41] text-[#f5f6f3] hover:border-[#f5f6f3]`}
                 >
                   {t("premium.cta.dashboard")}
                 </Link>
               </div>
+            </div>
             </section>
           )}
 
           {trial.status === "active" && (
-            /* Demo-only 3-day preview */
             <section>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
-                <FlaskConical className="h-3.5 w-3.5" aria-hidden />
-                {t("premium.demo.active")}
+                <Crown className="h-3.5 w-3.5" aria-hidden />
+                {t("premium.badge")}
               </span>
               <h1 className={`${RF.h1} mt-4 max-w-2xl text-foreground`}>
                 {t("premium.active.title")}
               </h1>
               <p className={`${RF.lead} mt-4 max-w-xl text-muted-foreground`}>
-                {t("premium.demo.until")} {formatPremiumDate(trial.expiresAt, locale)}
+                {t("premium.active.until")} {formatPremiumDate(trial.expiresAt, locale)}
               </p>
               {trial.expiresAt && (
                 <div className="mt-12">
@@ -153,14 +140,16 @@ export default function PremiumPage() {
 
           {trial.status === "pending" && (
             <section>
-              <FoxGuide stage="trial" mood="encouraging" message={t("premium.pending.text")} />
-              <span className="mt-10 inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
                 <Clock className="h-3.5 w-3.5" aria-hidden />
                 {t("premium.pending.badge")}
               </span>
               <h1 className={`${RF.h1} mt-4 max-w-2xl text-foreground`}>
                 {t("premium.pending.title")}
               </h1>
+              <p className={`${RF.lead} mt-4 max-w-xl text-muted-foreground`}>
+                {t("premium.pending.text")}
+              </p>
               {trial.requestedAt && (
                 <p className={`${RF.lead} mt-4 max-w-xl text-muted-foreground`}>
                   {t("premium.pending.since")} {formatPremiumDate(trial.requestedAt, locale)}
@@ -195,16 +184,10 @@ export default function PremiumPage() {
           {(trial.status === "not_started" || trial.status === "expired") && (
             <section>
               <div className="grid items-stretch gap-12 lg:grid-cols-2">
-                <article className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative`}>
-                  <FoxGuide
-                    stage="trial"
-                    mood={trial.status === "expired" ? "concerned" : "encouraging"}
-                    message={
-                      trial.status === "expired" ? t("premium.expired.text") : t("ai.locked.text")
-                    }
-                  />
+                <div className="qe-stack relative rounded-[1.25rem]">
+                <article className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative h-full`}>
                   <h1
-                    className={`${RF.h1} ${RF.onPanelHeading} mt-10 flex items-start gap-3`}
+                    className={`${RF.h1} ${RF.onPanelHeading} flex items-start gap-3`}
                   >
                     <Crown className="mt-2 h-8 w-8 shrink-0 text-orange-400" aria-hidden />
                     {trial.status === "expired"
@@ -212,9 +195,12 @@ export default function PremiumPage() {
                       : t("premium.page.title")}
                   </h1>
                   <p className={`${RF.small} ${RF.onPanelDim} mt-4 max-w-sm`}>
-                    {t("premium.page.subtitle")}
+                    {trial.status === "expired" ? t("premium.expired.text") : t("premium.page.subtitle")}
                   </p>
-                  <p className={`${RF.numXl} mt-6`}>{t("premium.price")}</p>
+                  <p className="mt-6 flex items-baseline gap-2">
+                    <span className={RF.numXl}>{t("premium.price")}</span>
+                    <span className={`text-sm font-bold ${RF.onPanelDim}`}>{t("pricing.month")}</span>
+                  </p>
                   <UpgradeButton
                     size="lg"
                     className="mt-8 w-full sm:w-auto"
@@ -224,6 +210,7 @@ export default function PremiumPage() {
                     {t("premium.free.keeps")}
                   </p>
                 </article>
+                </div>
 
                 <article className="self-center">
                   <h2 className={`${RF.h3} text-foreground`}>{t("premium.steps.title")}</h2>
@@ -257,21 +244,6 @@ export default function PremiumPage() {
                 <BenefitsList columns={2} />
               </div>
 
-              {isDemo && trial.status === "not_started" && (
-                <div className={`mt-14 border-y ${RF.hairline} py-6`}>
-                  <p className={`${RF.small} max-w-xl text-muted-foreground`}>
-                    {t("premium.demo.note")}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setTrial(startDemoPreview())}
-                    className={`${RF.btnStd} ${RF.btnOutline} mt-5 cursor-pointer`}
-                  >
-                    <FlaskConical className="h-5 w-5" aria-hidden />
-                    {t("premium.demo.start")}
-                  </button>
-                </div>
-              )}
             </section>
           )}
         </>

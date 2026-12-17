@@ -24,6 +24,8 @@ import {
   labelCls,
   leadCls,
   linkCls,
+  shineCls,
+  focusCls,
 } from "@/components/auth/auth-ui";
 import { login, useRedirectIfAuthenticated } from "@/lib/auth-client";
 import { DEMO_CREDENTIALS } from "@/lib/mocks";
@@ -44,6 +46,7 @@ export default function LoginPage() {
   const form = useForm<Values>({ defaultValues: { email: "", password: "" } });
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState<"form" | "demo" | null>(null);
+  const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const goToNext = (user: UserProfile) =>
@@ -62,7 +65,11 @@ export default function LoginPage() {
     setBusy("form");
     setFormError("");
     login(values)
-      .then(goToNext)
+      .then((user) => {
+        // Space SubmitButton success check, then the real redirect.
+        setSuccess(true);
+        window.setTimeout(() => goToNext(user), 600);
+      })
       .catch((e: unknown) => {
         if (e instanceof ApiError) {
           if (e.fieldErrors && Object.keys(e.fieldErrors).length > 0) {
@@ -71,12 +78,14 @@ export default function LoginPage() {
                 form.setError(field as keyof Values, { message: messages[0] });
               }
             });
+            setBusy(null);
             return;
           }
           if (e.status === 401 || e.code === "unauthorized") {
             form.setError("password", {
               message: t("pub.auth.err.passwordIncorrect") || "The password is incorrect or the account was not found.",
             });
+            setBusy(null);
             return;
           }
         }
@@ -88,8 +97,6 @@ export default function LoginPage() {
             message: t("pub.auth.err.passwordIncorrect") || "The password is incorrect.",
           });
         }
-      })
-      .finally(() => {
         setBusy(null);
       });
   });
@@ -111,11 +118,11 @@ export default function LoginPage() {
       <p className={leadCls}>{t("login.welcomeBack")}</p>
       <form onSubmit={onSubmit} className="mt-10 space-y-8" noValidate>
         <div>
-          <label htmlFor="email" className={labelCls}>
+          <label htmlFor="login-email" className={labelCls}>
             {t("login.email")}
           </label>
           <input
-            id="email"
+            id="login-email"
             type="email"
             autoComplete="email"
             className={inputCls}
@@ -131,12 +138,12 @@ export default function LoginPage() {
           )}
         </div>
         <div>
-          <label htmlFor="password" className={labelCls}>
+          <label htmlFor="login-password" className={labelCls}>
             {t("login.password")}
           </label>
           <div className="relative">
             <input
-              id="password"
+              id="login-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               className={`${inputCls} pe-11`}
@@ -160,7 +167,7 @@ export default function LoginPage() {
             {formError}
           </p>
         )}
-        <AuthSubmitButton busy={busy === "form"} disabled={busy !== null} className="w-full">
+        <AuthSubmitButton busy={busy === "form" && !success} success={success} disabled={busy !== null} className="w-full">
           {t("login.connect")}
         </AuthSubmitButton>
       </form>
@@ -175,18 +182,20 @@ export default function LoginPage() {
           type="button"
           onClick={demoLogin}
           disabled={busy !== null}
-          className={`${RF.btnStd} mt-4 cursor-pointer bg-[#111613] text-[#f5f6f3] hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#eef1ea] dark:text-[#0e130f] dark:hover:bg-orange-500 dark:hover:text-[#0e130f]`}
+          className={`${RF.btnStd} ${shineCls} ${focusCls} mt-4 cursor-pointer bg-[#111613] text-[#f5f6f3] hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#eef1ea] dark:text-[#0e130f] dark:hover:bg-orange-500 dark:hover:text-[#0e130f]`}
         >
-          {busy === "demo" ? (
-            <Loader2
-              className="h-4 w-4 animate-spin"
-              style={{ animationDuration: "0.65s" }}
-              aria-hidden
-            />
-          ) : (
-            <Sparkles className="h-4 w-4" aria-hidden />
-          )}
-          {t("login.demoButton")}
+          <span className="relative z-[2] inline-flex items-center justify-center gap-2">
+            {busy === "demo" ? (
+              <Loader2
+                className="h-4 w-4 animate-spin"
+                style={{ animationDuration: "0.65s" }}
+                aria-hidden
+              />
+            ) : (
+              <Sparkles className="h-4 w-4" aria-hidden />
+            )}
+            {t("login.demoButton")}
+          </span>
         </button>
       </div>
       <p className={`mt-8 text-sm ${bodyCls}`}>

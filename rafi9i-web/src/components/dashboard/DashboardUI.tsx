@@ -9,6 +9,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark } from "lucide-react";
 import { RF } from "@/components/design/space";
+import CountUp from "@/components/motion/CountUp";
 import { useI18n } from "@/lib/i18n";
 import type { FieldMatch } from "@/lib/types";
 
@@ -22,13 +23,16 @@ export function RateBar({ value, label }: { value: number; label?: string }) {
   const safe = Math.max(0, Math.min(100, value));
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    // Reduced motion: globals collapses the fill transition to ~0ms.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setWidth(safe);
+      return;
+    }
     const raf = requestAnimationFrame(() => setWidth(safe));
     return () => cancelAnimationFrame(raf);
   }, [safe]);
   return (
     <div
-      className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]"
+      className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#2a332d]"
       role="progressbar"
       aria-valuenow={Math.round(safe)}
       aria-valuemin={0}
@@ -98,7 +102,7 @@ export function FieldRow({
         </h3>
         <div className="flex items-center gap-3">
           <span className={`${RF.numLg} text-orange-600 dark:text-orange-400`}>
-            {Math.round(field.score)}%
+            <CountUp value={`${Math.round(field.score)}%`} />
           </span>
           {onToggleSave && !removeAction && (
             <button
@@ -109,7 +113,7 @@ export function FieldRow({
               className={`qe-press flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border ${
                 saved
                   ? "border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-300"
-                  : "border-[#7d8a72] text-muted-foreground hover:border-orange-400 hover:text-orange-600 dark:border-[#4f6049] dark:hover:text-orange-300"
+                  : "border-[#7d8a72] text-muted-foreground hover:border-orange-400 hover:text-orange-600 dark:border-[#2a332d] dark:hover:text-orange-300"
               }`}
             >
               <Bookmark className="h-5 w-5" fill={saved ? "currentColor" : "none"} aria-hidden />
@@ -125,7 +129,7 @@ export function FieldRow({
         <button
           type="button"
           onClick={onToggleSave}
-          className="mt-4 cursor-pointer py-1 text-sm font-extrabold text-muted-foreground transition-colors duration-200 hover:text-red-600 dark:hover:text-red-400"
+          className="mt-4 cursor-pointer py-1 text-sm font-extrabold text-muted-foreground transition-colors duration-200 hover:text-red-600"
         >
           {pick(locale, "Retirer des favoris", "Remove from favorites", "إزالة من المفضلة")}
         </button>

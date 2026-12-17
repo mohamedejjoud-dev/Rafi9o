@@ -6,7 +6,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
+  --font-sans: var(--font-body), var(--font-arabic), system-ui, sans-serif;
   /* Space stack: Archivo, Noto Kufi Arabic, Manrope. */
   --font-display: var(--font-heading), var(--font-arabic-display), var(--font-body), sans-serif;
   --font-mono: var(--font-geist-mono);
@@ -71,43 +71,42 @@
   --color-amber-500: #a9894b;
   --color-amber-600: #89713d;
 
-  --color-navy-50: #faf7f5;
-  --color-navy-100: #f3eeea;
-  --color-navy-200: #e6ddd6;
-  --color-navy-300: #d2c6bd;
-  --color-navy-400: #b0a297;
-  --color-navy-500: #8a7d71;
-  --color-navy-600: #6f635b;
-  --color-navy-700: #524540;
-  --color-navy-800: #2f2824;
-  --color-navy-900: #221c19;
-  --color-navy-950: #171311;
 
-  --color-fox-50: #fff4ec;
-  --color-fox-100: #fde8da;
-  --color-fox-200: #fbc3a0;
-  --color-fox-300: #f79a63;
-  --color-fox-400: #f2762e;
-  --color-fox-500: #e85a17;
-  --color-fox-600: #b8430a;
-  --color-fox-700: #9c3809;
-  --color-fox-800: #84300a;
-  --color-fox-900: #5f2207;
 
-  --color-pine-50: #ecfdf5;
-  --color-pine-100: #d1fae5;
-  --color-pine-200: #a7f3d0;
-  --color-pine-300: #6ee7b7;
-  --color-pine-400: #34d399;
-  --color-pine-500: #10b981;
-  --color-pine-600: #059669;
-  --color-pine-700: #047857;
-  --color-pine-800: #065f46;
-  --color-pine-900: #064e3b;
+  /* Space scales (theme.css @theme): green-grey slate, ink pine,
+     porcelain sand, sage, gold. Dark remaps live in .dark below. */
+  --color-slate-50: #f5f6f3;
+  --color-slate-100: #eceee9;
+  --color-slate-200: #bcc7ae;
+  --color-slate-300: #7d8a72;
+  --color-slate-400: #67735e;
+  --color-slate-500: #5b6654;
+  --color-slate-600: #414c3d;
+  --color-slate-700: #333b31;
+  --color-slate-800: #20261f;
+  --color-slate-900: #141914;
+  --color-slate-950: #0b0f0d;
+  --color-stone-300: #c3cabd;
+  --color-stone-400: #9aa693;
+  --color-stone-800: #1a211d;
+  --color-stone-900: #111613;
+  --color-stone-950: #0b0f0d;
+  --color-pine-600: #3e4a41;
+  --color-pine-700: #2a332d;
+  --color-pine-800: #1a211d;
+  --color-pine-900: #111613;
+  --color-pine-950: #0b0f0d;
+  --color-sand-50: #ffffff;
+  --color-sand-100: #f5f6f3;
+  --color-sand-200: #d8ded0;
+  --color-gold-400: #d9a84e;
+  --color-gold-500: #c99a3c;
+  --color-sage-400: #93b29b;
+  --color-sage-500: #7d9b84;
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 1rem;
   --background: #f5f6f3;
   --foreground: #111613;
   --card: #ffffff;
@@ -115,22 +114,22 @@
   --popover: #ffffff;
   --popover-foreground: #111613;
   --primary: #9c3809;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #f5f6f3;
   --secondary: #eceee9;
-  --secondary-foreground: #342c27;
+  --secondary-foreground: #111613;
   --muted: #eceee9;
   --muted-foreground: #5b6654;
   --accent: #fde8da;
-  --accent-foreground: #84300a;
+  --accent-foreground: #b8430a;
   --destructive: #ef4444;
   --border: #bcc7ae;
   --input: #7d8a72;
-  --ring: #e85a17;
+  --ring: #b8430a;
   --chart-1: #e85a17;
   --chart-2: #9c3809;
-  --chart-3: #4c8067;
-  --chart-4: #6c7185;
-  --chart-5: #a9894b;
+  --chart-3: #7d9b84;
+  --chart-4: #67735e;
+  --chart-5: #c99a3c;
   --sidebar: #ffffff;
   --sidebar-foreground: #111613;
   --sidebar-primary: #9c3809;
@@ -138,9 +137,20 @@
   --sidebar-accent: #fde8da;
   --sidebar-accent-foreground: #84300a;
   --sidebar-border: #bcc7ae;
-  --sidebar-ring: #e85a17;
-  /* Space --rf-shadow-panel (light), used by RF.panel. */
+  --sidebar-ring: #b8430a;
+  /* Space semantic tokens (theme.css :root), light. */
+  --rf-bg: #f5f6f3; --rf-surface: #ffffff; --rf-surface-2: #eceee9;
+  --rf-panel: #111613; --rf-panel-2: #1a211d;
+  --rf-on-panel: #f5f6f3; --rf-on-panel-dim: #c3cabd; --rf-on-panel-muted: #9aa693;
+  --rf-text: #111613; --rf-text-2: #414c3d; --rf-muted: #5b6654; --rf-placeholder: #67735e;
+  --rf-border: #bcc7ae; --rf-border-strong: #7d8a72;
+  --rf-accent: #e85a17; --rf-accent-hover: #f2762e; --rf-accent-text: #b8430a;
+  --rf-accent-soft: #fde8da; --rf-on-accent: #111613; --rf-input-bg: #ffffff;
+  --rf-skeleton: #dde3d5; --rf-skeleton-shine: rgb(255 255 255 / .7);
+  --rf-selection: #fbc3a0; --rf-stack-sheet: #d8ded0;
+  --rf-shadow-card: 0 1px 2px rgb(17 22 19 / .05), 0 12px 32px -20px rgb(17 22 19 / .22);
   --rf-shadow-panel: 0 18px 44px -24px rgb(17 22 19 / .45);
+  --rf-shadow-float: 0 14px 34px -16px rgb(17 22 19 / .45);
 }
 
 /* ── Dark Mode Variables ── */
@@ -151,188 +161,126 @@
   --card-foreground: #eef1ea;
   --popover: #1d271e;
   --popover-foreground: #eef1ea;
-  --primary: #e85a17;
-  --primary-foreground: #141210;
+  --primary: #f2762e;
+  --primary-foreground: #1a0d02;
   --secondary: #1d271e;
-  --secondary-foreground: #e7ddd6;
+  --secondary-foreground: #eef1ea;
   --muted: #1d271e;
-  --muted-foreground: #c3c9b8;
-  --accent: #392821;
+  --muted-foreground: #a9b59e;
+  --accent: #331204;
   --accent-foreground: #f79a63;
   --destructive: #f87171;
-  --border: #57664f;
-  --input: #57664f;
-  --ring: #e85a17;
+  --border: #45543f;
+  --input: #64755a;
+  --ring: #f79a63;
   --chart-1: #e85a17;
   --chart-2: #f79a63;
-  --chart-3: #77a58b;
-  --chart-4: #a5a8ba;
-  --chart-5: #c1a465;
-  --sidebar: #121a13;
+  --chart-3: #93b29b;
+  --chart-4: #a9b59e;
+  --chart-5: #d9a84e;
+  --sidebar: #18201a;
   --sidebar-foreground: #eef1ea;
-  --sidebar-primary: #e85a17;
-  --sidebar-primary-foreground: #141210;
-  --sidebar-accent: #392821;
+  --sidebar-primary: #f2762e;
+  --sidebar-primary-foreground: #1a0d02;
+  --sidebar-accent: #331204;
   --sidebar-accent-foreground: #f79a63;
-  --sidebar-border: #57664f;
-  --sidebar-ring: #e85a17;
-  /* Space --rf-shadow-panel (dark), used by RF.panel. */
+  --sidebar-border: #45543f;
+  --sidebar-ring: #f79a63;
+  /* Space semantic tokens (theme.css .dark): warm-ink ladder. */
+  --rf-bg: #0e130f; --rf-surface: #18201a; --rf-surface-2: #1d271e;
+  --rf-panel: #1d271e; --rf-panel-2: #263126;
+  --rf-on-panel: #eef1ea; --rf-on-panel-dim: #c3cabd; --rf-on-panel-muted: #9aa693;
+  --rf-text: #eef1ea; --rf-text-2: #c9d2c0; --rf-muted: #a9b59e; --rf-placeholder: #8b9780;
+  --rf-border: #45543f; --rf-border-strong: #64755a;
+  --rf-accent: #f2762e; --rf-accent-hover: #f79a63; --rf-accent-text: #f79a63;
+  --rf-accent-soft: #331204; --rf-on-accent: #1a0d02; --rf-input-bg: #1d271e;
+  --rf-skeleton: #232e24; --rf-skeleton-shine: rgb(238 241 234 / .09);
+  --rf-selection: #84300a; --rf-stack-sheet: #263126;
+  --rf-shadow-card: 0 1px 2px rgb(0 0 0 / .35), 0 14px 34px -20px rgb(0 0 0 / .7);
   --rf-shadow-panel: 0 20px 46px -24px rgb(0 0 0 / .8);
+  --rf-shadow-float: 0 16px 36px -16px rgb(0 0 0 / .85);
 
-  /*
-   * Components mostly style dark mode with Tailwind's cool blue-grey `slate`
-   * scale, which clashed with the warm fox palette. In dark mode the scale is
-   * remapped to warm tonal neutrals (same lightness steps, brand hue), so every
-   * `dark:*-slate-*` class follows the theme. Text steps 300-500 keep >=4.5:1
-   * on the 800-950 surfaces.
-   */
-  --color-slate-50: #faf7f5;
-  --color-slate-100: #f3eeea;
-  --color-slate-200: #e6ddd6;
-  --color-slate-300: #d2c6bd;
-  --color-slate-400: #b0a297;
-  --color-slate-500: #a39589;
-  --color-slate-600: #6f635b;
-  --color-slate-700: #524540;
-  --color-slate-800: #2f2824;
-  --color-slate-900: #221c19;
-  --color-slate-950: #171311;
+  /* Space dark scale remaps (theme.css .dark): slate/pine/sand/stone
+     steps land on the warm-ink ladder, so dark: pairings written
+     against the light scales resolve exactly as in the Space. */
+  --color-slate-50: #f5f6f3;
+  --color-slate-100: #eef1ea;
+  --color-slate-200: #dde1d8;
+  --color-slate-300: #c9d2c0;
+  --color-slate-400: #a9b59e;
+  --color-slate-500: #8b9780;
+  --color-slate-600: #6f7d66;
+  --color-slate-700: #4a5844;
+  --color-slate-800: #263126;
+  --color-slate-900: #1d271e;
+  --color-slate-950: #0e130f;
+  --color-pine-950: #0e130f;
+  --color-pine-900: #1d271e;
+  --color-pine-800: #263126;
+  --color-pine-700: #4f6049;
+  --color-pine-600: #64755a;
+  --color-sand-50: #18201a;
+  --color-sand-100: #eef1ea;
+  --color-sand-200: #45543f;
+  --color-stone-300: #c3cabd;
+  --color-stone-400: #9aa693;
+  --color-sage-400: #93b29b;
+  --color-sage-500: #7d9b84;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  /* Space: decorative bleeds never scroll the page sideways. */
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--rf-border-strong) transparent; }
   body {
     @apply bg-background text-foreground;
-    background-color: var(--background);
-  }
-
-
-  body {
-    line-height: 1.6;
+    font-family: var(--font-body), var(--font-arabic), system-ui, sans-serif;
     text-rendering: optimizeLegibility;
   }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), var(--font-arabic-display), var(--font-body), sans-serif;
-    letter-spacing: -0.012em;
-    line-height: 1.2;
+  /* Space RTL body face: Noto Sans Arabic first. */
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic), var(--font-body), system-ui, sans-serif;
   }
-
-  /* Space theme.css: Archivo headings/display run at 112% width
-     (wdth axis loaded in layout.tsx) and h1–h3 wrap balanced.
-     qe-numeral/qe-display/qe-h3 are the web names for the space
-     font-display numerals and rf-display/rf-h3 classes. */
+  .font-arabic {
+    font-family: var(--font-arabic), var(--font-body), sans-serif;
+  }
+  /* Space headings: Archivo display at 112% width, -0.02em tracking,
+     balanced wrap. h4-h6 stay in the body face, as in the Space. */
   h1, h2, h3, .font-display, .qe-display, .qe-h3, .qe-numeral {
+    font-family: var(--font-heading), var(--font-arabic-display), var(--font-body), sans-serif;
     font-stretch: 112%;
+    letter-spacing: -0.02em;
   }
-
-  h1, h2, h3 {
-    text-wrap: balance;
-  }
-
-  /* Arabic headings use Noto Kufi Arabic (space), not the Noto Sans
-     Arabic body face: no width stretch, no negative tracking (it
-     breaks letter joining), line-height 1.18 as in the space
-     [dir="rtl"] .rf-display/.rf-h1/.rf-h2/.rf-h3 rule. RF.h1/h2/h3
-     repeat the leading/tracking as rtl: utilities in space.ts,
-     since their leading-[…]/tracking-[…] utilities would otherwise
-     win over this base layer. */
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
-  html[dir="rtl"] h3,
-  html[dir="rtl"] h4,
-  html[dir="rtl"] h5,
-  html[dir="rtl"] h6 {
+  html[dir="rtl"] h3 {
     font-family: var(--font-arabic-display), var(--font-heading), sans-serif;
     font-stretch: normal;
     letter-spacing: 0;
     line-height: 1.18;
   }
-
-  html[dir="rtl"] body {
-    line-height: 1.75;
-  }
-
-  .font-arabic,
-  .font-arabic body {
-    font-family: var(--font-arabic), var(--font-body), sans-serif;
-  }
-
-  /* Latin words inside Arabic text (CPGE, ENSA, emails) fall back to Noto Sans. */
+  /* Letter-spacing breaks Arabic letter joining. */
   html[dir="rtl"] [class*="tracking-"] {
     letter-spacing: 0;
   }
-
-  /* Logo wordmark: "Rafi9i" in FR/EN, "رفيقي" in AR/Darija. Keyed on the
-     <html dir> set before paint (not :dir(), which follows text content). */
-  .rafi-wordmark-latin {
-    display: contents;
+  ::selection { background: var(--rf-selection); color: var(--rf-text); }
+  .dark ::selection { color: var(--rf-on-panel); }
+  input, textarea, select { caret-color: var(--rf-accent-text); }
+  :focus-visible {
+    outline: 2px solid var(--rf-accent-text);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
-  .rafi-wordmark-ar {
-    display: none;
-  }
-  html[dir="rtl"] .rafi-wordmark-latin {
-    display: none;
-  }
-  html[dir="rtl"] .rafi-wordmark-ar {
-    display: inline;
-  }
-
-  ::selection {
-    background: rgba(248, 133, 65, 0.25);
-    color: #141210;
-  }
-
-  /* ── Enhanced Text Contrast for Light Mode ── */
-  html:not(.dark) {
-    color-scheme: light;
-  }
-
-  html:not(.dark) body {
-    color: #171717;
-  }
-
-  /* Legible secondary and muted text on light backgrounds */
-  html:not(.dark) .text-slate-400,
-  html:not(.dark) .text-stone-400,
-  html:not(.dark) .text-gray-400 {
-    color: #55604f;
-  }
-
-  html:not(.dark) .text-slate-500,
-  html:not(.dark) .text-stone-500,
-  html:not(.dark) .text-gray-500 {
-    color: #3d473a;
-  }
-
-  html:not(.dark) .text-slate-600,
-  html:not(.dark) .text-stone-600,
-  html:not(.dark) .text-gray-600 {
-    color: #232b21;
-  }
-
-  html:not(.dark) h1,
-  html:not(.dark) h2,
-  html:not(.dark) h3,
-  html:not(.dark) h4,
-  html:not(.dark) h5,
-  html:not(.dark) h6 {
-    color: #171b16;
-  }
-
-  html.dark {
-    color-scheme: dark;
-  }
-
-  .dark ::selection {
-    background: rgba(248, 133, 65, 0.35);
-    color: #fff4ec;
-  }
-
-  /* Tailwind v4 dropped the pointer cursor on buttons; every clickable
-     control should advertise itself (UI/UX checklist). */
+  /* Space base: controls keep a 2rem minimum height. */
+  button, [role="button"], select, summary,
+  input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   summary,
@@ -340,41 +288,9 @@
   label[for] {
     cursor: pointer;
   }
-
-  /* One consistent, high-contrast keyboard focus ring in both themes. */
-  a:focus-visible,
-  button:focus-visible,
-  summary:focus-visible,
-  [role="button"]:focus-visible,
-  [tabindex]:not([tabindex="-1"]):focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  /* Sleek modern scrollbar */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #c9c2ae transparent;
-  }
-  .dark * {
-    scrollbar-color: #524540 transparent;
-  }
-  *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  *::-webkit-scrollbar-thumb {
-    background: #c9c2ae;
-    border-radius: 999px;
-  }
-  .dark *::-webkit-scrollbar-thumb {
-    background: #524540;
-  }
-  *::-webkit-scrollbar-thumb:hover {
-    background: #a39a80;
-  }
-  *::-webkit-scrollbar-track {
-    background: transparent;
+  /* Space surface cross-fade on theme change. */
+  .rafi-card, header, footer, input, textarea, select {
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
   }
 }
 
@@ -384,53 +300,26 @@
 /* ---------------------------------------------------------------- */
 
 @layer components {
-  /* Crisp Premium Card */
+  /* Space rafi-card: hairline border, one elegant shadow per theme. */
   .rafi-card {
-    border-radius: 0.5rem;
+    border-radius: 1.25rem;
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--card-foreground);
-    box-shadow: none;
+    box-shadow: var(--rf-shadow-card);
   }
-
-  /* Dark surfaces gain depth from a faint top highlight + deeper shadow
-     instead of a light drop shadow that disappears on dark backgrounds. */
-  .dark .rafi-card {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 247, 241, 0.04),
-      0 1px 2px rgba(0, 0, 0, 0.4),
-      0 10px 24px -12px rgba(0, 0, 0, 0.6);
-  }
-
   .rafi-card-hover {
-    transition:
-      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.2s ease;
+    transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1), border-color .2s ease, background-color .2s ease;
   }
-
-  .rafi-card-hover:hover {
-    transform: translateY(-2px);
-    border-color: #f79a63;
-    box-shadow:
-      0 12px 30px -8px rgba(39, 29, 24, 0.1),
-      0 4px 6px -2px rgba(39, 29, 24, 0.04);
-  }
-
-  .dark .rafi-card-hover:hover {
-    border-color: rgba(248, 133, 65, 0.55);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 247, 241, 0.05),
-      0 0 0 1px rgba(248, 133, 65, 0.15),
-      0 16px 36px -14px rgba(248, 133, 65, 0.28);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rafi-card-hover,
+  @media (hover: hover) and (pointer: fine) {
     .rafi-card-hover:hover {
-      transform: none;
-      transition: none;
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--rf-accent) 55%, transparent);
     }
+  }
+  .rafi-card-hover:active { transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .rafi-card-hover, .rafi-card-hover:hover { transform: none; transition: none; }
   }
 
   /* Eyebrow label */
@@ -472,24 +361,19 @@
     color: #f2762e;
   }
 
-  .rf-zellige {
-    position: relative;
-    isolation: isolate;
+  /* Legacy motif classes, neutralized as in the Space: structure
+     carries the design now. */
+  .rf-arch, .rf-arch-sm { border-radius: 1.25rem; }
+  .rf-arch-frame { border-radius: 1.25rem; box-shadow: inset 0 0 0 1px var(--border); }
+  .rf-zellige, .rf-zellige-light { background-image: none; }
+  .rf-trail, .rf-trail-light { height: 1px; background: var(--border); }
+  .rf-sticker { border-radius: 999px; background: var(--card); padding: 4px; }
+  .rf-tag {
+    align-items: center; gap: .4rem; border-radius: 999px;
+    padding: .3rem .7rem; font-size: .72rem; font-weight: 800; letter-spacing: .02em;
   }
-  .rf-zellige::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0.35;
-    background-image: radial-gradient(#d8d2c2 1.2px, transparent 1.2px);
-    background-size: 20px 20px;
-  }
-  .dark .rf-zellige::before {
-    opacity: 0.5;
-    background-image: radial-gradient(#3d332e 1.2px, transparent 1.2px);
-  }
+  .rf-ghost-word { display: none; }
+  .rf-sun { background: radial-gradient(circle, color-mix(in srgb, var(--rf-accent) 16%, transparent), transparent 70%); }
 
   .rf-skip-link {
     position: absolute;
@@ -514,35 +398,21 @@
 /* ---------------------------------------------------------------- */
 
 @keyframes float-character {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(0.8deg);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 0.4;
-  }
-  100% {
-    transform: scale(0.95);
-    opacity: 0.8;
-  }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rf-accent) 55%, transparent); }
+  100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--rf-accent) 0%, transparent); }
 }
 
 .rf-float {
-  animation: float-character 3.8s ease-in-out infinite;
+  animation: float-character 5s ease-in-out infinite;
 }
 
 .rf-pulse {
-  animation: pulse-ring 2.5s ease-in-out infinite;
+  animation: pulse-ring .8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
 @keyframes rf-bounce {
@@ -589,101 +459,159 @@
 }
 
 /* ── Quiet Editorial design system (ported from the accepted space) ──
-   Motion language: uncover, orange trail, spring settle, recede. */
+   Motion language: uncover, orange trail, spring settle, recede.
+   Values below mirror rafi9i-space/client/src/theme.css rf-* rules. */
 :root{
   --qe-ink:#111613; --qe-porcelain:#f5f6f3; --qe-signal:#e85a17;
   --qe-hairline:#bcc7ae; --qe-ease-out:cubic-bezier(0.23,1,0.32,1);
   --qe-ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --qe-spring:cubic-bezier(0.34,1.25,0.64,1);
   --qe-shell:80rem;
 }
 .dark{ --qe-ink:#eef1ea; --qe-porcelain:#0e130f; --qe-hairline:#45543f; }
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{transition:background-color .35s ease,color .35s ease}
+/* Theme switch cross-fade: .qe-theming on <html> for ~350ms (Space
+   rf-theming); toggles add/remove it, first paint never animates. */
+.qe-theming *, .qe-theming *::before, .qe-theming *::after{
+  transition:background-color .3s ease,border-color .3s ease,color .3s ease,
+    fill .3s ease,stroke .3s ease,box-shadow .3s ease !important;
+}
+@media (prefers-reduced-motion:reduce){
+  .qe-theming *, .qe-theming *::before, .qe-theming *::after{transition:none !important}
+}
 .qe-shell{margin-inline:auto;width:100%;max-width:var(--qe-shell);padding-inline:1rem}
 @media(min-width:640px){.qe-shell{padding-inline:1.5rem}}
 @media(min-width:1024px){.qe-shell{padding-inline:2rem}}
-.qe-numeral{font-family:var(--font-heading),sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.qe-numeral{font-family:var(--font-heading),var(--font-arabic-display),var(--font-body),sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .qe-rule{border-top:1px solid var(--qe-hairline)}
-.qe-press{transition:transform .14s var(--qe-ease-out),background-color .18s ease,color .18s ease,border-color .18s ease}
-.qe-press:active{transform:scale(.97)}
-/* line-mask headline reveal */
-@keyframes qe-line-up{from{transform:translateY(110%)}to{transform:translateY(0)}}
-.qe-line-mask{display:block;overflow:hidden}
-.qe-line-mask>span{display:block;animation:qe-line-up .7s var(--qe-ease-out) both}
-.qe-line-mask:nth-child(2)>span{animation-delay:.08s}
-.qe-line-mask:nth-child(3)>span{animation-delay:.16s}
-/* logo circular-mask reveal + wordmark slide-out + shine */
-@keyframes qe-logo-mask{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-@keyframes qe-wordmark-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
-html[dir="rtl"] .qe-wordmark-anim{animation-name:qe-wordmark-in-rtl}
-@keyframes qe-wordmark-in-rtl{from{opacity:0;transform:translateX(.6rem)}to{opacity:1;transform:translateX(0)}}
-.qe-logo-mark{animation:qe-logo-mask .65s var(--qe-ease-out) both}
-.qe-wordmark-anim{animation:qe-wordmark-in .55s var(--qe-ease-out) .18s both}
-.qe-logo-shine{position:relative;overflow:hidden}
-.qe-logo-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
-.qe-logo-shine:hover::after{transform:translateX(120%);transition:transform .6s var(--qe-ease-out)}
-/* Index drawer: layered sheets + fade-sweep links */
-@keyframes qe-sheet-in{from{transform:translateY(-100%)}to{transform:translateY(0)}}
-@keyframes qe-link-sweep{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:translateY(0)}}
-.qe-index-sheet{animation:qe-sheet-in .45s var(--qe-ease-in-out) both}
-.qe-index-sheet-trail{animation:qe-sheet-in .45s var(--qe-ease-in-out) .07s both}
-.qe-index-link{animation:qe-link-sweep .5s var(--qe-ease-out) both}
-.qe-index-link .qe-index-label{background-image:linear-gradient(currentColor,currentColor);background-size:0% 3px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .3s var(--qe-ease-out),color .2s ease}
-html[dir="rtl"] .qe-index-link .qe-index-label{background-position:100% 100%}
-.qe-index-link:hover .qe-index-label,.qe-index-link:focus-visible .qe-index-label{background-size:100% 3px;color:var(--qe-signal)}
-/* chapter-card / logo-cover wipe */
-@keyframes qe-wipe-in{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes qe-wipe-out{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
-.qe-wipe-in{animation:qe-wipe-in .38s var(--qe-ease-in-out) both}
-.qe-wipe-out{animation:qe-wipe-out .38s var(--qe-ease-in-out) both}
-@keyframes qe-ring-sweep{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:rotate(0deg) scale(1);opacity:1}}
-.qe-ring-sweep{animation:qe-ring-sweep .5s var(--qe-ease-out) both}
-/* diagonal clip reveal + sweep reveal */
-.qe-diagonal{clip-path:polygon(0 2.5rem,100% 0,100% calc(100% - 2.5rem),0 100%)}
-@keyframes qe-sweep-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-html[dir="rtl"] .qe-sweep{animation-name:qe-sweep-in-rtl}
-@keyframes qe-sweep-in-rtl{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
-.qe-sweep{animation:qe-sweep-in .6s var(--qe-ease-out) both}
-/* color-stack sheets (offset layer behind, never over content) */
-.qe-stack{position:relative;isolation:isolate}
-.qe-stack::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--qe-signal);transform:translate(.55rem,.55rem)}
-html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
-/* spotlight: hovered/focused item full, siblings recede (floor keeps text legible) */
+.qe-press{transition:transform .14s var(--qe-ease-out),border-color .18s ease,background-color .18s ease,color .18s ease}
+.qe-press:active{transform:scale(.985)}
+/* Space rf-btn: shine sweep, press scale, travelling arrow. */
+.qe-btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .14s var(--qe-ease-out),background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.qe-btn::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.28) 50%,transparent 65%);transform:translateX(-130%);transition:transform .5s var(--qe-ease-out);pointer-events:none}
+html[dir="rtl"] .qe-btn::after{transform:translateX(130%)}
 @media(hover:hover) and (pointer:fine){
-  .qe-spotlight-group:hover .qe-spotlight-item,.qe-spotlight-group:focus-within .qe-spotlight-item{opacity:.62}
-  .qe-spotlight-group .qe-spotlight-item:hover,.qe-spotlight-group .qe-spotlight-item:focus-within{opacity:1}
+  .qe-btn:hover::after{transform:translateX(130%)}
+  html[dir="rtl"] .qe-btn:hover::after{transform:translateX(-130%)}
+  .qe-btn:hover svg.qe-arrow{transform:translateX(3px)}
+  html[dir="rtl"] .qe-btn:hover svg.qe-arrow{transform:translateX(-3px) rotate(180deg)}
 }
-.qe-spotlight-item{transition:opacity .25s ease}
+.qe-btn:active{transform:scale(.97)}
+.qe-btn>*{position:relative;z-index:2}
+.qe-btn svg{transition:transform .18s var(--qe-ease-out)}
+/* Space rf-switch + rf-xfade (theme toggle). */
+.qe-switch{position:relative;flex:none;width:3.4rem;height:1.9rem;border-radius:999px;background:var(--rf-skeleton);box-shadow:inset 0 0 0 1px var(--rf-border-strong);transition:background-color .25s ease,transform .14s var(--qe-ease-out);cursor:pointer}
+.qe-switch:active{transform:scale(.96)}
+.qe-switch .qe-knob{position:absolute;top:50%;inset-inline-start:3px;display:flex;align-items:center;justify-content:center;width:1.55rem;height:1.55rem;border-radius:999px;background:var(--rf-panel);color:var(--rf-on-panel);transform:translateY(-50%);transition:transform .28s var(--qe-spring),background-color .25s ease,color .25s ease}
+.qe-switch[data-on="true"]{background:var(--rf-panel-2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-on-panel) 38%,transparent)}
+.qe-switch[data-on="true"] .qe-knob{transform:translateY(-50%) translateX(1.48rem);background:var(--rf-accent);color:var(--rf-on-accent)}
+html[dir="rtl"] .qe-switch[data-on="true"] .qe-knob{transform:translateY(-50%) translateX(-1.48rem)}
+.qe-xfade{position:relative;display:inline-flex;flex:none}
+.qe-xfade>svg{position:absolute;inset:0;margin:auto;transition:opacity .22s var(--qe-ease-out),filter .22s var(--qe-ease-out),transform .22s var(--qe-ease-out)}
+.qe-xfade>svg[data-show="false"]{opacity:0;filter:blur(4px);transform:scale(.72) rotate(-14deg)}
+.qe-xfade>svg[data-show="true"]{opacity:1;filter:blur(0);transform:scale(1) rotate(0deg)}
+/* line-mask headline reveal (Space rf-line-mask) */
+@keyframes qe-line-up{to{transform:translateY(0)}}
+.qe-line-mask{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.qe-line-mask>span{display:block;transform:translateY(112%);animation:qe-line-up .78s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
+/* logo circular-mask reveal + wordmark slide-out (Space rf-logo-*) */
+@keyframes qe-logo-mask{from{clip-path:circle(0% at 50% 58%);transform:rotate(-14deg) scale(.82)}60%{clip-path:circle(72% at 50% 50%)}to{clip-path:circle(75% at 50% 50%);transform:rotate(0deg) scale(1)}}
+.qe-logo-mark{animation:qe-logo-mask .72s var(--qe-ease-out) both}
+@keyframes qe-wordmark-in{from{transform:translateX(-112%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes qe-wordmark-in-rtl{from{transform:translateX(112%);opacity:0}to{transform:translateX(0);opacity:1}}
+.qe-wordmark-anim{animation:qe-wordmark-in .55s var(--qe-ease-out) .28s both}
+html[dir="rtl"] .qe-wordmark-anim{animation-name:qe-wordmark-in-rtl}
+/* chapter-cover ring (Space rf-cover-mark::after) */
+@keyframes qe-ring-sweep{from{transform:rotate(-120deg) scale(.86);opacity:0}35%{opacity:1}to{transform:rotate(38deg) scale(1);opacity:.9}}
+.qe-ring-sweep{animation:qe-ring-sweep .8s var(--qe-ease-out) .08s both}
+/* diagonal section edge (Space rf-diagonal-band) */
+.qe-diagonal{clip-path:polygon(0 1.6vw,100% 0,100% calc(100% - 1.6vw),0 100%)}
+/* trail draw (Space rf-trail-draw, PageShell hairline) */
+.qe-trail-draw{transform-origin:left center;transform:scaleX(0);transition:transform .9s var(--qe-ease-out) .1s}
+html[dir="rtl"] .qe-trail-draw{transform-origin:right center}
+.qe-trail-draw.qe-in{transform:scaleX(1)}
+/* color-stack sheets (Space rf-stack): orange leads, sand follows,
+   they square up on hover. */
+.qe-stack{position:relative;isolation:isolate}
+.qe-stack::before,.qe-stack::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transition:transform .45s var(--qe-spring)}
+.qe-stack::before{background:var(--rf-accent);transform:rotate(1.15deg) translate(6px,7px)}
+.qe-stack::after{background:var(--rf-stack-sheet);transform:rotate(-.8deg) translate(-5px,9px)}
+@media(hover:hover) and (pointer:fine){
+  .qe-stack:hover::before{transform:rotate(.35deg) translate(3px,4px)}
+  .qe-stack:hover::after{transform:rotate(-.25deg) translate(-2px,5px)}
+}
+@media(max-width:40rem){
+  .qe-stack::before{transform:rotate(.7deg) translate(4px,5px)}
+  .qe-stack::after{transform:rotate(-.5deg) translate(-3px,6px)}
+}
 /* spotlight fields (space rf-spot): lit field full, others recede */
 .qe-spot>*{transition:opacity .3s var(--qe-ease-out),filter .3s var(--qe-ease-out),transform .3s var(--qe-ease-out)}
 @media(hover:hover) and (pointer:fine){
   .qe-spot:hover>*:not(:hover),.qe-spot:focus-within>*:not(:focus-within){opacity:.62;filter:saturate(.6)}
 }
 .qe-spot[data-focus]>*:not([data-lit="true"]){opacity:.66;filter:saturate(.65)}
+/* skeleton: layout-shaped, theme-token shimmer (Space rf-skeleton) */
+.qe-skeleton{position:relative;overflow:hidden;flex:none;background:var(--rf-skeleton);border-radius:.75rem}
+.qe-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--rf-skeleton-shine) 50%,transparent 70%);transform:translateX(-110%);animation:qe-shimmer 1.5s ease-in-out infinite}
+html[dir="rtl"] .qe-skeleton::after{transform:translateX(110%);animation-name:qe-shimmer-rtl}
+@keyframes qe-shimmer{to{transform:translateX(110%)}}
+@keyframes qe-shimmer-rtl{to{transform:translateX(-110%)}}
+.qe-skel-line{height:.85rem;border-radius:999px}
+.qe-skel-circle{border-radius:999px}
+.qe-skel-pill{border-radius:999px}
+/* pulse-to-confirm ring (Space rf-armed) */
+@keyframes qe-pulse-ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rf-accent) 55%,transparent)}100%{box-shadow:0 0 0 16px color-mix(in srgb,var(--rf-accent) 0%,transparent)}}
+.qe-pulse-confirm{animation:qe-pulse-ring .8s var(--qe-ease-out) infinite}
+/* FAB (Space rf-fab / rf-fab-item / rf-fab-main) */
+@keyframes qe-fab-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.qe-fab{animation:qe-fab-in .4s var(--qe-ease-out) .35s both}
+.qe-fab-main{transition:transform .16s var(--qe-ease-out),background-color .18s ease}
+@media(hover:hover) and (pointer:fine){.qe-fab-main:hover{transform:translateY(-2px)}}
+.qe-fab-main:active{transform:scale(.96)}
+.qe-fab-main[data-open="true"]{animation:qe-pulse-ring 1.1s var(--qe-ease-out) infinite}
+@keyframes qe-fab-item-in{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.qe-fab-item{animation:qe-fab-item-in .24s var(--qe-ease-out) both;animation-delay:var(--d,0s);transform-origin:bottom right;clip-path:inset(-30% -10% -30% -10%)}
+html[dir="rtl"] .qe-fab-item{transform-origin:bottom left}
+/* parallax + bending panels (Space rf-parallax / rf-bend) */
+.qe-parallax{transform:translate3d(0,var(--py,0px),0);will-change:transform}
+.qe-bend{transform:perspective(1100px) rotateX(var(--bx,0deg)) rotateY(var(--by,0deg));transition:transform .45s var(--qe-spring);transform-style:preserve-3d;will-change:transform}
+.qe-bend[data-bending="true"]{transition:transform .12s ease-out}
+/* page enter (Space rf-page) */
+@keyframes qe-page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.qe-page{animation:qe-page-in .26s var(--qe-ease-out) both}
+/* mascot moods (Space rf-fox): idle peek, happy hop, celebrate hop x2
+   with ring, thinking sway. Applied to the img inside .qe-fox. */
+.qe-fox{position:relative;display:inline-flex;flex:none}
+.qe-fox img{transition:transform .25s var(--qe-spring)}
+@keyframes qe-peek{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.qe-peek{animation:qe-peek 4s ease-in-out infinite}
+@keyframes qe-hop{0%{transform:translateY(0) rotate(0deg)}38%{transform:translateY(-9%) rotate(-4deg)}68%{transform:translateY(0) rotate(2deg)}100%{transform:translateY(0) rotate(0deg)}}
+.qe-mood-happy{animation:qe-hop .55s var(--qe-ease-out) both}
+.qe-mood-celebrate{animation:qe-hop .62s var(--qe-ease-out) 2}
+.qe-fox[data-mood="celebrate"]::after{content:"";position:absolute;inset:4%;border-radius:999px;border:2px solid color-mix(in srgb,var(--rf-accent) 65%,transparent);pointer-events:none;animation:qe-fox-ring .9s var(--qe-ease-out) both}
+@keyframes qe-fox-ring{from{transform:scale(.72);opacity:.9}to{transform:scale(1.28);opacity:0}}
+@keyframes qe-thinking{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-2%)}}
+.qe-mood-thinking{animation:qe-thinking 1.6s ease-in-out infinite}
+@media(hover:hover) and (pointer:fine){
+  .qe-fox[data-mood="idle"]:hover img{transform:rotate(-5deg) scale(1.05)}
+}
 @media (prefers-reduced-motion:reduce){
+  .qe-page,.qe-fab,.qe-fab-item{animation:qe-fade .18s ease both !important;animation-delay:0s !important}
+  @keyframes qe-fade{from{opacity:0}to{opacity:1}}
+  .qe-line-mask>span,.qe-logo-mark,.qe-wordmark-anim,.qe-ring-sweep,
+  .qe-mood-happy,.qe-mood-celebrate,.qe-mood-thinking,
+  .qe-fox[data-mood="celebrate"]::after{animation:qe-fade .18s ease both !important;animation-delay:0s !important}
+  .qe-line-mask>span{transform:none}
+  .qe-peek,.qe-pulse-confirm,.qe-fab-main[data-open="true"]{animation:none !important}
+  .qe-skeleton::after{animation:none;opacity:0}
+  .qe-press:active,.qe-btn:active,.qe-switch:active,.qe-fab-main:active{transform:none}
+  .qe-btn::after,.qe-xfade>svg,.qe-switch .qe-knob,.qe-stack::before,.qe-stack::after,
+  .qe-trail-draw,.qe-fab-main{transition-duration:.01ms !important;transition-delay:0s !important}
+  .qe-trail-draw{transform:none}
+  .qe-parallax,.qe-bend{transform:none !important;transition:none !important}
   .qe-spot>*{transition:none}
   .qe-spot:hover>*:not(:hover),.qe-spot:focus-within>*:not(:focus-within),.qe-spot[data-focus]>*:not([data-lit="true"]){opacity:1;filter:none}
-}
-/* skeleton shimmer, theme-adaptive */
-@keyframes qe-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-.qe-skeleton{border-radius:.375rem;background:linear-gradient(90deg,var(--muted) 25%,var(--secondary) 50%,var(--muted) 75%);background-size:200% 100%;animation:qe-shimmer 1.4s linear infinite}
-/* pulse-to-confirm ring */
-@keyframes qe-pulse-ring{0%{box-shadow:0 0 0 0 rgba(242,106,27,.55)}100%{box-shadow:0 0 0 14px rgba(242,106,27,0)}}
-.qe-pulse-confirm{animation:qe-pulse-ring .9s var(--qe-ease-out) infinite}
-/* mascot moods */
-@keyframes qe-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14%) scale(.98,1.02)}65%{transform:translateY(0) scale(1.03,.97)}}
-.qe-mood-happy{animation:qe-hop .6s var(--qe-ease-out)}
-@keyframes qe-celebrate{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18%) rotate(-4deg)}60%{transform:translateY(-6%) rotate(4deg)}}
-.qe-mood-celebrate{animation:qe-celebrate .9s var(--qe-ease-out)}
-@keyframes qe-thinking{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.qe-mood-thinking{animation:qe-thinking 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){
-  .qe-line-mask>span,.qe-logo-mark,.qe-wordmark-anim,.qe-index-sheet,.qe-index-sheet-trail,.qe-index-link,
-  .qe-wipe-in,.qe-wipe-out,.qe-ring-sweep,.qe-sweep,.qe-pulse-confirm,.qe-mood-happy,.qe-mood-celebrate,.qe-mood-thinking{animation:none}
-  .qe-skeleton{animation:none}
-  .qe-press:active{transform:none}
-  body{transition:none}
 }
 
 /* Hero (ported from Space theme.css rf-display/rf-lead/rf-h3/rf-dial) */
@@ -691,26 +619,21 @@ html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
 .qe-h3{font-size:1.375rem;line-height:1.22;letter-spacing:-.015em}
 .qe-lead{font-size:1.125rem;line-height:1.62}
 html[dir="rtl"] .qe-display,html[dir="rtl"] .qe-h3{font-family:var(--font-arabic-display),var(--font-heading),sans-serif;font-stretch:normal;letter-spacing:0;line-height:1.18}
-.qe-hero .qe-line-mask{padding-bottom:.12em;margin-bottom:-.12em}
-.qe-hero .qe-line-mask>span{transform:translateY(112%);animation:qe-line-up .78s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
 @keyframes qe-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .qe-rise{animation:qe-rise .45s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
 @keyframes qe-msg-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .qe-msg{animation:qe-msg-in .26s var(--qe-ease-out) both}
 .qe-progress{position:relative;overflow:hidden}
-.qe-progress>.qe-progress-fill{position:relative;height:100%;border-radius:999px;background:var(--qe-signal);transition:width .65s var(--qe-ease-out)}
+.qe-progress>.qe-progress-fill{position:relative;height:100%;border-radius:999px;background:var(--rf-accent);transition:width .65s var(--qe-ease-out)}
 /* Dial: semicircular rotary stream picker, needle springs with overshoot */
 .qe-dial{touch-action:none;cursor:grab}
 .qe-dial:active{cursor:grabbing}
-.qe-dial-track{stroke:var(--qe-hairline)}
-.qe-dial-tick{stroke:var(--muted-foreground);opacity:.55}
 .qe-dial-needle{transform-origin:50% 96%;transition:transform .55s cubic-bezier(.34,1.45,.5,1);will-change:transform}
 .qe-dial[data-dragging="true"] .qe-dial-needle{transition:none}
 .qe-dial-stop{transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.34,1.25,.64,1),background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
 .qe-dial-stop:active{transform:translate(-50%,-50%) scale(.94)}
 .qe-dial-stop[data-active="true"]{transform:translate(-50%,-50%) scale(1.12)}
 @media (prefers-reduced-motion:reduce){
-  .qe-rise,.qe-msg{animation:none}
-  .qe-hero .qe-line-mask>span{animation:none;transform:none}
+  .qe-rise,.qe-msg{animation:qe-fade .18s ease both !important;animation-delay:0s !important}
   .qe-dial-needle,.qe-dial-stop,.qe-progress>.qe-progress-fill{transition-duration:.01ms!important;transition-delay:0s!important}
 }

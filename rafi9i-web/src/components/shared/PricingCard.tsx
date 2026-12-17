@@ -1,11 +1,14 @@
-/**
- * Rafi9i — PricingCard (Luminous Educational Edition)
- * Clean, trustworthy pricing cards with amber/orange highlights and emerald checks.
- */
 "use client";
 
+/**
+ * Rafi9i — PricingCard (Space PricingColumns article): the free
+ * plan is a ruled column (border-t-2, no card), Premium is the ink
+ * rf-panel on the stack sheet. Price at rf-num-xl, plan name at
+ * text-base, check-marked features, rf-btn-std CTA.
+ */
 import { Check } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "./Buttons";
+import { RF } from "@/components/design/space";
 import { useI18n } from "@/lib/i18n";
 
 export interface PricingCardProps {
@@ -35,64 +38,90 @@ export default function PricingCard({
   badge,
 }: PricingCardProps) {
   const { t } = useI18n();
-  return (
+  const label = badge ?? (highlighted ? recommendationLabel ?? t("pricing.recommended") : undefined);
+
+  const article = (
     <article
-      className={`relative flex h-full flex-col border-t-2 p-7 sm:p-8 ${
+      className={
         highlighted
-          ? "qe-stack border-orange-500 bg-[#141a15] text-stone-100 dark:bg-[#1d271e]"
-          : "border-foreground bg-card text-card-foreground"
-      }`}
+          ? `${RF.panel} ${RF.panelBg} ${RF.onPanel} relative flex h-full w-full flex-col`
+          : "flex h-full flex-col border-t-2 border-foreground pt-8 sm:pt-11 lg:pt-[3.25rem]"
+      }
     >
-      {badge && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-950 ">
-          {badge}
-        </span>
-      )}
-
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-2xl font-bold">{name}</h3>
-        {highlighted && !badge && (
-          <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800 dark:bg-orange-950/50 dark:text-orange-300">
-            {recommendationLabel ?? t("pricing.recommended")}
+      <div className="flex min-h-7 items-center justify-between gap-3">
+        <h3
+          className={`text-base font-extrabold ${
+            highlighted ? "!text-orange-400" : "text-foreground"
+          }`}
+        >
+          {name}
+        </h3>
+        {label && (
+          <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold text-[#0b0f0d] dark:text-[#0e130f]">
+            {label}
           </span>
         )}
       </div>
-
-      <p className="mt-2 text-sm leading-relaxed opacity-80">{description}</p>
-
-      <div className="mt-6 flex items-baseline gap-2 border-b border-current/15 pb-6">
+      <p className="mt-3 flex items-baseline gap-2">
         {price ? (
-          <span className="qe-numeral text-5xl tracking-tight">{price}</span>
+          <>
+            <span className={`${RF.numXl} ${highlighted ? "" : "text-foreground"}`}>{price}</span>
+            <span
+              className={`text-sm font-bold ${
+                highlighted ? RF.onPanelDim : "text-[#5b6654] dark:text-[#a9b59e]"
+              }`}
+            >
+              {pricePeriod ?? t("pricing.freePeriod")}
+            </span>
+          </>
         ) : (
-          <span className="text-2xl font-bold text-orange-600 dark:text-orange-400">{unavailableLabel ?? t("status.soon")}</span>
-        )}
-        {price && (
-          <span className="text-xs text-muted-foreground">
-            {pricePeriod ?? t("pricing.freePeriod")}
+          <span className="text-2xl font-extrabold text-orange-600 dark:text-orange-400">
+            {unavailableLabel ?? t("status.soon")}
           </span>
         )}
-      </div>
-
-      <ul className="mt-6 flex-1 space-y-3">
+      </p>
+      <p
+        className={`${RF.small} mt-3 max-w-sm ${
+          highlighted ? RF.onPanelDim : "text-[#414c3d] dark:text-[#c9d2c0]"
+        }`}
+      >
+        {description}
+      </p>
+      <ul className="mt-7 flex-1 space-y-3">
         {features.map((feature) => (
-          <li key={feature} className="flex items-start gap-3 text-sm">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" strokeWidth={3} aria-hidden />
-            <span>{feature}</span>
+          <li
+            key={feature}
+            className={`flex items-start gap-2.5 text-sm font-medium ${
+              highlighted
+                ? "text-[#f5f6f3] dark:text-[#eef1ea]"
+                : "text-[#333b31] dark:text-[#dde1d8]"
+            }`}
+          >
+            <Check
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                highlighted ? "text-orange-400" : "text-orange-600 dark:text-orange-400"
+              }`}
+              strokeWidth={3}
+              aria-hidden
+            />
+            {feature}
           </li>
         ))}
       </ul>
-
-      <div className="mt-8 pt-4">
+      <div className="mt-9">
         {highlighted ? (
-          <PrimaryButton href={cta.href} className="w-full">
+          <PrimaryButton href={cta.href} tone="orange" size="lg" className="w-full sm:w-auto">
             {cta.label}
           </PrimaryButton>
         ) : (
-          <SecondaryButton href={cta.href} className="w-full">
+          <SecondaryButton href={cta.href} size="lg" className="w-full sm:w-auto">
             {cta.label}
           </SecondaryButton>
         )}
       </div>
     </article>
   );
+
+  if (!highlighted) return article;
+  return <div className="qe-stack relative flex h-full rounded-[1.25rem]">{article}</div>;
 }

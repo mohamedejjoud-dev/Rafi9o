@@ -46,7 +46,7 @@ export default function DashboardNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`qe-press relative pb-3 pt-1 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
+            className={`qe-press relative pb-3 text-sm font-extrabold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-base ${
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-orange-700 dark:hover:text-orange-300"

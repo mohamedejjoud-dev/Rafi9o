@@ -1,7 +1,7 @@
 /**
  * Rafi9i — Dashboard home. Space composition: stat strip with big
  * numerals, top-match / next-action ruled columns, ink premium panel.
- * Data, trial logic and the demo fallback are unchanged.
+ * Data and trial logic unchanged; no demo fallback, no fake figures.
  */
 "use client";
 
@@ -18,7 +18,8 @@ import {
   TrendingUp,
   User,
 } from "lucide-react";
-import FoxGuide from "@/components/fox/FoxGuide";
+import Image from "next/image";
+import CountUp from "@/components/motion/CountUp";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import StatCard from "@/components/dashboard/StatCard";
@@ -67,15 +68,11 @@ export default function DashboardPage() {
 
   if (error || !data) {
     return (
-      <div className="py-6">
+      <div className="mt-10">
         <ErrorState
           title={t("dsh.home.unavailable")}
           description={error ? t(error) : t("dsh.home.noData")}
           onRetry={load}
-          onDemoFallback={() => {
-            setData(demoFallbackDashboard(t));
-            setError("");
-          }}
         />
       </div>
     );
@@ -83,21 +80,13 @@ export default function DashboardPage() {
 
   const limited = dashboardIsLimited(data.trial);
   const challenge = data.weeklyChallenge;
-  const intlLocale = locale === "ar" ? "ar-MA" : locale === "en" ? "en-GB" : "fr-FR";
-  const today = new Intl.DateTimeFormat(intlLocale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
 
   return (
-    <div>
-      <p className="text-end text-xs font-semibold capitalize text-muted-foreground">{today}</p>
-
+    <div className="mt-10">
       {/* Stat strip */}
       <section
         aria-label={t("dsh.home.statsLabel")}
-        className="mt-4 grid grid-cols-2 gap-x-12 gap-y-10 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-x-12 gap-y-10 lg:grid-cols-4"
       >
         <StatCard
           icon={User}
@@ -129,74 +118,74 @@ export default function DashboardPage() {
         />
       </section>
 
-      {/* Top match + next action */}
-      <div className="mt-14 grid gap-x-12 gap-y-12 lg:grid-cols-2">
-        <article className={`border-t ${RF.hairline} pt-8`}>
-          {data.primaryField ? (
-            <>
-              <h2 className="text-sm font-extrabold text-muted-foreground">
-                {t("preview.topMatch")}
-              </h2>
-              <p className={`${RF.h3} mt-3 text-foreground`}>
-                {data.primaryField.name}{" "}
-                <span className="qe-numeral text-orange-600 dark:text-orange-400">
-                  {Math.round(data.primaryField.score)}%
-                </span>
-              </p>
-              <RateBar value={data.primaryField.score} label={data.primaryField.name} />
-              <p className={`${RF.small} mt-4 max-w-md text-muted-foreground`}>
-                {data.primaryField.nextAction}
-              </p>
-              <TextActionLink
-                className="mt-4"
-                href={limited ? "/results/free" : "/results/premium"}
-              >
-                {pick(
-                  locale,
-                  "Voir mon résultat complet",
-                  "See my full result",
-                  "عرض نتيجتي الكاملة"
-                )}
-              </TextActionLink>
-            </>
-          ) : (
-            <>
-              <FoxGuide
-                stage="dashboard"
-                mood="encouraging"
-                compact
-                message={t("dsh.home.noOrientation.body")}
-              />
-              <h2 className={`${RF.h3} mt-6 text-foreground`}>
-                {t("dsh.home.noOrientation.title")}
-              </h2>
-              <Link href="/assessment/basic" className={`${RF.btnStd} ${RF.btnInk} mt-6`}>
-                {t("hero.cta.free")}
-                <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
-              </Link>
-            </>
-          )}
-        </article>
+      {/* Top match + next action (space) / no-orientation row (space) */}
+      {data.primaryField ? (
+        <div className="mt-14 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+          <article className={`border-t ${RF.hairline} pt-8`}>
+            <h2 className="text-sm font-extrabold text-[#5b6654] dark:text-[#a9b59e]">
+              {t("preview.topMatch")}
+            </h2>
+            <p className={`${RF.h3} mt-3 text-foreground`}>
+              {data.primaryField.name}{" "}
+              <span className="qe-numeral text-orange-600 dark:text-orange-400">
+                <CountUp value={`${Math.round(data.primaryField.score)}%`} />
+              </span>
+            </p>
+            <RateBar value={data.primaryField.score} label={data.primaryField.name} />
+            <p className={`${RF.small} mt-4 max-w-md text-muted-foreground`}>
+              {data.primaryField.nextAction}
+            </p>
+            <TextActionLink
+              className="mt-4"
+              href={limited ? "/results/free" : "/results/premium"}
+            >
+              {pick(
+                locale,
+                "Voir mon résultat complet",
+                "See my full result",
+                "عرض نتيجتي الكاملة"
+              )}
+            </TextActionLink>
+          </article>
 
-        <article className={`border-t ${RF.hairline} pt-8`}>
-          <h2 className="text-sm font-extrabold text-muted-foreground">
-            {t("dsh.home.nextAction")}
-          </h2>
-          <p className="mt-3 text-lg font-extrabold leading-snug text-foreground sm:text-xl">
-            {data.nextAction}
-          </p>
-          <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
-            {t("dsh.home.stage")} — {data.orientationStage}
-          </p>
-          <RateBar
-            value={data.primaryField ? 70 : 20}
-            label={t("dsh.home.stageProgress")}
+          <article className={`border-t ${RF.hairline} pt-8`}>
+            <h2 className="text-sm font-extrabold text-[#5b6654] dark:text-[#a9b59e]">
+              {t("dsh.home.nextAction")}
+            </h2>
+            <p className={`${RF.h3} mt-3 text-foreground`}>{data.nextAction}</p>
+            <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
+              {t("dsh.home.stage")} — {data.orientationStage}
+            </p>
+            <TextActionLink className="mt-4" href="/dashboard/roadmap">
+              {t("dash.roadmap")}
+            </TextActionLink>
+          </article>
+        </div>
+      ) : (
+        <div
+          className={`mt-14 flex flex-col items-start gap-6 border-t ${RF.hairline} pt-12 sm:flex-row sm:items-center`}
+        >
+          <Image
+            src="/images/rafi9i-mark.png"
+            alt=""
+            width={80}
+            height={80}
+            className="rf-float h-20 w-20 shrink-0 object-contain"
           />
-          <TextActionLink className="mt-4" href="/dashboard/roadmap">
-            {t("dash.roadmap")}
-          </TextActionLink>
-        </article>
-      </div>
+          <div className="flex-1">
+            <h2 className={`${RF.h3} text-foreground`}>
+              {t("dsh.home.noOrientation.title")}
+            </h2>
+            <p className={`${RF.small} mt-2 max-w-xl text-muted-foreground`}>
+              {t("dsh.home.noOrientation.body")}
+            </p>
+          </div>
+          <Link href="/assessment/basic" className={`${RF.btnStd} ${RF.btnInk}`}>
+            {t("hero.cta.free")}
+            <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+          </Link>
+        </div>
+      )}
 
       {/* Weekly challenge */}
       {challenge && (
@@ -230,7 +219,7 @@ export default function DashboardPage() {
             aria-pressed={store.weeklyChallengeCompleted}
             onClick={() => store.setWeeklyChallengeCompleted(!store.weeklyChallengeCompleted)}
             className={`${RF.btnStd} mt-6 cursor-pointer ${
-              store.weeklyChallengeCompleted ? RF.btnOutline : RF.btnInk
+              store.weeklyChallengeCompleted ? "border border-[#7d8a72] text-foreground hover:border-foreground dark:border-[#3e4a41]" : RF.btnInk
             }`}
           >
             {store.weeklyChallengeCompleted ? t("dsh.weekly.resume") : t("dsh.markDone")}
@@ -253,7 +242,7 @@ export default function DashboardPage() {
                 <Crown className="h-7 w-7 shrink-0 text-orange-400" aria-hidden />
                 {t("premium.page.title")}
               </h2>
-              <p className={`${RF.numXl} mt-4`}>{t("premium.price")}</p>
+              <p className="mt-4 flex items-baseline gap-2"><span className={RF.numXl}>{t("premium.price")}</span><span className={`text-sm font-bold ${RF.onPanelDim}`}>{t("pricing.month")}</span></p>
               <p className={`${RF.small} ${RF.onPanelDim} mt-3 max-w-sm`}>
                 {t("ai.locked.text")}
               </p>
@@ -305,17 +294,3 @@ export default function DashboardPage() {
   );
 }
 
-/* Minimal fallback when the dashboard is completely unavailable. */
-function demoFallbackDashboard(t: (key: string) => string): DashboardData {
-  return {
-    profileCompletion: 25,
-    trial: { status: "not_started", startedAt: null, expiresAt: null, daysRemaining: 0, accessLevel: "free" },
-    orientationStage: t("dsh.home.fallback.stage"),
-    primaryField: null,
-    weeklyChallenge: null,
-    roadmapProgress: 0,
-    completedResources: 0,
-    streak: 0,
-    nextAction: t("dsh.home.fallback.next"),
-  };
-}

@@ -1,5 +1,5 @@
 /**
- * Rafi9i — FoxPath: Guided Milestone Track with 3D Rafi
+ * Rafi9i — FoxPath: Guided Milestone Track with Rafi
  * -----------------------------------------------------
  * Clean educational progression track where 3D Rafi rides above milestones.
  * Positions use inline-start so the track runs right-to-left in RTL locales.
@@ -47,23 +47,21 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
       <div className="relative mx-4 sm:mx-8">
         {/* 3D Rafi gliding above the track */}
         <div
-          className={`rf-slide absolute bottom-8 z-10 flex flex-col items-center ${CENTER_ON_START}`}
+          className={`absolute bottom-8 z-10 flex flex-col items-center [transition:inset-inline-start_.6s_cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${CENTER_ON_START}`}
           style={{ insetInlineStart: `${safe}%` }}
         >
           {message && !finished && (
             <FoxMessage message={message} compact className="mb-2 hidden max-w-[15rem] sm:block" />
           )}
-          <div className="rf-float">
-            <RafiFox mood={resolvedMood} stage={finished ? "achievement" : "assessment"} size={72} decorative />
-          </div>
+          <RafiFox mood={resolvedMood} stage={finished ? "achievement" : "assessment"} size={72} decorative />
         </div>
 
         {/* Educational Milestone Track */}
         <div className="mt-28">
-          <div className="relative h-2.5 rounded-full border border-border bg-muted shadow-inner">
+          <div className="relative h-1.5 rounded-full bg-[#bcc7ae] dark:bg-[#4f6049]">
             {/* Orange-amber progress line */}
             <div
-              className="h-full rounded-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500  shadow-orange-500/30 transition-all duration-700 ease-out rtl:bg-gradient-to-l"
+              className="h-full rounded-full bg-orange-500 transition-[width] duration-[650ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
               style={{ width: `${safe}%` }}
               role="progressbar"
               aria-valuenow={safe}
@@ -87,10 +85,10 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all duration-300 ${
                       isReached
-                        ? "border-emerald-500 bg-emerald-500 text-white "
+                        ? "border-[#3e4a41] bg-[#3e4a41] text-[#f5f6f3] dark:border-[#93b29b] dark:bg-[#93b29b] dark:text-[#0e130f]"
                         : isActive
-                          ? "border-orange-500 bg-card text-orange-600  ring-4 ring-orange-100 dark:text-orange-400 dark:ring-orange-900/50"
-                          : "border-slate-300 bg-card text-muted-foreground dark:border-slate-600"
+                          ? "border-orange-500 bg-[#ffffff] text-orange-600 ring-4 ring-orange-200/70 dark:bg-[#18201a] dark:text-orange-400 dark:ring-orange-800/50"
+                          : "border-[#7d8a72] bg-[#ffffff] text-[#5b6654] dark:border-[#64755a] dark:bg-[#18201a] dark:text-[#a9b59e]"
                     }`}
                   >
                     {isReached ? (
@@ -98,17 +96,17 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
                     ) : isActive ? (
                       <span className="h-2 w-2 animate-ping rounded-full bg-orange-500" />
                     ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#bcc7ae] dark:bg-[#45543f]" />
                     )}
                   </span>
                   <span
                     aria-current={isActive ? "step" : undefined}
                     className={`absolute top-8 whitespace-nowrap text-[11px] font-semibold tracking-wide ${labelPosition} ${
                       isActive
-                        ? "font-bold text-orange-700 dark:text-orange-400"
+                        ? "font-bold text-orange-700 dark:text-orange-300"
                         : isReached
-                          ? "font-semibold text-emerald-700 dark:text-emerald-400"
-                          : "text-muted-foreground"
+                          ? "font-semibold text-[#3e4a41] dark:text-[#93b29b]"
+                          : "text-[#5b6654] dark:text-[#a9b59e]"
                     }`}
                   >
                     {t(m.key)}
@@ -119,7 +117,7 @@ export default function FoxPath({ progress, message, mood, className = "" }: Fox
           </div>
 
           {/* Mobile label */}
-          <p className="mt-10 text-center text-xs font-semibold text-orange-700 dark:text-orange-400 sm:hidden">
+          <p className="mt-10 text-center text-xs font-semibold text-orange-700 dark:text-orange-300 sm:hidden">
             {t("pub.foxPath.current")} <span className="font-bold text-foreground">{activeLabel}</span>
           </p>
         </div>

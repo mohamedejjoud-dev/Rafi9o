@@ -77,13 +77,13 @@ export default function PublicFooter() {
   ];
 
   return (
-    <footer className="relative mt-auto overflow-hidden bg-[#111613] text-[#c3cabd]">
+    <footer className="relative mt-auto overflow-hidden bg-[#111613] text-[#c3cabd] dark:bg-[#1d271e]">
       <div className={`${SHELL} relative grid gap-12 pb-2 pt-16 md:grid-cols-12`}>
         <div className="md:col-span-6">
           <Link href="/" aria-label={t("pub.a11y.homeLink")} className="inline-block cursor-pointer">
             <RafiLogo size={42} onDark reveal />
           </Link>
-          <p className="mt-5 max-w-sm text-base font-medium leading-relaxed text-[#f5f6f3]">
+          <p className="mt-5 max-w-sm text-base font-medium leading-relaxed text-[#f5f6f3] dark:text-[#eef1ea]">
             {t("footer.tagline")}
           </p>
           <p className="mt-3 flex items-center gap-2 text-xs font-bold text-[#9aa693]">
@@ -93,7 +93,7 @@ export default function PublicFooter() {
         </div>
         {groups.map((group) => (
           <nav key={group.title} aria-label={group.title} className="md:col-span-3">
-            <h2 className="text-sm font-extrabold text-[#f5f6f3]">{group.title}</h2>
+            <h2 className="text-sm font-extrabold text-[#f5f6f3] dark:text-[#eef1ea]">{group.title}</h2>
             <ul className="mt-5 space-y-1">
               {group.links.map((link) => (
                 <li key={`${group.title}-${link.href}`}>
@@ -119,11 +119,11 @@ export default function PublicFooter() {
         aria-hidden
         className={`${SHELL} pointer-events-none relative will-change-transform`}
       >
-        <p className="select-none font-display text-[clamp(4.5rem,17vw,15rem)] font-extrabold leading-[0.82] tracking-[-0.03em] text-[rgb(245_246_243/0.1)] rtl:[letter-spacing:0]">
+        <p className="select-none font-display text-[clamp(4.5rem,17vw,15rem)] font-extrabold leading-[0.82] tracking-[-0.03em] text-[rgb(245_246_243/0.1)] dark:text-[rgb(238_241_234/0.1)] rtl:[letter-spacing:0]">
           Rafi9i
         </p>
       </div>
-      <div className="relative border-t border-[rgb(245_246_243/0.2)] py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
+      <div className="relative border-t border-[rgb(245_246_243/0.2)] dark:border-[rgb(238_241_234/0.2)] py-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
         <div
           className={`${SHELL} flex flex-col gap-3 text-xs leading-relaxed lg:flex-row lg:items-center lg:justify-between`}
         >
@@ -141,7 +141,7 @@ export default function PublicFooter() {
                   : "smooth",
               })
             }
-            className="group/btn relative isolate order-first inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start overflow-hidden rounded-full border border-[rgb(245_246_243/0.25)] px-4 py-2 text-xs font-extrabold text-[#f5f6f3] transition-[transform,background-color,color,border-color,opacity] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#f2762e] hover:text-[#f79a63] active:scale-[0.97] motion-reduce:transition-none lg:self-auto"
+            className="group/btn relative isolate order-first inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start overflow-hidden rounded-full border border-[rgb(245_246_243/0.25)] dark:border-[rgb(238_241_234/0.25)] px-4 py-2 text-xs font-extrabold text-[#f5f6f3] dark:text-[#eef1ea] transition-[transform,background-color,color,border-color,opacity] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#f2762e] hover:text-[#f79a63] active:scale-[0.97] motion-reduce:transition-none lg:self-auto"
           >
             {/* rf-btn shine sweep */}
             <span

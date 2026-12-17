@@ -41,7 +41,7 @@ const PRESS =
   "transition-[transform,border-color,background-color,color] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] motion-reduce:transition-none";
 /* rf-btn (shine sweep added as a span, children sit at z-[2]) */
 const BTN =
-  "group/btn relative isolate overflow-hidden transition-[transform,background-color,color,border-color,opacity] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none";
+  "group/btn relative isolate overflow-hidden transition-[transform,background-color,color,border-color,opacity] duration-[140ms,180ms,180ms,180ms,180ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none";
 /* rf-btn-std */
 const BTN_STD =
   "min-h-14 px-5 text-[0.9375rem] font-extrabold leading-[1.2] sm:px-7";
@@ -55,12 +55,22 @@ function BtnShine() {
   );
 }
 
-function BtnInner({ children }: { children: ReactNode }) {
+function BtnInner({ children, gap = "gap-2" }: { children: ReactNode; gap?: string }) {
   return (
-    <span className="relative z-[2] inline-flex items-center justify-center gap-3">
+    <span className={`relative z-[2] inline-flex items-center justify-center ${gap}`}>
       {children}
     </span>
   );
+}
+
+/** Space theme cross-fade: .qe-theming on <html> for ~350ms. */
+function withThemeFade(apply: () => void) {
+  const root = document.documentElement;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("qe-theming");
+    window.setTimeout(() => root.classList.remove("qe-theming"), 360);
+  }
+  apply();
 }
 
 /* rf-glyph: two rules that morph into an × */
@@ -303,7 +313,9 @@ export default function PublicNavbar() {
             opacity: 1,
             transform: "translateY(0)",
             transition:
-              "opacity .22s ease .16s, transform .3s cubic-bezier(0.23,1,0.32,1) .16s",
+              wipe.phase === "hold"
+                ? "opacity .22s ease, transform .3s cubic-bezier(0.23,1,0.32,1)"
+                : "opacity .22s ease .16s, transform .3s cubic-bezier(0.23,1,0.32,1) .16s",
           }
         : { opacity: 0, transform: "translateY(14px)", transition: "none" };
 
@@ -321,8 +333,8 @@ export default function PublicNavbar() {
           data-scrolled={scrolled}
           className={`relative overflow-hidden border backdrop-blur-xl transition-[margin,border-radius,background-color,border-color,box-shadow] duration-[380ms] ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none ${
             scrolled
-              ? "mx-3 rounded-b-[999px] border-[#bcc7ae] bg-[rgb(245_246_243/0.9)] shadow-[0_16px_40px_-16px_rgb(17_22_19/0.45)] sm:mx-5 dark:border-[#2a332d] dark:bg-[rgb(17_22_19/0.85)]"
-              : "border-transparent bg-[rgb(245_246_243/0.7)] dark:bg-[rgb(17_22_19/0.6)]"
+              ? "mx-3 rounded-b-[999px] border-[#bcc7ae] bg-[rgb(245_246_243/0.9)] shadow-[var(--rf-shadow-float)] sm:mx-5 dark:border-[#4f6049] dark:bg-[rgb(29_39_30/0.85)]"
+              : "border-transparent bg-[rgb(245_246_243/0.7)] dark:bg-[rgb(29_39_30/0.6)]"
           }`}
         >
           <nav
@@ -347,7 +359,7 @@ export default function PublicNavbar() {
               <Link
                 href={accountHref}
                 onClick={onNavClick(accountHref, accountWipeLabel)}
-                className="hidden py-2 text-sm font-bold text-[#414c3d] transition-colors duration-200 hover:text-[#9c3809] min-[480px]:inline-flex dark:text-[#7d8a72] dark:hover:text-[#f79a63]"
+                className="hidden py-2 text-sm font-bold text-[#414c3d] transition-colors duration-200 hover:text-[#9c3809] min-[480px]:inline-flex dark:text-[#c9d2c0] dark:hover:text-[#f79a63]"
               >
                 {accountLabel}
               </Link>
@@ -358,10 +370,10 @@ export default function PublicNavbar() {
                 aria-haspopup="dialog"
                 aria-label={t("nav.menu")}
                 onClick={() => setOpen(true)}
-                className={`${BTN} inline-flex items-center gap-3 rounded-full bg-[#111613] py-2.5 ps-5 pe-5 text-sm font-extrabold text-[#f5f6f3] hover:bg-[#b8430a] dark:bg-[#f5f6f3] dark:text-[#0b0f0d] dark:hover:bg-[#e85a17] dark:hover:text-[#0b0f0d]`}
+                className={`${BTN} inline-flex items-center gap-3 rounded-full bg-[#111613] py-2.5 ps-5 pe-5 text-sm font-extrabold text-[#f5f6f3] hover:bg-[#b8430a] dark:bg-[#eef1ea] dark:text-[#0e130f] dark:hover:bg-[#e85a17] dark:hover:text-[#0e130f]`}
               >
                 <BtnShine />
-                <BtnInner>
+                <BtnInner gap="gap-3">
                   {pick("Menu", "Menu", "القائمة")}
                   <Glyph open={open} />
                 </BtnInner>
@@ -371,7 +383,7 @@ export default function PublicNavbar() {
           <span
             ref={progressRef}
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left bg-[#e85a17] rtl:origin-right"
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left bg-[#e85a17] rtl:origin-right dark:bg-[#f2762e]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>
@@ -382,7 +394,7 @@ export default function PublicNavbar() {
         aria-hidden
         data-open={open}
         style={layerStyle}
-        className="pointer-events-none fixed inset-0 z-[59] bg-[#e85a17] will-change-transform"
+        className="pointer-events-none fixed inset-0 z-[59] bg-[#e85a17] will-change-transform dark:bg-[#f2762e]"
       />
       <div
         ref={drawerRef}
@@ -414,7 +426,7 @@ export default function PublicNavbar() {
               className={`${BTN} inline-flex items-center gap-3 rounded-full border border-[var(--dr-line-strong)] py-2.5 ps-5 pe-5 text-sm font-extrabold text-[var(--dr-text)] hover:border-[#e85a17] hover:text-[var(--dr-accent-text)]`}
             >
               <BtnShine />
-              <BtnInner>
+              <BtnInner gap="gap-3">
                 {pick("Fermer", "Close", "إغلاق")}
                 <Glyph open />
               </BtnInner>
@@ -441,7 +453,7 @@ export default function PublicNavbar() {
                       >
                         <span
                           aria-hidden
-                          className={`absolute inset-y-[6px] -inset-x-[14px] -z-[1] origin-left scale-x-0 rounded-[0.9rem] bg-[rgb(232_90_23/0.14)] transition-transform duration-[320ms] ease-[cubic-bezier(0.23,1,0.32,1)] rtl:origin-right motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-x-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:scale-x-100`}
+                          className={`absolute inset-y-[6px] -inset-x-[14px] -z-[1] origin-left scale-x-0 rounded-[0.9rem] bg-[rgb(232_90_23/0.14)] dark:bg-[rgb(242_118_46/0.14)] transition-transform duration-[320ms] ease-[cubic-bezier(0.23,1,0.32,1)] rtl:origin-right motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-x-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:scale-x-100`}
                         />
                         <span
                           aria-hidden
@@ -485,7 +497,7 @@ export default function PublicNavbar() {
                     onClick={onNavClick(PRODUCT_ROUTES.dashboard, t("dash.space"), {
                       fromDrawer: true,
                     })}
-                    className={`${BTN} ${BTN_STD} mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e85a17] text-[#0b0f0d] hover:bg-[#f2762e]`}
+                    className={`${BTN} ${BTN_STD} mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e85a17] text-[#0b0f0d] hover:bg-[#f2762e] dark:text-[#0e130f]`}
                   >
                     <BtnShine />
                     <BtnInner>
@@ -505,7 +517,7 @@ export default function PublicNavbar() {
                     onClick={onNavClick(PRODUCT_ROUTES.register, t("nav.start"), {
                       fromDrawer: true,
                     })}
-                    className={`${BTN} ${BTN_STD} inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e85a17] text-[#0b0f0d] hover:bg-[#f2762e]`}
+                    className={`${BTN} ${BTN_STD} inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e85a17] text-[#0b0f0d] hover:bg-[#f2762e] dark:text-[#0e130f]`}
                   >
                     <BtnShine />
                     <BtnInner>
@@ -583,7 +595,7 @@ export default function PublicNavbar() {
                         tabIndex={open ? 0 : -1}
                         aria-pressed={theme === value}
                         aria-label={aria}
-                        onClick={() => setTheme(value)}
+                        onClick={() => withThemeFade(() => setTheme(value))}
                         className={`inline-flex items-center gap-2 ${segmentedBtn(theme === value)}`}
                       >
                         <Icon aria-hidden className="h-4 w-4 shrink-0" />
@@ -599,7 +611,7 @@ export default function PublicNavbar() {
               </div>
 
               <span key={String(open)} className="mt-10 hidden lg:block">
-                <RafiLogo iconOnly size={112} className={open ? "qe-mood-happy" : ""} />
+                <RafiLogo iconOnly size={112} mood={open ? "happy" : "idle"} />
               </span>
             </aside>
           </div>
@@ -613,13 +625,13 @@ export default function PublicNavbar() {
             aria-hidden
             data-phase={wipe.phase}
             style={wipeSheetStyle(false)}
-            className="pointer-events-none fixed inset-0 z-[70] bg-[#e85a17] will-change-transform"
+            className="pointer-events-none fixed inset-0 z-[70] bg-[#e85a17] will-change-transform dark:bg-[#f2762e]"
           />
           <div
             aria-hidden
             data-phase={wipe.phase}
             style={wipeSheetStyle(true)}
-            className="pointer-events-none fixed inset-0 z-[71] bg-[#111613] will-change-transform"
+            className="pointer-events-none fixed inset-0 z-[71] bg-[#111613] will-change-transform dark:bg-[#1d271e]"
           >
             <div
               style={wipeLabelStyle}
@@ -632,9 +644,9 @@ export default function PublicNavbar() {
                   className="qe-ring-sweep absolute -inset-[9px] rounded-full border-2 border-transparent border-e-[rgb(232_90_23/0.55)] border-t-[#e85a17]"
                 />
               </span>
-              <p className="font-display text-[clamp(2.65rem,6.2vw,4.85rem)] font-extrabold leading-none tracking-[-0.025em] text-[#f5f6f3] rtl:leading-[1.18] rtl:[letter-spacing:0]">
+              <p className="font-display text-[clamp(2.65rem,6.2vw,4.85rem)] font-extrabold leading-none tracking-[-0.025em] text-[#f5f6f3] dark:text-[#eef1ea] rtl:leading-[1.18] rtl:[letter-spacing:0]">
                 {wipe.label}
-                <span className="text-[#e85a17]">.</span>
+                <span className="text-[#e85a17] dark:text-[#f2762e]">.</span>
               </p>
             </div>
           </div>

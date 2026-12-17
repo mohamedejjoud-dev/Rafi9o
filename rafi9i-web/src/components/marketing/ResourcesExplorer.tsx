@@ -2,7 +2,7 @@
  * Rafi9i — Public resources explorer (space ResourcesPage).
  * Tilted fan of three type sheets (straightens when chosen), All pill +
  * expanding search, expand-in-place ruled rows with tilt tags.
- * Filters the static demo resources.
+ * Filters the public resources.
  */
 "use client";
 
@@ -49,7 +49,7 @@ export default function ResourcesExplorer() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [progressByTitle, setProgressByTitle] = useState<Record<string, number>>({});
+  const [progressById, setProgressById] = useState<Record<string, number>>({});
   const { isPremium } = usePremium();
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -64,7 +64,7 @@ export default function ResourcesExplorer() {
       : type === "podcast"
         ? t("resources.podcastLabel")
         : t("resources.ebookLabel");
-  const resources = useMemo(() => getPublicResources(locale), [locale]);
+  const resources = useMemo(() => getPublicResources(locale).map((r, i) => ({ ...r, id: `pub-res-${i}` })), [locale]);
   const needle = query.trim().toLowerCase();
   const visible = useMemo(
     () =>
@@ -104,13 +104,13 @@ export default function ResourcesExplorer() {
               }
               className={`hrp-fan-card w-[31%] max-w-60 cursor-pointer rounded-[1.25rem] border p-4 text-start sm:p-6 ${
                 active
-                  ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0b0f0d]"
+                  ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0e130f]"
                   : "border-[#bcc7ae] bg-white text-foreground hover:border-orange-300 dark:border-[#4f6049] dark:bg-[#1d271e]"
               }`}
             >
               <f.icon
                 className={`h-6 w-6 ${
-                  active ? "text-orange-400 dark:text-[#0b0f0d]" : "text-orange-600 dark:text-orange-400"
+                  active ? "text-orange-400 dark:text-[#0e130f]" : "text-orange-600 dark:text-orange-400"
                 }`}
                 aria-hidden
               />
@@ -128,7 +128,7 @@ export default function ResourcesExplorer() {
           onClick={() => setFilter("all")}
           className={`qe-press min-h-11 cursor-pointer rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors duration-200 ${
             filter === "all"
-              ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#0b0f0d]"
+              ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#0e130f]"
               : "border border-[#7d8a72] text-[#333b31] hover:border-orange-400 hover:text-orange-700 dark:border-[#4f6049] dark:text-[#dde1d8] dark:hover:text-orange-300"
           }`}
         >
@@ -152,7 +152,7 @@ export default function ResourcesExplorer() {
                 setSearchOpen(false);
               } else {
                 setSearchOpen(true);
-                requestAnimationFrame(() => searchRef.current?.focus());
+                requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }));
               }
             }}
             className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-[#414c3d] transition-colors hover:text-orange-600 dark:text-[#c9d2c0] dark:hover:text-orange-300"
@@ -176,7 +176,7 @@ export default function ResourcesExplorer() {
             }}
             aria-label={pick("Rechercher une ressource", "Search resources", "ابحث في الموارد")}
             placeholder={pick("CPGE, oral, organisation…", "CPGE, speaking, planning…", "CPGE، التحدث، التنظيم…")}
-            className={`min-w-0 flex-1 bg-transparent pe-4 text-sm font-medium text-[#141914] outline-none dark:text-[#eef1ea] transition-opacity duration-200 placeholder:text-[#5b6654] dark:placeholder:text-[#a9b59e] ${
+            className={`min-w-0 flex-1 bg-transparent pe-4 text-sm font-medium text-[#141914] outline-none dark:text-[#eef1ea] [transition:opacity_.18s_ease_.08s] placeholder:text-[#5b6654] dark:placeholder:text-[#a9b59e] ${
               searchOpen ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -193,17 +193,17 @@ export default function ResourcesExplorer() {
       </div>
 
       {visible.length > 0 ? (
-        <ul key={`${filter}-${needle}`} className={`mt-10 border-t ${RF.hairline}`} aria-live="polite">
+        <ul key={`${filter}-${needle}`} className="mt-10 border-t border-[#bcc7ae] dark:border-[#4f6049]" aria-live="polite">
           {visible.map((resource, i) => {
-            const isOpen = expanded === resource.title;
+            const isOpen = expanded === resource.id;
             const locked = resource.access !== "free" && !isPremium;
-            const progress = progressByTitle[resource.title] ?? 0;
+            const progress = progressById[resource.id] ?? 0;
             return (
-              <li key={resource.title} data-open={isOpen} className={`group qe-rise border-b ${RF.hairline}`} style={{ "--d": `${(i % 6) * 0.04}s` } as CSSProperties}>
+              <li key={resource.id} data-open={isOpen} className="group qe-rise border-b border-[#bcc7ae] dark:border-[#4f6049]" style={{ "--d": `${(i % 6) * 0.04}s` } as CSSProperties}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  onClick={() => setExpanded(isOpen ? null : resource.title)}
+                  onClick={() => setExpanded(isOpen ? null : resource.id)}
                   className="flex w-full cursor-pointer items-center gap-4 py-6 text-start sm:gap-6"
                 >
                   <span className="hrp-tilt-tag shrink-0 rounded-full bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
@@ -260,12 +260,12 @@ export default function ResourcesExplorer() {
                             type="button"
                             key={progress}
                             onClick={() =>
-                              setProgressByTitle((prev) => ({
+                              setProgressById((prev) => ({
                                 ...prev,
-                                [resource.title]: progress >= 100 ? 0 : Math.min(100, progress + 25),
+                                [resource.id]: progress >= 100 ? 0 : Math.min(100, progress + 25),
                               }))
                             }
-                            className={`${RF.btnStd} ${RF.btnOrange} hrp-btn shrink-0 cursor-pointer ${progress > 0 && progress < 100 ? "hrp-saved-pulse" : ""}`}
+                            className={`${RF.btnStd} ${RF.btnOrange} hrp-btn shrink-0 cursor-pointer text-[#0b0f0d] dark:text-[#0e130f] ${progress > 0 && progress < 100 ? "hrp-saved-pulse" : ""}`}
                           >
                             {progress >= 100
                               ? pick("Terminé — recommencer", "Done — restart", "انتهى — أعد البدء")
@@ -284,7 +284,7 @@ export default function ResourcesExplorer() {
           })}
         </ul>
       ) : (
-        <div className={`mt-14 border-t ${RF.hairline} py-16 text-center`}>
+        <div className="mt-14 border-t border-[#bcc7ae] py-16 text-center dark:border-[#4f6049]">
           <span className="hrp-peek mx-auto block w-fit" aria-hidden>
             <RafiLogo iconOnly size={80} className="h-20 w-20 object-contain" />
           </span>

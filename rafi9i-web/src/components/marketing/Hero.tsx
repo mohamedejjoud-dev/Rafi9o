@@ -15,6 +15,7 @@ import RafiLogo from "@/components/ui/RafiLogo";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useSession } from "@/lib/auth-client";
+import { useSpaceParallax } from "@/components/marketing/space-motion";
 
 const BAC_STREAMS = [
   { id: "sm", short: "stream.sm", msg: "stream.sm.msg", compat: 94, schools: ["pub.hero.school.cpge", "pub.hero.school.um6p", "pub.hero.school.ensias"] },
@@ -168,7 +169,7 @@ function StreamDial({ activeId, compat, onChange }: {
             onClick={() => onChange(stream.id)}
             className={`qe-dial-stop absolute z-10 min-h-11 cursor-pointer whitespace-nowrap rounded-full border px-3 py-2 text-xs font-extrabold sm:px-3.5 sm:text-sm ${
               isActive
-                ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0b0f0d]"
+                ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0e130f]"
                 : "border-[#7d8a72] bg-white text-[#414c3d] hover:border-orange-400 hover:text-orange-700 dark:border-[#4f6049] dark:bg-[#1d271e] dark:text-[#c9d2c0] dark:hover:text-orange-300"
             }`}
             style={{ left: `${left}%`, top: `${top}%` }}
@@ -177,7 +178,7 @@ function StreamDial({ activeId, compat, onChange }: {
           </button>
         );
       })}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 z-[5] -translate-x-1/2 rounded-2xl bg-[var(--background)] px-3 pb-0.5 text-center" aria-live="polite">
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-[5] -translate-x-1/2 rounded-2xl bg-[var(--rf-bg)] px-3 pb-0.5 text-center" aria-live="polite">
         <p className="font-display text-4xl font-extrabold leading-none text-orange-600 dark:text-orange-400 sm:text-5xl">
           <AnimatedNumber value={compat} suffix="%" />
         </p>
@@ -200,6 +201,13 @@ export default function Hero() {
   // pauses on punctuation, blinking caret (instant under reduced motion).
   const message = t(active.msg);
   const [typedCount, setTypedCount] = useState(0);
+  const [typedFor, setTypedFor] = useState(message);
+  if (typedFor !== message) {
+    // Stream switched: restart from empty instead of flashing the new
+    // message truncated to the previous message's length.
+    setTypedFor(message);
+    setTypedCount(0);
+  }
   const typed = message.slice(0, typedCount);
   useEffect(() => {
     if (prefersReducedMotion()) {
@@ -222,6 +230,8 @@ export default function Hero() {
 
   // Headline reveals line by line from behind a mask: sentence one,
   // then "With Rafi, …" — same words, staged entrance.
+  const dialRef = useSpaceParallax<HTMLDivElement>(0.035);
+  const foxRef = useSpaceParallax<HTMLSpanElement>(0.09);
   const lead = t("hero.title.lead");
   const dot = lead.indexOf(". ");
   const line1 = dot > 0 ? lead.slice(0, dot + 1) : lead;
@@ -248,10 +258,10 @@ export default function Hero() {
           <div className="qe-rise mt-8 flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-7 lg:mb-10" style={{ "--d": ".22s" } as CSSProperties}>
             <Link
               href={session ? "/assessment/basic" : PRODUCT_ROUTES.register}
-              className="hrp-btn qe-press group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] text-background hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 dark:hover:text-stone-950 sm:w-auto sm:px-7"
+              className="hrp-btn inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#111613] px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] text-[#f5f6f3] hover:bg-orange-600 dark:bg-[#eef1ea] dark:text-[#0e130f] dark:hover:bg-orange-500 dark:hover:text-[#0e130f] sm:w-auto sm:px-7"
             >
               {t("hero.cta.free")}
-              <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+              <ArrowRight className="hrp-arrow h-5 w-5 rtl:rotate-180" aria-hidden />
             </Link>
             <Link
               href="/agent"
@@ -271,10 +281,10 @@ export default function Hero() {
           </p>
         </div>
 
-        <div className="qe-rise relative w-full lg:col-span-5 lg:pt-1" style={{ "--d": ".18s" } as CSSProperties}>
+        <div ref={dialRef} className="qe-rise qe-parallax relative w-full lg:col-span-5 lg:pt-1" style={{ "--d": ".18s" } as CSSProperties}>
           <div className="flex items-center gap-4">
-            <span className="inline-flex shrink-0">
-              <RafiLogo key={active.id} iconOnly size={80} className="qe-mood-happy h-16 w-16 sm:h-20 sm:w-20" />
+            <span ref={foxRef} className="qe-parallax inline-flex shrink-0">
+              <RafiLogo key={active.id} iconOnly size={80} mood="happy" alt={t("pub.mascot.alt.default")} className="h-16 w-16 sm:h-20 sm:w-20" />
             </span>
             <p key={active.id} className="qe-msg qe-h3 min-h-[3.4rem] max-w-sm font-bold text-foreground">
               <span aria-label={message}>

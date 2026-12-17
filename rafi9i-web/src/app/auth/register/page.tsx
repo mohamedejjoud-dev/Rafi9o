@@ -62,9 +62,8 @@ export default function RegisterPage() {
   // Wizard step: 1 = Enter credentials, 2 = Enter verification code
   const [step, setStep] = useState<1 | 2>(1);
 
-  // Password visibility states
+  // Password visibility (Space: one toggle drives both fields)
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   // Verification state
   const [verificationCode, setVerificationCode] = useState("");
@@ -79,6 +78,7 @@ export default function RegisterPage() {
   });
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const watchedPassword = form.watch("password") || "";
   const watchedConfirm = form.watch("confirm") || "";
@@ -125,7 +125,13 @@ export default function RegisterPage() {
 
       setCountdown(60);
       setCodeSentAlert(true);
-      setStep(2);
+      // Space SubmitButton success check, then the code step.
+      setSuccess(true);
+      window.setTimeout(() => {
+        setStep(2);
+        setSuccess(false);
+        setBusy(false);
+      }, 600);
     } catch (e: unknown) {
       if (e instanceof ApiError && e.fieldErrors) {
         let hasFieldErrors = false;
@@ -178,7 +184,6 @@ export default function RegisterPage() {
           setFormError(t("pub.auth.err.registerFailed"));
         }
       }
-    } finally {
       setBusy(false);
     }
   });
@@ -235,7 +240,9 @@ export default function RegisterPage() {
         verification_code: cleanCode,
       });
 
-      router.push("/onboarding");
+      // Space SubmitButton success check, then the real redirect.
+      setSuccess(true);
+      window.setTimeout(() => router.push("/onboarding"), 600);
     } catch (e: unknown) {
       if (e instanceof ApiError && e.fieldErrors?.verification_code) {
         setCodeError(e.fieldErrors.verification_code[0]);
@@ -247,7 +254,6 @@ export default function RegisterPage() {
           setCodeError(t("pub.auth.err.codeInvalid"));
         }
       }
-    } finally {
       setBusy(false);
     }
   };
@@ -313,11 +319,11 @@ export default function RegisterPage() {
       {step === 1 ? (
         <form onSubmit={onStep1Submit} className="mt-10 space-y-8" noValidate>
           <div>
-            <label htmlFor="name" className={labelCls}>
+            <label htmlFor="reg-name" className={labelCls}>
               {t("auth.register.name")}
             </label>
             <input
-              id="name"
+              id="reg-name"
               autoComplete="name"
               className={inputCls}
               placeholder={t("auth.register.namePlaceholder")}
@@ -332,11 +338,11 @@ export default function RegisterPage() {
             )}
           </div>
           <div>
-            <label htmlFor="email" className={labelCls}>
+            <label htmlFor="reg-email" className={labelCls}>
               {t("auth.register.email")}
             </label>
             <input
-              id="email"
+              id="reg-email"
               type="email"
               autoComplete="email"
               className={inputCls}
@@ -364,12 +370,12 @@ export default function RegisterPage() {
             )}
           </div>
           <div>
-            <label htmlFor="password" className={labelCls}>
+            <label htmlFor="reg-password" className={labelCls}>
               {t("auth.register.password")}
             </label>
             <div className="relative">
               <input
-                id="password"
+                id="reg-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 className={`${inputCls} pe-11`}
@@ -399,7 +405,7 @@ export default function RegisterPage() {
                 >
                   <Check
                     key={String(r.ok)}
-                    className="h-3.5 w-3.5"
+                    className={`h-3.5 w-3.5 ${r.ok ? "rf9-pop-once" : ""}`}
                     strokeWidth={3}
                     aria-hidden
                   />
@@ -409,22 +415,16 @@ export default function RegisterPage() {
             </ul>
           </div>
           <div>
-            <label htmlFor="confirm" className={labelCls}>
+            <label htmlFor="reg-confirm" className={labelCls}>
               {t("auth.register.confirm")}
             </label>
-            <div className="relative">
-              <input
-                id="confirm"
-                type={showConfirm ? "text" : "password"}
-                autoComplete="new-password"
-                className={`${inputCls} pe-11`}
-                {...form.register("confirm")}
-              />
-              <EyeToggle
-                show={showConfirm}
-                onToggle={() => setShowConfirm(!showConfirm)}
-              />
-            </div>
+            <input
+              id="reg-confirm"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              className={inputCls}
+              {...form.register("confirm")}
+            />
             {form.formState.errors.confirm && (
               <p className={fieldErrorCls} role="alert">
                 {form.formState.errors.confirm.message?.startsWith("pub.")
@@ -433,7 +433,7 @@ export default function RegisterPage() {
               </p>
             )}
           </div>
-          <AuthSubmitButton busy={busy} className="w-full">
+          <AuthSubmitButton busy={busy && !success} success={success} className="w-full">
             {t("auth.register.step1Btn")}
           </AuthSubmitButton>
         </form>
@@ -473,9 +473,9 @@ export default function RegisterPage() {
 
           {/* Code sent success banner */}
           {codeSentAlert && (
-            <p className="flex items-center gap-2 rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+            <p className="flex items-center gap-2 rounded-[1.25rem] border border-[#93b29b]/60 bg-[#93b29b]/15 px-5 py-4 text-sm font-semibold text-[#3e4a41] dark:border-[#93b29b]/40 dark:bg-[#93b29b]/10 dark:text-[#93b29b]">
               <Check
-                className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                className="h-4 w-4 shrink-0 text-[#3e4a41] dark:text-[#93b29b]"
                 strokeWidth={3}
                 aria-hidden
               />
@@ -494,6 +494,7 @@ export default function RegisterPage() {
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="one-time-code"
+              dir="ltr"
               autoFocus
               maxLength={6}
               value={verificationCode}
@@ -514,7 +515,8 @@ export default function RegisterPage() {
 
           <div className="space-y-3">
             <AuthSubmitButton
-              busy={busy}
+              busy={busy && !success}
+              success={success}
               disabled={verificationCode.length !== 6}
               className="w-full"
             >
@@ -530,6 +532,7 @@ export default function RegisterPage() {
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`}
+                  style={busy ? { animationDuration: "0.65s" } : undefined}
                   aria-hidden
                 />
                 {countdown > 0

@@ -7,13 +7,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, RefreshCcw } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import AssessmentFlow from "@/components/assessment/AssessmentFlow";
 import ErrorState from "@/components/shared/ErrorState";
 import PageLoader from "@/components/shared/PageLoader";
 import { RF } from "@/components/design/space";
 import RafiLogo from "@/components/ui/RafiLogo";
-import DemoBadge from "@/components/shared/DemoBadge";
 import { api, demoBackend } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth-client";
 import { isPremiumAccess } from "@/lib/access";
@@ -66,18 +65,14 @@ export default function AdvancedAssessmentPage() {
     return (
       <main>
         <div className={`qe-rise mx-auto w-full max-w-3xl px-4 text-center sm:px-6 ${RF.pagepad}`}>
-          <span className="qe-mood-happy inline-flex" aria-hidden>
+          <span className="inline-flex" aria-hidden>
             <RafiLogo iconOnly size={112} className="h-28 w-28" />
           </span>
-          <h1 className={`${RF.h2} mt-6 flex items-center justify-center gap-3 text-foreground`}>
-            {t("premium.locked")}
-            <Lock className="h-6 w-6 shrink-0 text-orange-600 dark:text-orange-400" aria-hidden />
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-muted-foreground">{t("asm.adv.gate")}</p>
+          <h1 className={`${RF.h2} mt-6 text-foreground`}>{t("premium.locked")}</h1>
+          <p className="mx-auto mt-3 max-w-md text-[#414c3d] dark:text-[#c9d2c0]">{t("asm.adv.gate")}</p>
           <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
             <Link href="/trial" className={`${RF.btnStd} ${RF.btnOrange}`}>
               {t("ai.locked.cta")}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
             </Link>
             <Link
               href="/results/free"
@@ -96,10 +91,6 @@ export default function AdvancedAssessmentPage() {
     <main>
       {/* Space rf-focus (48rem) + rf-pagepad */}
       <div className={`mx-auto w-full max-w-3xl px-4 sm:px-6 ${RF.pagepad}`}>
-        <div className="mb-4 flex justify-end">
-          <DemoBadge />
-        </div>
-
         {!overview && !error && <PageLoader message={t("asm.adv.preparing")} />}
 
         {!overview && error && (
@@ -123,7 +114,7 @@ export default function AdvancedAssessmentPage() {
         )}
 
         {overview && overview.completed && (
-          <div className="qe-rise pb-28 pt-4 text-center sm:pt-8">
+          <div className="qe-rise text-center">
             <span className="qe-mood-celebrate inline-flex" aria-hidden>
               <RafiLogo iconOnly size={112} className="h-28 w-28" />
             </span>
@@ -133,7 +124,7 @@ export default function AdvancedAssessmentPage() {
             <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-7">
               <Link href="/results/premium" className={`${RF.btnStd} ${RF.btnInk}`}>
                 {t("asm.adv.viewResult")}
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+                <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
               </Link>
               <button
                 type="button"
@@ -141,7 +132,7 @@ export default function AdvancedAssessmentPage() {
                 className="group inline-flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
               >
                 <span className="border-b-2 border-orange-500 pb-0.5">{t("asm.redo")}</span>
-                <RefreshCcw className="h-4 w-4" aria-hidden />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
               </button>
             </div>
           </div>
@@ -150,7 +141,7 @@ export default function AdvancedAssessmentPage() {
         {overview && !overview.completed && (
           <AssessmentFlow
             variant="advanced"
-            title={t("asm.adv.title")}
+            title={locale === "ar" ? "التقييم المعمق" : locale === "en" ? "In-depth assessment" : "Évaluation approfondie"}
             introMessage={t("asm.adv.intro")}
             loadingMessage={t("asm.adv.loading")}
             questions={overview.questions}
