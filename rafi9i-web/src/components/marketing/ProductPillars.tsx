@@ -11,6 +11,7 @@ import SectionTitle from "@/components/design/SectionTitle";
 import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
+import { SpaceReveal } from "@/components/marketing/space-motion";
 
 const PILLARS = [
   { title: "pillars.card1.title", text: "home.features.f1", href: "/orientation" },
@@ -25,15 +26,13 @@ export default function ProductPillars() {
   return (
     <section aria-labelledby="piliers-titre" className={RF.section}>
       <PageContainer>
-        <SectionTitle id="piliers-titre" title={t("home.features.title")} />
-        <div className="qe-spotlight-group mt-14 grid gap-12 md:grid-cols-3">
-          {PILLARS.map((pillar) => (
-            <article
-              key={pillar.title}
-              className="qe-spotlight-item flex h-full flex-col border-t-2 border-foreground pt-7"
-            >
+        <SpaceReveal><SectionTitle id="piliers-titre" title={t("home.features.title")} /></SpaceReveal>
+        <div className="qe-spot mt-14 grid gap-12 md:grid-cols-3">
+          {PILLARS.map((pillar, i) => (
+            <SpaceReveal key={pillar.title} variant="diagonal" delay={i * 0.09} className="h-full">
+            <article className="flex h-full flex-col border-t-2 border-foreground pt-7">
               <h3 className={`${RF.h3} text-foreground`}>{t(pillar.title)}</h3>
-              <p className={`${RF.body} mt-3 max-w-xs text-muted-foreground`}>{t(pillar.text)}</p>
+              <p className={`${RF.body} mt-3 max-w-xs text-[#414c3d] dark:text-[#c9d2c0]`}>{t(pillar.text)}</p>
               <Link
                 href={pillar.href}
                 className="group mt-auto inline-flex items-center gap-2 self-start pt-5 text-sm font-extrabold text-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
@@ -45,6 +44,7 @@ export default function ProductPillars() {
                 />
               </Link>
             </article>
+            </SpaceReveal>
           ))}
         </div>
       </PageContainer>

@@ -10,6 +10,7 @@ import SectionTitle from "@/components/design/SectionTitle";
 import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
+import { SpaceReveal } from "@/components/marketing/space-motion";
 
 export default function PricingPreview() {
   const { t } = useI18n();
@@ -17,7 +18,7 @@ export default function PricingPreview() {
   return (
     <section aria-labelledby="tarifs-titre" className={`${RF.section} border-t ${RF.hairline}`}>
       <PageContainer>
-        <SectionTitle id="tarifs-titre" title={t("home.pricing.title")} />
+        <SpaceReveal><SectionTitle id="tarifs-titre" title={t("home.pricing.title")} /></SpaceReveal>
         <div className="mt-14">
           <PricingColumns
             free={{

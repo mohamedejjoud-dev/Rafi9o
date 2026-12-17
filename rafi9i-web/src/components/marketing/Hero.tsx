@@ -14,6 +14,7 @@ import { ArrowRight, Check } from "lucide-react";
 import RafiLogo from "@/components/ui/RafiLogo";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { useSession } from "@/lib/auth-client";
 
 const BAC_STREAMS = [
   { id: "sm", short: "stream.sm", msg: "stream.sm.msg", compat: 94, schools: ["pub.hero.school.cpge", "pub.hero.school.um6p", "pub.hero.school.ensias"] },
@@ -62,7 +63,7 @@ function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); window.clearTimeout(settle); };
   }, [value]);
-  return <>{display}{suffix}</>;
+  return <span className="tabular-nums">{display}{suffix}</span>;
 }
 
 /** The Dial — rotary Bac-stream picker. Drag the needle (it resists
@@ -133,7 +134,7 @@ function StreamDial({ activeId, compat, onChange }: {
       }}
     >
       <svg viewBox="0 0 200 100" className="absolute inset-0 h-full w-full" aria-hidden>
-        <path d="M 20.1 70 A 84 84 0 0 1 179.9 70" fill="none" strokeWidth="1.6" className="qe-dial-track" strokeLinecap="round" />
+        <path d="M 20.1 70 A 84 84 0 0 1 179.9 70" fill="none" strokeWidth="1.6" className="stroke-[#7d8a72] dark:stroke-[#4f6049]" strokeLinecap="round" />
         <path
           d={`M 20.1 70 A 84 84 0 0 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`}
           fill="none" strokeWidth="2.6" className="stroke-orange-500" strokeLinecap="round"
@@ -144,7 +145,7 @@ function StreamDial({ activeId, compat, onChange }: {
           const x2 = 100 + 84 * Math.sin(a), y2 = 96 - 84 * Math.cos(a);
           return (
             <line key={stream.id} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="2" strokeLinecap="round"
-              className={i === idx ? "stroke-orange-500" : "qe-dial-tick"} />
+              className={i === idx ? "stroke-orange-500" : "stroke-[#67735e] dark:stroke-[#8b9780]"} />
           );
         })}
       </svg>
@@ -167,8 +168,8 @@ function StreamDial({ activeId, compat, onChange }: {
             onClick={() => onChange(stream.id)}
             className={`qe-dial-stop absolute z-10 min-h-11 cursor-pointer whitespace-nowrap rounded-full border px-3 py-2 text-xs font-extrabold sm:px-3.5 sm:text-sm ${
               isActive
-                ? "border-foreground bg-foreground text-background dark:border-orange-500 dark:bg-orange-500 dark:text-stone-950"
-                : "border-[var(--qe-hairline)] bg-background text-muted-foreground hover:border-orange-400 hover:text-orange-700 dark:hover:text-orange-300"
+                ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0b0f0d]"
+                : "border-[#7d8a72] bg-white text-[#414c3d] hover:border-orange-400 hover:text-orange-700 dark:border-[#4f6049] dark:bg-[#1d271e] dark:text-[#c9d2c0] dark:hover:text-orange-300"
             }`}
             style={{ left: `${left}%`, top: `${top}%` }}
           >
@@ -193,7 +194,10 @@ export default function Hero() {
   const [activeId, setActiveId] = useState("sm");
   const active = BAC_STREAMS.find((s) => s.id === activeId) ?? BAC_STREAMS[0]!;
 
-  // Typewriter for Rafi's message (instant under reduced motion).
+  const { session } = useSession();
+
+  // Typewriter for Rafi's message: space variable keystroke speed,
+  // pauses on punctuation, blinking caret (instant under reduced motion).
   const message = t(active.msg);
   const [typedCount, setTypedCount] = useState(0);
   const typed = message.slice(0, typedCount);
@@ -202,13 +206,18 @@ export default function Hero() {
       const id = window.setTimeout(() => setTypedCount(message.length), 0);
       return () => window.clearTimeout(id);
     }
-    let i = 0;
-    const id = window.setInterval(() => {
-      i += 1;
-      setTypedCount(i);
-      if (i >= message.length) window.clearInterval(id);
-    }, 18);
-    return () => window.clearInterval(id);
+    let chars = 0;
+    let timer = 0;
+    const step = () => {
+      chars += 1;
+      setTypedCount(chars);
+      if (chars >= message.length) return;
+      const ch = message[chars - 1] ?? "";
+      const pause = /[.,;:!?…]/.test(ch) ? 320 : 0;
+      timer = window.setTimeout(step, 42 + Math.random() * 78 + pause);
+    };
+    timer = window.setTimeout(step, 350);
+    return () => window.clearTimeout(timer);
   }, [message]);
 
   // Headline reveals line by line from behind a mask: sentence one,
@@ -235,11 +244,11 @@ export default function Hero() {
               </span>
             </span>
           </h1>
-          <p className="qe-rise qe-lead mt-6 max-w-md text-muted-foreground" style={{ "--d": ".14s" } as CSSProperties}>{t("home.hero.body")}</p>
+          <p className="qe-rise qe-lead mt-6 max-w-md text-[#414c3d] dark:text-[#c9d2c0]" style={{ "--d": ".14s" } as CSSProperties}>{t("home.hero.body")}</p>
           <div className="qe-rise mt-8 flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-7 lg:mb-10" style={{ "--d": ".22s" } as CSSProperties}>
             <Link
-              href={PRODUCT_ROUTES.register}
-              className="qe-press group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] text-background hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 dark:hover:text-stone-950 sm:w-auto sm:px-7"
+              href={session ? "/assessment/basic" : PRODUCT_ROUTES.register}
+              className="hrp-btn qe-press group inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-foreground px-5 text-center text-[0.9375rem] font-extrabold leading-[1.2] text-background hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 dark:hover:text-stone-950 sm:w-auto sm:px-7"
             >
               {t("hero.cta.free")}
               <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
@@ -252,7 +261,7 @@ export default function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
             </Link>
           </div>
-          <p className="qe-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--qe-hairline)] pt-6 text-sm font-semibold text-muted-foreground lg:mt-auto lg:w-full" style={{ "--d": ".3s" } as CSSProperties}>
+          <p className="qe-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#bcc7ae] pt-6 text-sm font-semibold text-[#5b6654] dark:border-[#4f6049] dark:text-[#a9b59e] lg:mt-auto lg:w-full" style={{ "--d": ".3s" } as CSSProperties}>
             <span className="inline-flex items-center gap-1.5">
               <Check className="h-4 w-4 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />{t("hero.trust.q")}
             </span>
@@ -267,21 +276,23 @@ export default function Hero() {
             <span className="inline-flex shrink-0">
               <RafiLogo key={active.id} iconOnly size={80} className="qe-mood-happy h-16 w-16 sm:h-20 sm:w-20" />
             </span>
-            <p key={active.id} aria-live="polite" className="qe-msg qe-h3 min-h-[3.4rem] max-w-sm font-bold text-foreground">
-              {typed}
-              <span aria-hidden className="ms-0.5 inline-block h-4 w-0.5 animate-pulse bg-orange-500 align-middle" />
+            <p key={active.id} className="qe-msg qe-h3 min-h-[3.4rem] max-w-sm font-bold text-foreground">
+              <span aria-label={message}>
+                <span aria-hidden>{typed}</span>
+                <span className="hrp-caret" aria-hidden />
+              </span>
             </p>
           </div>
-          <p className="mt-8 text-center text-sm font-bold text-muted-foreground">{t("hero.pickStream")}</p>
+          <p className="mt-8 text-center text-sm font-bold text-[#5b6654] dark:text-[#a9b59e]">{t("hero.pickStream")}</p>
           <div className="mt-1">
             <StreamDial activeId={activeId} compat={active.compat} onChange={setActiveId} />
           </div>
-          <div className="mt-8 border-t border-[var(--qe-hairline)] pt-6">
-            <p className="text-sm font-bold text-muted-foreground">{pick(locale, "Écoles pour toi", "Schools for you", "مدارس تناسبك")}</p>
-            <div className="qe-progress mt-4 h-1.5 rounded-full bg-[var(--qe-hairline)]" role="progressbar" aria-valuenow={active.compat} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-8 border-t border-[#bcc7ae] pt-6 dark:border-[#4f6049]">
+            <p className="text-sm font-bold text-[#5b6654] dark:text-[#a9b59e]">{pick(locale, "Écoles pour toi", "Schools for you", "مدارس تناسبك")}</p>
+            <div className="qe-progress mt-4 h-1.5 rounded-full bg-[#bcc7ae] dark:bg-[#4f6049]" role="progressbar" aria-valuenow={active.compat} aria-valuemin={0} aria-valuemax={100}>
               <div className="qe-progress-fill" style={{ width: `${active.compat}%` }} />
             </div>
-            <ul key={active.id} className="mt-4 divide-y divide-[var(--qe-hairline)]">
+            <ul key={active.id} className="mt-4 divide-y divide-[#bcc7ae] dark:divide-[#4f6049]">
               {active.schools.map((school, i) => (
                 <li key={school} className="qe-rise flex items-center gap-2.5 py-3 text-[0.9375rem] font-bold text-foreground" style={{ "--d": `${i * 0.05}s` } as CSSProperties}>
                   <Check className="h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" strokeWidth={3} aria-hidden />{t(school)}

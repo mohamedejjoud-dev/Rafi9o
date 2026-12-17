@@ -6,19 +6,22 @@
  * heading-to-rows mt-12) → ink CTA panel (mt-16).
  */
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
 import PageHeader from "@/components/design/PageHeader";
 import SectionTitle from "@/components/design/SectionTitle";
 import PricingColumns from "@/components/marketing/PricingColumns";
+import FinalCTA from "@/components/marketing/FinalCTA";
+import { SpaceMotionStyles } from "@/components/marketing/space-motion";
 import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import { useI18n } from "@/lib/i18n";
+import { usePremium } from "@/lib/premium";
 
 export default function PricingPageContent() {
   const { t } = useI18n();
+  const { isPremium } = usePremium();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const faq = Array.from({ length: 6 }, (_, index) => ({
     question: t(`pricing.faq.q${index + 1}`),
@@ -27,6 +30,7 @@ export default function PricingPageContent() {
 
   return (
     <PageContainer className={RF.pagepad}>
+      <SpaceMotionStyles />
       <Breadcrumbs
         items={[
           { name: t("nav.home"), path: "/" },
@@ -57,19 +61,29 @@ export default function PricingPageContent() {
             period: t("pricing.month"),
             description: t("pricing.premium.description"),
             features: [1, 2, 3, 4, 5, 6, 7].map((i) => t(`pricing.premium.feature${i}`)),
-            cta: { href: "/trial", label: t("pricing.startTrial") },
+            cta: { href: "/trial", label: isPremium ? t("premium.active.title") : t("pricing.startTrial") },
             recommendedLabel: t("pricing.recommended"),
             note: t("pricing.available"),
           }}
         />
       </div>
 
+      {isPremium && (
+        <p
+          className="mt-8 flex items-center gap-3 rounded-[1.25rem] bg-[#111613] px-6 py-5 text-sm font-semibold text-[#f5f6f3] dark:bg-[#1d271e] dark:text-[#eef1ea]"
+          role="status"
+        >
+          <Check className="h-5 w-5 shrink-0 text-orange-400" aria-hidden />
+          {t("premium.active.text")}
+        </p>
+      )}
+
       <div className="mt-16 grid gap-x-12 gap-y-10 md:grid-cols-2">
         <article className={`border-t ${RF.hairline} pt-7`}>
           <h3 className="text-[1.0625rem] font-extrabold leading-snug text-foreground">
             {t("pricing.preview.title")}
           </h3>
-          <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
+          <p className={`${RF.small} mt-2 max-w-md text-[#414c3d] dark:text-[#c9d2c0]`}>
             {t("pricing.preview.body")}
           </p>
         </article>
@@ -77,7 +91,7 @@ export default function PricingPageContent() {
           <h3 className="text-[1.0625rem] font-extrabold leading-snug text-foreground">
             {t("pricing.payment.title")}
           </h3>
-          <p className={`${RF.small} mt-2 max-w-md text-muted-foreground`}>
+          <p className={`${RF.small} mt-2 max-w-md text-[#414c3d] dark:text-[#c9d2c0]`}>
             {t("pricing.payment.body")}
           </p>
         </article>
@@ -92,7 +106,7 @@ export default function PricingPageContent() {
                 type="button"
                 aria-expanded={openFaq === i}
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                className="flex w-full items-center justify-between gap-6 py-6 text-start text-base font-extrabold text-foreground"
+                className="flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-start text-base font-extrabold text-foreground"
               >
                 {entry.question}
                 <ChevronDown
@@ -102,12 +116,9 @@ export default function PricingPageContent() {
                   aria-hidden
                 />
               </button>
-              <div
-                className="grid transition-[grid-template-rows] duration-300"
-                style={{ gridTemplateRows: openFaq === i ? "1fr" : "0fr" }}
-              >
-                <div className="min-h-0 overflow-hidden">
-                  <p className={`${RF.small} max-w-2xl pb-7 text-muted-foreground`}>
+              <div className="hrp-accordion" data-open={openFaq === i}>
+                <div>
+                  <p className={`${RF.small} max-w-2xl pb-7 text-[#414c3d] dark:text-[#c9d2c0]`}>
                     {entry.answer}
                   </p>
                 </div>
@@ -118,20 +129,7 @@ export default function PricingPageContent() {
       </section>
 
       <div className="mt-16">
-        <div className="qe-stack relative rounded-[1.25rem]">
-          <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
-            <h2 className={`${RF.h1} ${RF.onPanelHeading} max-w-2xl`}>
-              {t("pricing.final.title")}
-            </h2>
-            <Link
-              href={PRODUCT_ROUTES.register}
-              className={`${RF.btnStd} ${RF.btnOrange} mt-10 w-full sm:w-auto`}
-            >
-              {t("pricing.final.button")}
-              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
-            </Link>
-          </div>
-        </div>
+        <FinalCTA embedded />
       </div>
     </PageContainer>
   );

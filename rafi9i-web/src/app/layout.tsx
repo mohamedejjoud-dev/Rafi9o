@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo, Geist_Mono, Manrope, Noto_Sans_Arabic } from "next/font/google";
+import {
+  Archivo,
+  Geist_Mono,
+  Manrope,
+  Noto_Kufi_Arabic,
+  Noto_Sans_Arabic,
+} from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { OG_DEFAULT_IMAGE, SITE_NAME, SITE_URL } from "@/lib/constants";
@@ -17,10 +23,14 @@ const manrope = Manrope({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+/* Space loads Archivo as a variable font with the wdth axis
+   (62..125) so headings can use font-stretch: 112%. next/font only
+   allows `axes` when weight is omitted/"variable", so this is the
+   full variable wght range rather than fixed 500–900 instances. */
 const archivo = Archivo({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
+  axes: ["wdth"],
 });
 
 const geistMono = Geist_Mono({
@@ -32,6 +42,14 @@ const notoSansArabic = Noto_Sans_Arabic({
   variable: "--font-arabic",
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+/* Arabic display face (space: Noto Kufi Arabic 500–800 for RTL
+   headings); Noto Sans Arabic above stays the Arabic body face. */
+const notoKufiArabic = Noto_Kufi_Arabic({
+  variable: "--font-arabic-display",
+  subsets: ["arabic"],
+  weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -94,7 +112,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${manrope.variable} ${archivo.variable} ${geistMono.variable} ${notoSansArabic.variable} font-sans antialiased bg-background text-foreground selection:bg-orange-500/20 selection:text-orange-950`}
+        className={`${manrope.variable} ${archivo.variable} ${geistMono.variable} ${notoSansArabic.variable} ${notoKufiArabic.variable} font-sans antialiased bg-background text-foreground selection:bg-orange-500/20 selection:text-orange-950`}
       >
         <ThemeProvider>
           <I18nProvider>

@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Bookmark, ChevronDown, Clock, Headphones, Lock, Search, X } from "lucide-react";
@@ -15,8 +15,33 @@ import RafiLogo from "@/components/ui/RafiLogo";
 import { RF } from "@/components/design/space";
 import { getPublicResources } from "@/lib/demo-content";
 import { useI18n } from "@/lib/i18n";
+import { usePremium } from "@/lib/premium";
+import { SpaceMotionStyles } from "@/components/marketing/space-motion";
 
 type Filter = "all" | PublicResourceType;
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Space RateBar: fill grows from 0 on mount (sand-200 / pine-700 track). */
+function RateBar({ value }: { value: number }) {
+  const [width, setWidth] = useState(() => (prefersReducedMotion() ? value : 0));
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setWidth(value));
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return (
+    <div
+      className="qe-progress mt-2.5 h-1.5 rounded-full bg-[#d8ded0] dark:bg-[#4f6049]"
+      role="progressbar"
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div className="qe-progress-fill" style={{ width: `${Math.min(100, Math.max(0, width))}%` }} />
+    </div>
+  );
+}
 
 export default function ResourcesExplorer() {
   const { t, locale } = useI18n();
@@ -24,6 +49,8 @@ export default function ResourcesExplorer() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [progressByTitle, setProgressByTitle] = useState<Record<string, number>>({});
+  const { isPremium } = usePremium();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const fan: { value: PublicResourceType; label: string; icon: typeof BookOpen }[] = [
@@ -32,7 +59,11 @@ export default function ResourcesExplorer() {
     { value: "ebook", label: t("resources.ebooks"), icon: Bookmark },
   ];
   const typeLabel = (type: PublicResourceType) =>
-    fan.find((f) => f.value === type)?.label ?? type;
+    type === "cours"
+      ? t("resources.courseLabel")
+      : type === "podcast"
+        ? t("resources.podcastLabel")
+        : t("resources.ebookLabel");
   const resources = useMemo(() => getPublicResources(locale), [locale]);
   const needle = query.trim().toLowerCase();
   const visible = useMemo(
@@ -49,6 +80,7 @@ export default function ResourcesExplorer() {
 
   return (
     <div>
+      <SpaceMotionStyles />
       <div
         className="flex items-stretch justify-center gap-3 px-1 pb-4 pt-3 sm:gap-6"
         role="group"
@@ -70,15 +102,15 @@ export default function ResourcesExplorer() {
                   "--lift": `${Math.abs(i - 1) * 10}px`,
                 } as CSSProperties
               }
-              className={`w-[31%] max-w-60 rounded-[1.25rem] border p-4 text-start transition-[transform,background-color,color,border-color] duration-[380ms] [transform-origin:50%_115%] motion-reduce:transition-none sm:p-6 ${
+              className={`hrp-fan-card w-[31%] max-w-60 cursor-pointer rounded-[1.25rem] border p-4 text-start sm:p-6 ${
                 active
-                  ? "border-[#111613] bg-[#111613] text-[#f5f6f3] [transform:rotate(0deg)_translateY(-10px)] dark:border-orange-500 dark:bg-orange-500 dark:text-[#111613]"
-                  : `${RF.hairline} bg-card text-foreground [transform:rotate(var(--tilt))_translateY(var(--lift))] hover:border-orange-300 hover:[transform:rotate(0deg)_translateY(-8px)] active:[transform:rotate(0deg)_translateY(-4px)_scale(0.98)]`
+                  ? "border-[#111613] bg-[#111613] text-[#f5f6f3] dark:border-orange-500 dark:bg-orange-500 dark:text-[#0b0f0d]"
+                  : "border-[#bcc7ae] bg-white text-foreground hover:border-orange-300 dark:border-[#4f6049] dark:bg-[#1d271e]"
               }`}
             >
               <f.icon
                 className={`h-6 w-6 ${
-                  active ? "text-orange-400 dark:text-[#111613]" : "text-orange-600 dark:text-orange-400"
+                  active ? "text-orange-400 dark:text-[#0b0f0d]" : "text-orange-600 dark:text-orange-400"
                 }`}
                 aria-hidden
               />
@@ -94,20 +126,20 @@ export default function ResourcesExplorer() {
           type="button"
           aria-pressed={filter === "all"}
           onClick={() => setFilter("all")}
-          className={`qe-press min-h-11 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors duration-200 ${
+          className={`qe-press min-h-11 cursor-pointer rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors duration-200 ${
             filter === "all"
-              ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#111613]"
-              : `border ${RF.hairline} text-foreground/80 hover:border-orange-400 hover:text-orange-700 dark:hover:text-orange-300`
+              ? "bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#0b0f0d]"
+              : "border border-[#7d8a72] text-[#333b31] hover:border-orange-400 hover:text-orange-700 dark:border-[#4f6049] dark:text-[#dde1d8] dark:hover:text-orange-300"
           }`}
         >
           {t("resources.all")}
         </button>
         <div
           data-open={searchOpen}
-          className={`flex h-11 items-center overflow-hidden rounded-full border transition-[width,background-color,border-color] duration-300 ${
+          className={`flex h-11 items-center overflow-hidden rounded-full border transition-[width,background-color,border-color] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] ${
             searchOpen
-              ? "w-full border-orange-400 bg-card sm:w-80"
-              : `w-11 ${RF.hairline} bg-card hover:border-orange-300`
+              ? "w-full border-orange-400 bg-white dark:bg-[#263126] sm:w-80"
+              : "w-11 border-[#d8ded0] bg-[#d8ded0]/70 hover:border-orange-300 dark:border-[#4f6049] dark:bg-[#263126]"
           }`}
         >
           <button
@@ -123,13 +155,12 @@ export default function ResourcesExplorer() {
                 requestAnimationFrame(() => searchRef.current?.focus());
               }
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-orange-600 dark:hover:text-orange-300"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-[#414c3d] transition-colors hover:text-orange-600 dark:text-[#c9d2c0] dark:hover:text-orange-300"
           >
-            {searchOpen ? (
-              <X className="h-5 w-5" aria-hidden />
-            ) : (
-              <Search className="h-5 w-5" aria-hidden />
-            )}
+            <span className="hrp-xfade h-5 w-5" aria-hidden>
+              <Search data-show={!searchOpen} className="h-full w-full" />
+              <X data-show={searchOpen} className="h-full w-full" />
+            </span>
           </button>
           <input
             ref={searchRef}
@@ -145,14 +176,14 @@ export default function ResourcesExplorer() {
             }}
             aria-label={pick("Rechercher une ressource", "Search resources", "ابحث في الموارد")}
             placeholder={pick("CPGE, oral, organisation…", "CPGE, speaking, planning…", "CPGE، التحدث، التنظيم…")}
-            className={`min-w-0 flex-1 bg-transparent pe-4 text-sm font-medium text-foreground outline-none transition-opacity duration-200 placeholder:text-muted-foreground ${
+            className={`min-w-0 flex-1 bg-transparent pe-4 text-sm font-medium text-[#141914] outline-none dark:text-[#eef1ea] transition-opacity duration-200 placeholder:text-[#5b6654] dark:placeholder:text-[#a9b59e] ${
               searchOpen ? "opacity-100" : "opacity-0"
             }`}
           />
         </div>
         {needle && (
           <span
-            className="rounded-full bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200"
+            className="hrp-pop rounded-full bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200"
             role="status"
           >
             {visible.length}{" "}
@@ -162,26 +193,27 @@ export default function ResourcesExplorer() {
       </div>
 
       {visible.length > 0 ? (
-        <ul className={`mt-10 border-t ${RF.hairline}`} aria-live="polite">
-          {visible.map((resource) => {
+        <ul key={`${filter}-${needle}`} className={`mt-10 border-t ${RF.hairline}`} aria-live="polite">
+          {visible.map((resource, i) => {
             const isOpen = expanded === resource.title;
-            const locked = resource.access !== "free";
+            const locked = resource.access !== "free" && !isPremium;
+            const progress = progressByTitle[resource.title] ?? 0;
             return (
-              <li key={resource.title} data-open={isOpen} className={`group border-b ${RF.hairline}`}>
+              <li key={resource.title} data-open={isOpen} className={`group qe-rise border-b ${RF.hairline}`} style={{ "--d": `${(i % 6) * 0.04}s` } as CSSProperties}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setExpanded(isOpen ? null : resource.title)}
-                  className="flex w-full items-center gap-4 py-6 text-start sm:gap-6"
+                  className="flex w-full cursor-pointer items-center gap-4 py-6 text-start sm:gap-6"
                 >
-                  <span className="shrink-0 -rotate-[2.5deg] rounded-full bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-800 transition-transform duration-300 group-hover:rotate-0 dark:bg-orange-950/60 dark:text-orange-200">
+                  <span className="hrp-tilt-tag shrink-0 rounded-full bg-orange-100 px-3 py-1.5 text-xs font-extrabold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
                     {typeLabel(resource.type)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-extrabold leading-snug text-foreground sm:text-xl">
                       {resource.title}
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted-foreground">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#5b6654] dark:text-[#a9b59e]">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" aria-hidden />
                         {resource.duration}
@@ -193,6 +225,9 @@ export default function ResourcesExplorer() {
                           Premium
                         </span>
                       )}
+                      {progress > 0 && (
+                        <span className="font-extrabold text-orange-700 dark:text-orange-300">{progress}%</span>
+                      )}
                     </span>
                   </span>
                   <ChevronDown
@@ -200,26 +235,45 @@ export default function ResourcesExplorer() {
                     aria-hidden
                   />
                 </button>
-                <div
-                  className="grid transition-[grid-template-rows] duration-[340ms]"
-                  style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
-                >
-                  <div className="min-h-0 overflow-hidden">
-                    <div className="pb-7">
+                <div className="hrp-expand" data-open={isOpen}>
+                  <div>
+                    <div className="hrp-expand-inner pb-7">
                       <div className="grid items-start gap-x-12 gap-y-5 lg:grid-cols-[1fr_auto]">
-                        <p className={`${RF.body} max-w-2xl text-muted-foreground`}>
-                          {resource.description}
-                        </p>
+                        <div className="min-w-0 max-w-2xl">
+                          <p className={`${RF.body} text-[#414c3d] dark:text-[#c9d2c0]`}>
+                            {resource.description}
+                          </p>
+                          {progress > 0 && (
+                            <div className="max-w-xs"><RateBar value={progress} /></div>
+                          )}
+                        </div>
                         {locked ? (
-                          <Link href="/pricing" className={`${RF.btnStd} ${RF.btnOutline} shrink-0`}>
+                          <Link
+                            href="/pricing"
+                            className={`${RF.btnStd} hrp-btn shrink-0 border border-[#7d8a72] text-foreground hover:border-orange-400 dark:border-[#4f6049]`}
+                          >
                             {pick("Débloquer avec Premium", "Unlock with Premium", "افتح مع Premium")}
                             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
                           </Link>
                         ) : (
-                          <span className={`${RF.btnStd} ${RF.btnOrange} shrink-0`}>
-                            {t("pub.price.free")}
+                          <button
+                            type="button"
+                            key={progress}
+                            onClick={() =>
+                              setProgressByTitle((prev) => ({
+                                ...prev,
+                                [resource.title]: progress >= 100 ? 0 : Math.min(100, progress + 25),
+                              }))
+                            }
+                            className={`${RF.btnStd} ${RF.btnOrange} hrp-btn shrink-0 cursor-pointer ${progress > 0 && progress < 100 ? "hrp-saved-pulse" : ""}`}
+                          >
+                            {progress >= 100
+                              ? pick("Terminé — recommencer", "Done — restart", "انتهى — أعد البدء")
+                              : progress > 0
+                                ? `${pick("Continuer", "Continue", "تابع")} · ${progress}%`
+                                : pick("Commencer", "Start", "ابدأ")}
                             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-                          </span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -231,17 +285,17 @@ export default function ResourcesExplorer() {
         </ul>
       ) : (
         <div className={`mt-14 border-t ${RF.hairline} py-16 text-center`}>
-          <span className="mx-auto block w-fit" aria-hidden>
+          <span className="hrp-peek mx-auto block w-fit" aria-hidden>
             <RafiLogo iconOnly size={80} className="h-20 w-20 object-contain" />
           </span>
           <h3 className="mt-4 text-lg font-bold text-foreground">{t("resources.empty")}</h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#414c3d] dark:text-[#a9b59e]">
             {t("resources.emptyBody")}
           </p>
         </div>
       )}
 
-      <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-10 max-w-2xl text-xs leading-relaxed text-[#5b6654] dark:text-[#a9b59e]">
         {t("resources.disclaimer")}
       </p>
     </div>

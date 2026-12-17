@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <LegalDocument
         prefix="pub.privacy"
         path="/legal/privacy"
-        titleKey="pub.privacy.title"
+        titleKey="footer.privacy"
         breadcrumbKey="footer.privacy"
         paragraphs={PARAGRAPHS}
       />

@@ -7,7 +7,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
-  --font-display: var(--font-heading), var(--font-body), sans-serif;
+  /* Space stack: Archivo, Noto Kufi Arabic, Manrope. */
+  --font-display: var(--font-heading), var(--font-arabic-display), var(--font-body), sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -138,6 +139,8 @@
   --sidebar-accent-foreground: #84300a;
   --sidebar-border: #bcc7ae;
   --sidebar-ring: #e85a17;
+  /* Space --rf-shadow-panel (light), used by RF.panel. */
+  --rf-shadow-panel: 0 18px 44px -24px rgb(17 22 19 / .45);
 }
 
 /* ── Dark Mode Variables ── */
@@ -173,6 +176,8 @@
   --sidebar-accent-foreground: #f79a63;
   --sidebar-border: #57664f;
   --sidebar-ring: #e85a17;
+  /* Space --rf-shadow-panel (dark), used by RF.panel. */
+  --rf-shadow-panel: 0 20px 46px -24px rgb(0 0 0 / .8);
 
   /*
    * Components mostly style dark mode with Tailwind's cool blue-grey `slate`
@@ -210,22 +215,40 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), var(--font-body), sans-serif;
+    font-family: var(--font-heading), var(--font-arabic-display), var(--font-body), sans-serif;
     letter-spacing: -0.012em;
     line-height: 1.2;
   }
 
-  /* Arabic & Darija: one Arabic family for everything, no negative tracking
-     (it breaks letter joining) and a taller line-height for diacritics. */
+  /* Space theme.css: Archivo headings/display run at 112% width
+     (wdth axis loaded in layout.tsx) and h1–h3 wrap balanced.
+     qe-numeral/qe-display/qe-h3 are the web names for the space
+     font-display numerals and rf-display/rf-h3 classes. */
+  h1, h2, h3, .font-display, .qe-display, .qe-h3, .qe-numeral {
+    font-stretch: 112%;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Arabic headings use Noto Kufi Arabic (space), not the Noto Sans
+     Arabic body face: no width stretch, no negative tracking (it
+     breaks letter joining), line-height 1.18 as in the space
+     [dir="rtl"] .rf-display/.rf-h1/.rf-h2/.rf-h3 rule. RF.h1/h2/h3
+     repeat the leading/tracking as rtl: utilities in space.ts,
+     since their leading-[…]/tracking-[…] utilities would otherwise
+     win over this base layer. */
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
   html[dir="rtl"] h3,
   html[dir="rtl"] h4,
   html[dir="rtl"] h5,
   html[dir="rtl"] h6 {
-    font-family: var(--font-arabic), var(--font-heading), sans-serif;
+    font-family: var(--font-arabic-display), var(--font-heading), sans-serif;
+    font-stretch: normal;
     letter-spacing: 0;
-    line-height: 1.4;
+    line-height: 1.18;
   }
 
   html[dir="rtl"] body {
@@ -667,7 +690,7 @@ html[dir="rtl"] .qe-stack::before{transform:translate(-.55rem,.55rem)}
 .qe-display{font-size:clamp(2.65rem,6.2vw,4.85rem);line-height:1;letter-spacing:-.025em}
 .qe-h3{font-size:1.375rem;line-height:1.22;letter-spacing:-.015em}
 .qe-lead{font-size:1.125rem;line-height:1.62}
-html[dir="rtl"] .qe-display,html[dir="rtl"] .qe-h3{letter-spacing:0;line-height:1.18}
+html[dir="rtl"] .qe-display,html[dir="rtl"] .qe-h3{font-family:var(--font-arabic-display),var(--font-heading),sans-serif;font-stretch:normal;letter-spacing:0;line-height:1.18}
 .qe-hero .qe-line-mask{padding-bottom:.12em;margin-bottom:-.12em}
 .qe-hero .qe-line-mask>span{transform:translateY(112%);animation:qe-line-up .78s var(--qe-ease-out) both;animation-delay:var(--d,0s)}
 @keyframes qe-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}

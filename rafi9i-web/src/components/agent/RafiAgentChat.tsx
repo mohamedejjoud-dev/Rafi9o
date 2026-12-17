@@ -1,12 +1,15 @@
 /**
  * Rafi9i — Rafi AI Agent Chat Interface
- * Full conversational UI: chat, quiz, challenges, profile analysis.
+ * Space parity (rafi9i-space AgentPage): rf-focus stage column, header
+ * row, min-h-[52vh] chat, composer under a hairline. The underlying
+ * agent logic (quiz / challenge / analysis / fields / ask / locked)
+ * is unchanged; rich payloads render inside the Rafi bubble.
  */
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { Send, Zap, Brain, Target, GraduationCap, CheckCircle2, XCircle, RotateCcw, MessageCircle, Lock, Crown } from "lucide-react";
+import { Send, Loader2, Brain, CheckCircle2, XCircle, RotateCcw, Crown } from "lucide-react";
 import {
   generateAgentResponse,
   isFreeAgentRequest,
@@ -20,10 +23,17 @@ import {
 } from "@/lib/rafi-agent";
 import { useI18n } from "@/lib/i18n";
 import { usePremium } from "@/lib/premium";
+import { RF } from "@/components/design/space";
+import RafiFox from "@/components/mascot/RafiFox";
 import RafiLogo from "@/components/ui/RafiLogo";
 
+/** Space `pick(locale, fr, en, ar)` for strings with no dictionary key. */
+function pick(locale: string, fr: string, en: string, ar: string) {
+  return locale === "ar" ? ar : locale === "en" ? en : fr;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Sub-components: Rendered AI content cards
+// Rich payloads, rendered flat inside the Rafi bubble (no nested cards)
 // ─────────────────────────────────────────────────────────────────────────────
 
 function QuizCard({ data }: { data: QuizData }) {
@@ -65,17 +75,16 @@ function QuizCard({ data }: { data: QuizData }) {
   if (done) {
     const pct = Math.round((score / total) * 100);
     return (
-      <div className="rounded-2xl qe-stack border border-orange-500 bg-card p-4 space-y-3">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <span className="text-2xl" aria-hidden>🎉</span>
           <div>
-            <p className="font-bold text-foreground">{t("ai.quiz.done")}</p>
-            <p className="text-sm text-muted-foreground">{score}/{total} {t("ai.quiz.score")}</p>
+            <p className="font-bold">{t("ai.quiz.done")}</p>
+            <p className="text-sm opacity-70">{score}/{total} {t("ai.quiz.score")}</p>
           </div>
           <div className="ms-auto text-3xl font-black text-orange-700 dark:text-orange-400">{pct}%</div>
         </div>
-        <div className="h-2 bg-muted rounded-full overflow-hidden">
-          <div className="h-full bg-orange-500 rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+        <div className="h-2 overflow-hidden rounded-full bg-foreground/10">
+          <div className="h-full rounded-full bg-orange-500 transition-all duration-700" style={{ width: `${pct}%` }} />
         </div>
         <button onClick={handleReset} className="flex items-center gap-1.5 text-xs font-semibold text-orange-700 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300">
           <RotateCcw className="h-3 w-3" aria-hidden /> {t("ai.quiz.retry")}
@@ -85,19 +94,15 @@ function QuizCard({ data }: { data: QuizData }) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 space-y-3 ">
-      {/* Header */}
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-orange-700 dark:text-orange-400 uppercase tracking-wider">{q.field}</span>
-        <span className="text-xs text-muted-foreground">{current + 1}/{total}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400">{q.field}</span>
+        <span className="text-xs opacity-70">{current + 1}/{total}</span>
       </div>
-      {/* Progress */}
-      <div className="h-1.5 bg-muted rounded-full">
-        <div className="h-full bg-orange-500 rounded-full transition-all" style={{ width: `${((current) / total) * 100}%` }} />
+      <div className="h-1.5 rounded-full bg-foreground/10">
+        <div className="h-full rounded-full bg-orange-500 transition-all" style={{ width: `${(current / total) * 100}%` }} />
       </div>
-      {/* Question */}
-      <p className="font-semibold text-foreground text-sm leading-snug">{q.question}</p>
-      {/* Options */}
+      <p className="text-sm font-semibold leading-snug">{q.question}</p>
       <div className="space-y-2">
         {q.options.map((opt, i) => {
           const isSelected = selected === i;
@@ -108,32 +113,29 @@ function QuizCard({ data }: { data: QuizData }) {
               key={i}
               onClick={() => handleSelect(i)}
               disabled={selected !== null}
-              className={`w-full text-start px-3 py-2.5 rounded-xl text-sm font-medium transition-all border
-                ${!showResult ? "border-border text-foreground hover:border-orange-300 hover:bg-orange-50 dark:hover:border-orange-700 dark:hover:bg-orange-950/40" : ""}
+              className={`w-full rounded-xl border px-3 py-2.5 text-start text-sm font-medium transition-colors
+                ${!showResult ? "border-orange-200 bg-card/70 hover:border-orange-400 dark:border-orange-800/70" : ""}
                 ${showResult && isCorrect ? "border-emerald-400 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : ""}
                 ${showResult && isSelected && !isCorrect ? "border-red-400 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300" : ""}
-                ${showResult && !isSelected && !isCorrect ? "border-border text-muted-foreground" : ""}
+                ${showResult && !isSelected && !isCorrect ? "border-orange-200 opacity-60 dark:border-orange-800/70" : ""}
               `}
             >
               <span className="flex items-center gap-2">
-                {showResult && isCorrect && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden />}
-                {showResult && isSelected && !isCorrect && <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" aria-hidden />}
+                {showResult && isCorrect && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />}
+                {showResult && isSelected && !isCorrect && <XCircle className="h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" aria-hidden />}
                 {opt}
               </span>
             </button>
           );
         })}
       </div>
-      {/* Explanation */}
       {selected !== null && (
-        <p className="text-xs text-muted-foreground bg-muted rounded-xl px-3 py-2 italic">
-          <span aria-hidden>💡 </span>{q.explanation}
-        </p>
+        <p className="rounded-xl bg-background/50 px-3 py-2 text-xs italic opacity-80">{q.explanation}</p>
       )}
       {selected !== null && (
         <button
           onClick={handleNext}
-          className="w-full py-2 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-semibold transition-colors"
+          className="w-full rounded-full bg-orange-500 py-2 text-sm font-extrabold text-[#111613] transition-colors hover:bg-orange-400"
         >
           {current + 1 < total ? t("ai.quiz.next") : t("ai.quiz.result")}
         </button>
@@ -155,40 +157,37 @@ function ChallengeCard({ data }: { data: ChallengeData }) {
   const pct = Math.round((done / data.tasks.length) * 100);
 
   return (
-    <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 space-y-3 ">
+    <div className="space-y-3">
       <div className="flex items-start gap-3">
-        <span className="text-2xl" aria-hidden>🎯</span>
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-foreground text-sm">{data.title}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{data.description}</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">{data.title}</p>
+          <p className="mt-0.5 text-xs opacity-70">{data.description}</p>
         </div>
-        <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border ${DIFFICULTY_STYLES[data.difficulty]}`}>
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${DIFFICULTY_STYLES[data.difficulty]}`}>
           {t(`cnt.agent.difficulty.${data.difficulty}`)}
         </span>
       </div>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span title={t("cnt.agent.timeframe", { timeframe: data.timeframe })}>
-          <span aria-hidden>⏱ </span>{data.timeframe}
-        </span>
-        <span className="text-orange-700 dark:text-orange-400 font-bold">+{data.xp} XP</span>
+      <div className="flex items-center gap-3 text-xs opacity-80">
+        <span title={t("cnt.agent.timeframe", { timeframe: data.timeframe })}>{data.timeframe}</span>
+        <span className="font-bold text-orange-700 dark:text-orange-400">+{data.xp} XP</span>
         <span className="ms-auto">{done}/{data.tasks.length} {t("ai.tasks")}</span>
       </div>
 
-      <div className="h-1.5 bg-muted rounded-full">
-        <div className="h-full bg-orange-500 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+      <div className="h-1.5 rounded-full bg-foreground/10">
+        <div className="h-full rounded-full bg-orange-500 transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
 
       <div className="space-y-2">
         {data.tasks.map((task, i) => (
-          <label key={i} className="flex items-start gap-2.5 cursor-pointer group">
+          <label key={i} className="group flex cursor-pointer items-start gap-2.5">
             <input
               type="checkbox"
               checked={checked[i]}
-              onChange={() => setChecked((c) => c.map((v, j) => j === i ? !v : v))}
-              className="mt-0.5 h-4 w-4 rounded border-border text-orange-500 accent-orange-500"
+              onChange={() => setChecked((c) => c.map((v, j) => (j === i ? !v : v)))}
+              className="mt-0.5 h-4 w-4 rounded accent-orange-500"
             />
-            <span className={`text-sm transition-all ${checked[i] ? "line-through text-muted-foreground" : "text-foreground"}`}>
+            <span className={`text-sm transition-opacity ${checked[i] ? "line-through opacity-60" : ""}`}>
               {task}
             </span>
           </label>
@@ -201,50 +200,41 @@ function ChallengeCard({ data }: { data: ChallengeData }) {
 function AnalysisCard({ data }: { data: AnalysisData }) {
   const { t } = useI18n();
   return (
-    <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 space-y-4 ">
-      {/* Personality type */}
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Brain className="h-5 w-5 text-orange-500 shrink-0" aria-hidden />
+        <Brain className="h-5 w-5 shrink-0 text-orange-500" aria-hidden />
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t("ai.personality")}</p>
-          <p className="font-bold text-foreground">{data.personalityType}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{t("ai.personality")}</p>
+          <p className="font-bold">{data.personalityType}</p>
         </div>
       </div>
 
-      {/* Strengths */}
       <div className="space-y-2">
-        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("ai.strengths")}</p>
+        <p className="text-xs font-bold uppercase tracking-wider opacity-70">{t("ai.strengths")}</p>
         {data.strengths.map((s) => (
           <div key={s.label} className="space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="font-medium text-foreground">{s.label}</span>
-              <span className="font-bold text-foreground">{s.score}%</span>
+              <span className="font-medium">{s.label}</span>
+              <span className="font-bold">{s.score}%</span>
             </div>
-            <div className="h-1.5 bg-muted rounded-full">
-              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${s.score}%`, backgroundColor: s.color }} />
+            <div className="h-1.5 rounded-full bg-foreground/10">
+              <div className="h-full rounded-full bg-orange-500 transition-all duration-700" style={{ width: `${s.score}%` }} />
             </div>
           </div>
         ))}
       </div>
 
-      {/* Recommended fields */}
       <div className="space-y-2">
-        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t("ai.fields")}</p>
+        <p className="text-xs font-bold uppercase tracking-wider opacity-70">{t("ai.fields")}</p>
         {data.recommendedFields.map((f) => (
-          <div key={f.name} className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border">
-            <span className="text-lg" aria-hidden>{f.emoji}</span>
-            <span className="flex-1 text-sm font-medium text-foreground">{f.name}</span>
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: f.color }} aria-hidden />
-            <span className="text-sm font-bold text-foreground">{f.match}%</span>
+          <div key={f.name} className="flex items-center gap-2 rounded-xl border border-orange-200 bg-background/40 px-3 py-2 dark:border-orange-800/70">
+            <span className="flex-1 text-sm font-medium">{f.name}</span>
+            <span className="text-sm font-bold">{f.match}%</span>
           </div>
         ))}
       </div>
 
-      {/* Tip */}
-      <div className="flex gap-2 bg-orange-50 dark:bg-orange-950/40 rounded-xl p-3">
-        <span className="text-lg shrink-0" aria-hidden>💡</span>
-        <p className="text-xs text-stone-700 dark:text-orange-100 italic leading-relaxed">{data.tip}</p>
-      </div>
+      <p className="rounded-xl bg-background/50 p-3 text-xs italic leading-relaxed opacity-90">{data.tip}</p>
     </div>
   );
 }
@@ -252,18 +242,18 @@ function AnalysisCard({ data }: { data: AnalysisData }) {
 function FieldListCard({ data }: { data: FieldData }) {
   const { t } = useI18n();
   return (
-    <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 space-y-3 ">
+    <div className="space-y-3">
       {data.fields.map((field) => (
-        <div key={field.name} className="rounded-xl border border-border p-3">
+        <div key={field.name} className="rounded-xl border border-orange-200 bg-background/40 p-3 dark:border-orange-800/70">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-semibold text-sm text-foreground">{field.name}</p>
+            <p className="text-sm font-semibold">{field.name}</p>
             <span className="text-xs font-bold text-orange-700 dark:text-orange-400">{field.match}% {t("ai.match")}</span>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">{field.description}</p>
+          <p className="mt-1 text-xs opacity-70">{field.description}</p>
           {field.schools.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {field.schools.map((school) => (
-                <span key={school} className="rounded-lg bg-muted border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground" dir="auto">
+                <span key={school} className="rounded-lg border border-orange-200 bg-background/60 px-2 py-0.5 text-[11px] font-medium dark:border-orange-800/70" dir="auto">
                   {school}
                 </span>
               ))}
@@ -277,15 +267,15 @@ function FieldListCard({ data }: { data: FieldData }) {
 
 function AskCard({ data, onPick }: { data: AskData; onPick: (id: string, label: string) => void }) {
   return (
-    <div className="rounded-2xl border border-orange-200 dark:border-orange-800 bg-orange-50/80 dark:bg-orange-950/30 p-4 space-y-3">
-      <p className="text-sm font-semibold text-foreground">{data.question}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div className="space-y-3">
+      <p className="text-sm font-semibold">{data.question}</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {data.options.map((opt) => (
           <button
             key={opt.id}
             type="button"
             onClick={() => onPick(opt.id, opt.label)}
-            className="rounded-xl border border-border bg-card px-3 py-2 text-start text-sm font-medium text-foreground hover:border-orange-400 hover:text-orange-700 dark:hover:border-orange-600 dark:hover:text-orange-300"
+            className="rounded-xl border border-orange-200 bg-card/70 px-3 py-2 text-start text-sm font-medium transition-colors hover:border-orange-400 hover:text-orange-700 dark:border-orange-800/70 dark:hover:text-orange-300"
           >
             {opt.label}
           </button>
@@ -296,117 +286,99 @@ function AskCard({ data, onPick }: { data: AskData; onPick: (id: string, label: 
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Message Bubble
+// Message bubble — space rf-body bubble, mark avatar for Rafi only
 // ─────────────────────────────────────────────────────────────────────────────
 
 function MessageBubble({ msg, onAskPick }: { msg: ChatMessage; onAskPick: (id: string, label: string) => void }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const isRafi = msg.role === "rafi";
-  const timeLocale = locale === "ar" ? "ar-MA" : locale;
+  const hasRich = Boolean(msg.data) || msg.type === "locked";
 
   return (
-    <div className={`flex gap-2.5 ${isRafi ? "items-end" : "items-end flex-row-reverse"}`}>
-      {/* Avatar */}
-      {isRafi ? (
-        <RafiLogo iconOnly size={32} className="shrink-0" />
-      ) : (
-        <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 dark:from-slate-600 dark:to-slate-800 flex items-center justify-center text-white text-xs font-bold ">
-          {t("ai.you")}
-        </div>
-      )}
-
-      {/* Content */}
-      <div className={`max-w-[85%] space-y-2 ${isRafi ? "" : "items-end"}`}>
-        {/* Text content */}
-        <div
-          className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed 
-            ${isRafi
-              ? "bg-card border border-border text-foreground rounded-es-sm"
-              : "bg-orange-700 text-white rounded-ee-sm"
-            }
-          `}
-        >
-          {msg.content}
-        </div>
-
-        {/* Rich content cards */}
-        {msg.type === "quiz" && msg.data && (
-          <QuizCard data={msg.data as QuizData} />
+    <div className={`qe-msg flex items-start gap-3 ${isRafi ? "" : "flex-row-reverse"}`}>
+      {isRafi && <RafiLogo iconOnly size={36} className="mt-1 shrink-0" />}
+      <div
+        className={`${RF.body} max-w-[85%] rounded-[1.25rem] px-5 py-4 sm:max-w-[75%] ${
+          isRafi
+            ? "rounded-ss-md border border-orange-200 bg-orange-100 text-[#111613] dark:border-orange-800/70 dark:bg-orange-950/60 dark:text-orange-50"
+            : "rounded-ee-md bg-[#111613] text-[#f5f6f3] dark:bg-orange-500 dark:text-[#111613]"
+        }`}
+      >
+        <p className="whitespace-pre-wrap">{msg.content.replace(/\*\*/g, "")}</p>
+        {hasRich && (
+          <div className="mt-4">
+            {msg.type === "quiz" && msg.data && <QuizCard data={msg.data as QuizData} />}
+            {msg.type === "challenge" && msg.data && <ChallengeCard data={msg.data as ChallengeData} />}
+            {msg.type === "analysis" && msg.data && <AnalysisCard data={msg.data as AnalysisData} />}
+            {msg.type === "field-list" && msg.data && <FieldListCard data={msg.data as FieldData} />}
+            {msg.type === "ask" && msg.data && <AskCard data={msg.data as AskData} onPick={onAskPick} />}
+            {msg.type === "locked" && (
+              <Link
+                href="/trial"
+                className="qe-press inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-sm font-extrabold text-[#111613] transition-colors hover:bg-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                <Crown className="h-4 w-4" aria-hidden />
+                {t("ai.locked.cta")}
+              </Link>
+            )}
+          </div>
         )}
-        {msg.type === "challenge" && msg.data && (
-          <ChallengeCard data={msg.data as ChallengeData} />
-        )}
-        {msg.type === "analysis" && msg.data && (
-          <AnalysisCard data={msg.data as AnalysisData} />
-        )}
-        {msg.type === "field-list" && msg.data && (
-          <FieldListCard data={msg.data as FieldData} />
-        )}
-        {msg.type === "ask" && msg.data && (
-          <AskCard data={msg.data as AskData} onPick={onAskPick} />
-        )}
-        {msg.type === "locked" && (
-          <Link
-            href="/trial"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-700 px-4 py-2 text-sm font-bold text-white  transition-colors hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            <Crown className="h-4 w-4" aria-hidden />
-            {t("ai.locked.cta")}
-          </Link>
-        )}
-
-        {/* Timestamp */}
-        <p className={`text-[10px] text-muted-foreground ${isRafi ? "text-start" : "text-end"}`}>
-          {msg.timestamp.toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" })}
-        </p>
       </div>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Main Chat Component
+// Stage — header, chat, composer (space AgentPage)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Space quick chips, in space order. */
 const QUICK_ACTIONS = [
-  { key: "ai.quick.quiz",      icon: Zap },
-  { key: "ai.quick.analyze",   icon: Brain },
-  { key: "ai.quick.challenge", icon: Target },
-  { key: "ai.quick.fields",    icon: GraduationCap },
-  { key: "ai.quick.ask",       icon: MessageCircle },
+  "ai.quick.analyze",
+  "ai.quick.fields",
+  "ai.quick.challenge",
+  "ai.quick.quiz",
 ] as const;
 
 interface RafiAgentChatProps {
   profile?: StudentProfile;
   className?: string;
   onProfileChange?: (profile: StudentProfile) => void;
+  /** Premium notice rendered under the header (real-plan state, no space equivalent). */
+  banner?: ReactNode;
 }
 
-export default function RafiAgentChat({ profile = {}, className = "", onProfileChange }: RafiAgentChatProps) {
+export default function RafiAgentChat({ profile = {}, className = "", onProfileChange, banner }: RafiAgentChatProps) {
   const { t, locale, dir } = useI18n();
   const { isPremium, loading: premiumLoading } = usePremium();
   // Until the plan is known, treat the user as free: the API enforces it anyway.
   const aiLocked = premiumLoading || !isPremium;
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "rafi-greeting",
-      role: "rafi",
-      type: "text",
-      content: t("ai.greeting"),
-      timestamp: new Date(),
-    },
-  ]);
+  const greeting = (): ChatMessage => ({
+    id: "rafi-greeting",
+    role: "rafi",
+    type: "text",
+    content: t("ai.greeting"),
+    timestamp: new Date(),
+  });
+  const [messages, setMessages] = useState<ChatMessage[]>([greeting()]);
   const [input, setInput] = useState("");
-  const [composing, setComposing] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const messagesRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+
+  const staged = focused || input.length > 0 || isTyping;
+  const chromeDim = `transition-[opacity,filter] duration-350 ease-out motion-reduce:transition-none ${
+    staged ? "opacity-[.62] blur-[1.5px] saturate-[.75] motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:saturate-100" : ""
+  }`;
 
   useEffect(() => {
-    const messagesElement = messagesRef.current;
-    if (messagesElement) {
-      messagesElement.scrollTo({ top: messagesElement.scrollHeight, behavior: "smooth" });
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
     }
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, isTyping]);
 
   useEffect(() => {
@@ -426,6 +398,7 @@ export default function RafiAgentChat({ profile = {}, className = "", onProfileC
     };
     setMessages((m) => [...m, userMsg]);
     setInput("");
+    setError("");
     setIsTyping(true);
 
     try {
@@ -434,95 +407,146 @@ export default function RafiAgentChat({ profile = {}, className = "", onProfileC
       });
       onProfileChange?.(next);
       setMessages((m) => [...m, message]);
+    } catch {
+      setInput(text);
+      setError(
+        pick(
+          locale,
+          "Rafi n'a pas pu répondre. Réessaie dans un instant.",
+          "Rafi couldn't reply. Try again in a moment.",
+          "لم يتمكن رافي من الرد. حاول مرة أخرى بعد لحظة."
+        )
+      );
     } finally {
       setIsTyping(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void sendMessage(input);
-  };
-
-  const handleQuickAction = (key: string) => {
-    void sendMessage(t(key as Parameters<typeof t>[0]));
+  const newConversation = () => {
+    setMessages([greeting()]);
+    setInput("");
+    setError("");
   };
 
   return (
-    <div className={`flex flex-col h-full min-h-0 ${className}`} dir={dir}>
-      {/* Messages */}
-      <div ref={messagesRef} className={`flex-1 overflow-y-auto px-4 py-4 space-y-4 min-h-0 transition-[filter,opacity] duration-300 ${composing ? "opacity-70 blur-[1px]" : ""}`}>
-        {messages.map((msg) => (
-          <MessageBubble key={msg.id} msg={msg} onAskPick={(id) => void sendMessage(id)} />
-        ))}
+    <div className={`relative mx-auto flex w-full max-w-[48rem] flex-col px-4 pb-16 pt-10 sm:px-6 ${className}`} dir={dir}>
+      {/* Stage glow while composing / answering */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_42%,rgb(232_90_23/0.10),transparent_70%)] transition-opacity duration-500 motion-reduce:transition-none ${staged ? "opacity-100" : "opacity-0"}`}
+      />
 
-        {/* Typing indicator */}
-        {isTyping && (
-          <div className="flex items-end gap-2.5">
-            <RafiLogo iconOnly size={32} className="qe-mood-thinking shrink-0" />
-            <div className="w-56 space-y-2" role="status" aria-label={t("ai.typing")}>
-              <div className="qe-skeleton h-3.5 w-full" />
-              <div className="qe-skeleton h-3.5 w-4/5" />
-              <div className="qe-skeleton h-3.5 w-3/5" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quick Actions */}
-      <div className="px-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none">
-        {QUICK_ACTIONS.map(({ key, icon: Icon }) => {
-          const label = t(key as Parameters<typeof t>[0]);
-          const locked = aiLocked && !isFreeAgentRequest(label);
-          return (
-            <button
-              key={key}
-              onClick={() => handleQuickAction(key)}
-              disabled={isTyping}
-              aria-label={locked ? `${label} (${t("premium.badge")})` : undefined}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-50  ${
-                locked
-                  ? "border-dashed border-border bg-muted text-muted-foreground hover:border-orange-300 hover:text-orange-700 dark:hover:border-orange-700 dark:hover:text-orange-300"
-                  : "border-border bg-card text-foreground hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 dark:hover:border-orange-700 dark:hover:text-orange-300 dark:hover:bg-orange-950/40"
-              }`}
-            >
-              {locked ? <Lock className="h-3 w-3" aria-hidden /> : <Icon className="h-3 w-3" aria-hidden />}
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Input */}
-      <form
-        onSubmit={handleSubmit}
-        className="px-4 pb-4"
-      >
-        <div className="flex gap-2 rounded-full border border-[var(--qe-hairline)] bg-card p-1.5 ">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onFocus={() => setComposing(true)}
-            onBlur={() => setComposing(false)}
-            placeholder={t("ai.placeholder")}
-            disabled={isTyping}
-            dir={dir}
-            className="flex-1 bg-transparent px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground outline-none disabled:opacity-50"
-            aria-label={t("ai.placeholder")}
-          />
-          <button
-            type="submit"
-            disabled={!input.trim() || isTyping}
-            id="rafi-chat-send-btn"
-            className="qe-press flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950"
-            aria-label={t("ai.send")}
-          >
-            <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-          </button>
+      <header className={`relative flex items-center gap-5 border-b border-[var(--qe-hairline)] pb-7 ${chromeDim}`}>
+        <span className="relative shrink-0">
+          <RafiFox size={64} mood={isTyping ? "thinking" : staged ? "encouraging" : "neutral"} decorative />
+          <span className="absolute bottom-1 end-0 h-3 w-3 rounded-full border-2 border-background bg-emerald-500" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-sm font-extrabold tabular-nums text-orange-600 dark:text-orange-400" aria-hidden>06</p>
+          <h1 className={`${RF.h2} mt-1 text-foreground`}>{t("ai.title")}</h1>
+          <p className="mt-1.5 text-sm font-semibold text-muted-foreground">{t("ai.online")}</p>
         </div>
-      </form>
+        {messages.length > 1 && (
+          <button
+            type="button"
+            onClick={newConversation}
+            className="shrink-0 cursor-pointer py-2 text-sm font-extrabold text-muted-foreground transition-colors duration-200 hover:text-orange-700 dark:hover:text-orange-300"
+          >
+            {pick(locale, "Nouvelle conversation", "New conversation", "محادثة جديدة")}
+          </button>
+        )}
+      </header>
+
+      {banner}
+
+      <section className="relative flex min-h-[52vh] flex-col" aria-label={t("ai.title")}>
+        <div className="flex-1 space-y-6 py-10">
+          {messages.map((msg) => (
+            <MessageBubble key={msg.id} msg={msg} onAskPick={(id) => void sendMessage(id)} />
+          ))}
+
+          {isTyping && (
+            <div className="flex items-start gap-3" role="status">
+              <span className="mt-1 shrink-0">
+                <RafiFox size={36} mood="thinking" decorative />
+              </span>
+              <div
+                className="w-72 max-w-[85%] rounded-[1.25rem] rounded-ss-md border border-orange-200 bg-orange-50 px-5 py-4 dark:border-orange-800/70 dark:bg-orange-950/60 sm:max-w-[75%]"
+                aria-label={t("ai.typing")}
+              >
+                <span className="sr-only">{t("ai.typing")}</span>
+                <div className="qe-skeleton h-3.5 w-full" />
+                <div className="qe-skeleton mt-2.5 h-3.5 w-4/5" />
+                <div className="qe-skeleton mt-2.5 h-3.5 w-2/5" />
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-[1.25rem] border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-200">
+              {error}
+            </p>
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        <div className="border-t border-[var(--qe-hairline)] pt-5 pb-[env(safe-area-inset-bottom)]">
+          <div className={`mb-4 flex flex-wrap gap-2 ${chromeDim}`}>
+            {QUICK_ACTIONS.map((key, i) => {
+              const label = t(key);
+              const locked = aiLocked && !isFreeAgentRequest(label);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => void sendMessage(label)}
+                  disabled={isTyping}
+                  aria-label={locked ? `${label} (${t("premium.badge")})` : undefined}
+                  className="qe-press qe-rise cursor-pointer rounded-full border border-[var(--qe-hairline)] px-4 py-2 text-xs font-extrabold text-foreground/80 transition-colors hover:border-orange-400 hover:text-orange-700 disabled:opacity-60 dark:hover:border-orange-500 dark:hover:text-orange-300"
+                  style={{ "--d": `${i * 0.05}s` } as CSSProperties}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendMessage(input);
+            }}
+            className="flex items-center gap-3"
+          >
+            <label htmlFor="rafi-input" className="sr-only">{t("ai.placeholder")}</label>
+            <input
+              id="rafi-input"
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              placeholder={t("ai.placeholder")}
+              disabled={isTyping}
+              dir={dir}
+              className="min-w-0 flex-1 rounded-full border-2 border-[var(--qe-hairline)] bg-card px-5 py-3.5 text-base font-medium text-foreground outline-none transition-[border-color] duration-200 placeholder:text-muted-foreground/70 focus:border-orange-500 disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              id="rafi-chat-send-btn"
+              aria-label={t("ai.send")}
+              disabled={!input.trim() || isTyping}
+              className="qe-press flex h-13 w-13 shrink-0 cursor-pointer items-center justify-center rounded-full bg-orange-500 p-3.5 text-[#111613] enabled:hover:bg-orange-400 disabled:opacity-60"
+            >
+              {isTyping ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              ) : (
+                <Send className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+              )}
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

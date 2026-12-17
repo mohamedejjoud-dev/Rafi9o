@@ -10,9 +10,14 @@ export const RF = {
   section: "py-[4.5rem] sm:py-[6.5rem]",
   /** rf-pagepad */
   pagepad: "pb-28 pt-12 sm:pt-16",
-  h1: "font-display text-[clamp(2.35rem,4.6vw,3.65rem)] font-extrabold leading-[1.02] tracking-[-0.022em]",
-  h2: "font-display text-[clamp(1.9rem,3.6vw,2.85rem)] font-extrabold leading-[1.05] tracking-[-0.02em]",
-  h3: "font-display text-[1.375rem] font-extrabold leading-[1.22] tracking-[-0.015em]",
+  /* rtl:leading/tracking mirror space [dir="rtl"] .rf-h1/h2/h3
+     (line-height 1.18, letter-spacing 0); as utilities they must
+     sit here to override the leading/tracking utilities above the
+     globals base layer. Kufi typeface + font-stretch reset are in
+     globals.css. */
+  h1: "font-display text-[clamp(2.35rem,4.6vw,3.65rem)] font-extrabold leading-[1.02] tracking-[-0.022em] rtl:leading-[1.18] rtl:tracking-normal",
+  h2: "font-display text-[clamp(1.9rem,3.6vw,2.85rem)] font-extrabold leading-[1.05] tracking-[-0.02em] rtl:leading-[1.18] rtl:tracking-normal",
+  h3: "font-display text-[1.375rem] font-extrabold leading-[1.22] tracking-[-0.015em] rtl:leading-[1.18] rtl:tracking-normal",
   lead: "text-lg leading-[1.62]",
   body: "text-[0.95rem] leading-[1.66]",
   small: "text-sm leading-[1.6]",
@@ -20,8 +25,10 @@ export const RF = {
   numXl: "qe-numeral text-[clamp(3.4rem,5.5vw,4.5rem)] leading-[0.95]",
   numLg: "qe-numeral text-[clamp(2.4rem,4vw,3.25rem)] leading-[0.98]",
   numMd: "qe-numeral text-[1.6rem] leading-none",
-  /** rf-panel: one radius, one padding scale */
-  panel: "rounded-[1.25rem] px-6 py-8 sm:px-10 sm:py-11 lg:px-12 lg:py-[3.25rem]",
+  /** rf-panel: one radius, one padding scale, --rf-shadow-panel
+      (light/dark values defined in globals.css, from space) */
+  panel:
+    "rounded-[1.25rem] px-6 py-8 shadow-(--rf-shadow-panel) sm:px-10 sm:py-11 lg:px-12 lg:py-[3.25rem]",
   /** rf-row: ruled rows, one vertical padding */
   row: "py-[1.625rem] sm:py-[1.875rem]",
   hairline: "border-[var(--qe-hairline)]",

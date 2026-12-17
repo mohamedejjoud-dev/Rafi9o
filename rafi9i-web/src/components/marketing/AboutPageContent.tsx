@@ -1,37 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bot, Calculator, Check, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import PageContainer from "@/components/shared/PageContainer";
-import SectionTitle from "@/components/design/SectionTitle";
 import { RF } from "@/components/design/space";
 import { PRODUCT_ROUTES } from "@/lib/navigation";
 import PageHeader from "@/components/design/PageHeader";
 import RafiFox from "@/components/mascot/RafiFox";
 import { useI18n } from "@/lib/i18n";
+import { useSession } from "@/lib/auth-client";
 
+/**
+ * About page — 1:1 with space AboutPage: PageShell header (05), ink
+ * definition panel (one sentence, responsive fox), is / is-not columns,
+ * one auto-width CTA. No other sections.
+ */
 export default function AboutPageContent() {
   const { t, locale, dir } = useI18n();
+  const { session } = useSession();
 
   const isAr = locale === "ar";
   const isEn = locale === "en";
-
-  const breadcrumbHome = isAr ? "الرئيسية" : isEn ? "Home" : "Accueil";
-  const breadcrumbAbout = isAr ? "عن المنصة" : isEn ? "About" : "À propos";
-
-  const eyebrow = isAr ? "الرؤية والرسالة" : isEn ? "Vision & Mission" : "Vision & Mission";
-  const title = isAr
-    ? "انطلق رفيقي من واقع ملموس: في المغرب، يختار العديد من التلاميذ مسارهم صدفة."
-    : isEn
-      ? "Rafi9i was born from a simple fact: in Morocco, too many students choose their path by default."
-      : "Rafi9i est né d'un constat simple : au Maroc, trop d'élèves choisissent leur voie par défaut.";
-
-  const description = isAr
-    ? "بسبب غياب التوجيه المبكر وضيق الوقت للاستكشاف، يسلك الكثيرون شعباً لا تعبر عن إمكانياتهم الحقيقية. رفيقي يغير المعادلة: نمنح كل تلميذ وطالب فضاءً ذكياً ومشجعاً لاكتشاف طاقاته وبناء مساره المستقبلي بمرافقة رافي."
-    : isEn
-      ? "Without clear guidance and time to explore, many follow default tracks without knowing if it fits them. Rafi9i changes that: giving every Moroccan high schooler and student a supportive, smart space to reveal their talents and chart their course with Rafi."
-      : "Faute de repères clairs et de temps pour explorer, beaucoup suivent la voie suggérée sans savoir si elle leur correspond. Rafi9i change la donne : offrir à chaque lycéen et étudiant un espace bienveillant pour révéler ses talents et bâtir sa trajectoire avec Rafi.";
+  const pick = (fr: string, en: string, ar: string) => (isAr ? ar : isEn ? en : fr);
 
   const isItems = isAr
     ? [
@@ -79,51 +70,63 @@ export default function AboutPageContent() {
     <PageContainer className={RF.pagepad} dir={dir}>
       <Breadcrumbs
         items={[
-          { name: breadcrumbHome, path: "/" },
-          { name: breadcrumbAbout, path: "/about" },
+          { name: pick("Accueil", "Home", "الرئيسية"), path: "/" },
+          { name: pick("À propos", "About", "عن المنصة"), path: "/about" },
         ]}
       />
 
-      <PageHeader index="05" eyebrow={eyebrow} title={title} description={description} />
+      <PageHeader
+        index="05"
+        title={pick(
+          "Trop d'élèves choisissent leur voie par défaut.",
+          "Too many students choose their path by default.",
+          "يختار العديد من التلاميذ مسارهم صدفة.",
+        )}
+        description={pick(
+          "Faute de repères, beaucoup suivent la voie suggérée sans savoir si elle leur correspond. Rafi9i change la donne.",
+          "Without clear guidance, many follow the suggested track without knowing if it fits. Rafi9i changes that.",
+          "بسبب غياب التوجيه، يسلك الكثيرون شعباً لا تعبر عن إمكانياتهم. رفيقي يغير المعادلة.",
+        )}
+      />
 
-      {/* What is Rafi9i */}
-      <section aria-labelledby="definition-titre" className="mt-14">
+      <section className="mt-14">
         <div className="qe-stack relative rounded-[1.25rem]">
-        <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
-          <div className="relative flex items-end gap-4 sm:gap-8">
-          <div className="min-w-0 flex-1">
-          <h2 id="definition-titre" className="sr-only">
-            {isAr ? "رفيقي في تعريف موجز" : isEn ? "Rafi9i in One Definition" : "Rafi9i, en une définition"}
-          </h2>
-          <p className={`${RF.h3} ${RF.onPanelDim} font-medium sm:text-[1.75rem] sm:leading-[1.3]`}>
-            <strong className={`font-extrabold ${RF.onPanel}`}>
-              {isAr
-                ? "رفيقي منصة ويب للتوجيه الأكاديمي، وتطوير المهارات الشخصية، والتحضير للمباريات، صُممت خصيصاً لتلاميذ وطلاب المغرب."
-                : isEn
-                    ? "Rafi9i is a web platform for academic orientation, soft skills development, and contest preparation designed specifically for Moroccan high schoolers and students."
-                    : "Rafi9i est une plateforme web d'orientation académique, de développement des soft skills et de préparation aux concours, conçue spécialement pour les lycéens et étudiants du Maroc."}
-            </strong>{" "}
-            {isAr
-              ? "يجيب التلميذ على تقييم أساسي مجاني (12 سؤالاً دقيقاً)، ويحصل على أول تشخيص لنسب التوافق مع المدارس العليا والجامعات المغربية، ويستكشف خريطة الطريق ويتابع تطوره مع رافي من حسابه الخاص."
-              : isEn
-                  ? "Students complete a free basic assessment (12 questions), receive an initial affinity diagnostic with Moroccan grandes écoles and universities, explore the roadmap, and track their preparation with Rafi from their space."
-                  : "L'élève répond à une évaluation de base gratuite (12 questions ciblées), obtient un premier diagnostic d'affinité avec les grandes écoles et universités marocaines, explore la roadmap et pilote sa progression avec Rafi depuis son espace personnel."}
-          </p>
+          <div className={`${RF.panel} ${RF.panelBg} relative overflow-hidden`}>
+            <div className="relative flex items-end gap-4 sm:gap-8">
+              <p
+                className={`${RF.h3} ${RF.onPanel} min-w-0 flex-1 font-extrabold sm:text-[1.75rem] sm:leading-[1.3]`}
+              >
+                {pick(
+                  "Rafi9i est une plateforme d'orientation, de soft skills et de préparation aux concours, pensée pour les lycéens et étudiants du Maroc.",
+                  "Rafi9i is a platform for orientation, soft skills and contest preparation, built for Moroccan high schoolers and students.",
+                  "رفيقي منصة للتوجيه الأكاديمي وتطوير المهارات الشخصية والتحضير للمباريات، صُممت لتلاميذ وطلاب المغرب.",
+                )}
+              </p>
+              {/* Space fox is h-32 w-32 sm:h-48 sm:w-48; RafiFox takes a
+                  fixed px size, so the wrapper carries the responsive box
+                  and the fox scales into it below sm. */}
+              <span
+                className="pointer-events-none -mb-12 flex h-32 w-32 shrink-0 items-center justify-center self-end sm:-mb-16 sm:h-48 sm:w-48"
+                aria-hidden
+              >
+                <RafiFox
+                  stage="welcome"
+                  mood="encouraging"
+                  size={192}
+                  decorative
+                  className="origin-center scale-[0.6667] sm:scale-100"
+                />
+              </span>
+            </div>
           </div>
-          <span className="pointer-events-none -mb-12 shrink-0 self-end sm:-mb-16" aria-hidden>
-            <RafiFox stage="welcome" mood="encouraging" size={192} decorative />
-          </span>
-          </div>
-        </div>
         </div>
       </section>
 
-      {/* Is / is not */}
-      <section aria-labelledby="honnete-titre" className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
+      <div className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
         <article className="border-t-2 border-foreground pt-7">
-          <h2 id="honnete-titre" className={`${RF.h3} text-foreground`}>
-            {isAr ? "ما تمثله منصة رفيقي" : isEn ? "What Rafi9i is" : "Ce que Rafi9i est"}
-          </h2>
+          <h3 className={`${RF.h3} text-foreground`}>
+            {pick("Ce qu'est Rafi9i", "What Rafi9i is", "ما تمثله منصة رفيقي")}
+          </h3>
           <ul className="mt-5 space-y-4">
             {isItems.map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
@@ -134,9 +137,9 @@ export default function AboutPageContent() {
           </ul>
         </article>
         <article className={`border-t ${RF.hairline} pt-7`}>
-          <h2 className={`${RF.h3} text-foreground`}>
-            {isAr ? "ما لا تمثله منصة رفيقي" : isEn ? "What Rafi9i is not" : "Ce que Rafi9i n'est pas"}
-          </h2>
+          <h3 className={`${RF.h3} text-foreground`}>
+            {pick("Ce que Rafi9i n'est pas", "What Rafi9i is not", "ما ليس رفيقي")}
+          </h3>
           <ul className="mt-5 space-y-4">
             {isNotItems.map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground/85">
@@ -146,51 +149,12 @@ export default function AboutPageContent() {
             ))}
           </ul>
         </article>
-      </section>
+      </div>
 
-      {/* AI vs scoring */}
-      <section aria-labelledby="ia-titre" className="mt-16">
-        <SectionTitle
-          title={isAr ? "دور الذكاء الاصطناعي وإطاره الأخلاقي" : isEn ? "The Role of AI & Ethical Framework" : "Le rôle de l'IA — et son cadre éthique"}
-          description={
-            isAr
-              ? "نستخدم التحليل الذكي لإضاءة اختياراتك وتبسيط المعايير المعقدة، دون أن نقرر أبداً بالنيابة عنك."
-              : isEn
-                  ? "We use smart analysis to clarify your options and synthesize complex criteria, never to decide in your place."
-                  : "Nous utilisons l'analyse intelligente pour éclairer tes choix et synthétiser des critères complexes, jamais pour décider à ta place."
-          }
-        />
-        <div className="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-2">
-          <article className={`border-t ${RF.hairline} pt-7`}>
-            <Calculator className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
-            <h3 className={`${RF.h3} mt-4 text-foreground`}>
-              {isAr ? "حساب موضوعي ومنهجي أولاً" : isEn ? "Deterministic scoring first" : "Un calcul déterministe d'abord"}
-            </h3>
-            <p className={`${RF.body} mt-2 max-w-xl text-muted-foreground`}>
-              {isAr
-                ? "يتم احتساب التوافق بين ملفك والشعب المغربية عبر قواعد واضحة وموزونة ومتحقق منها: نفس الإجابات تعطي دائماً نفس النتيجة الموضوعية."
-                : isEn
-                    ? "Compatibility between your profile and Moroccan fields is calculated via explicit, weighted, and verifiable rules: identical answers yield identical objective scores."
-                    : "La compatibilité entre ton profil et les filières marocaines est calculée par des règles explicites, pondérées et vérifiables : mêmes réponses, même score objectif."}
-            </p>
-          </article>
-          <article className={`border-t ${RF.hairline} pt-7`}>
-            <Bot className="h-6 w-6 text-orange-600 dark:text-orange-400" aria-hidden />
-            <h3 className={`${RF.h3} mt-4 text-foreground`}>
-              {isAr ? "رافي للشرح والمرافقة" : isEn ? "Rafi to explain & counsel" : "Rafi pour expliquer et conseiller"}
-            </h3>
-            <p className={`${RF.body} mt-2 max-w-xl text-muted-foreground`}>
-              {isAr
-                ? "يشرح لك رافي نتائجك في صورة نصائح عملية، ويساعدك على التحضير لمراحل المباريات، ويكيف تشجيعه مع شعبة بكالوريتك (علوم رياضية، تجريبية، اقتصاد أو آداب)."
-                : isEn
-                    ? "Rafi explains your results with actionable guidance, helps you prepare for exam milestones, and tailors recommendations to your Bac stream."
-                    : "Rafi t'explique tes résultats en conseils pratiques, t'aide à préparer les étapes de concours et adapte ses encouragements à ta filière de Bac (Sciences Maths, PC, SVT ou Éco)."}
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <Link href={PRODUCT_ROUTES.register} className={`${RF.btnStd} ${RF.btnInk} mt-12 w-full sm:w-auto`}>
+      <Link
+        href={session ? "/assessment/basic" : PRODUCT_ROUTES.register}
+        className={`${RF.btnStd} ${RF.btnInk} mt-12`}
+      >
         {t("cta.button")}
         <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
       </Link>

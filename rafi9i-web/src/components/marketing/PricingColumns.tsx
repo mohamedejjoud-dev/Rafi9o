@@ -28,7 +28,7 @@ function FeatureList({ features, dark = false }: { features: string[]; dark?: bo
         <li
           key={f}
           className={`flex items-start gap-2.5 text-sm font-medium ${
-            dark ? RF.onPanel : "text-foreground/85"
+            dark ? "text-[#f5f6f3] dark:text-[#eef1ea]" : "text-[#333b31] dark:text-[#dde1d8]"
           }`}
         >
           <Check
@@ -47,25 +47,25 @@ export default function PricingColumns({
   free, premium,
 }: { free: PricingColumnData; premium: PricingColumnData }) {
   return (
-    <div className="qe-spotlight-group grid items-stretch gap-12 md:grid-cols-2">
-      <article className="qe-spotlight-item flex flex-col border-t-2 border-foreground pt-8 sm:pt-11 lg:pt-[3.25rem]">
+    <div className="qe-spot grid items-stretch gap-12 md:grid-cols-2">
+      <article className="flex flex-col border-t-2 border-foreground pt-8 sm:pt-11 lg:pt-[3.25rem]">
         <div className="flex min-h-7 items-center justify-between gap-3">
           <h3 className="text-base font-extrabold text-foreground">{free.name}</h3>
         </div>
         <p className="mt-3 flex items-baseline gap-2">
           <span className={`${RF.numXl} text-foreground`}>{free.price}</span>
-          <span className="text-sm font-bold text-muted-foreground">{free.period}</span>
+          <span className="text-sm font-bold text-[#5b6654] dark:text-[#a9b59e]">{free.period}</span>
         </p>
-        <p className={`${RF.small} mt-3 max-w-sm text-muted-foreground`}>{free.description}</p>
+        <p className={`${RF.small} mt-3 max-w-sm text-[#414c3d] dark:text-[#c9d2c0]`}>{free.description}</p>
         <FeatureList features={free.features} />
         <div className="mt-9">
-          <Link href={free.cta.href} className={`${RF.btnStd} ${RF.btnOutline} w-full sm:w-auto`}>
+          <Link href={free.cta.href} className={`${RF.btnStd} hrp-btn w-full border border-[#7d8a72] bg-transparent text-foreground hover:border-[#111613] dark:border-[#64755a] dark:hover:border-[#eef1ea] sm:w-auto`}>
             {free.cta.label}
           </Link>
         </div>
       </article>
 
-      <div className="qe-spotlight-item qe-stack relative flex rounded-[1.25rem]">
+      <div className="qe-stack relative flex rounded-[1.25rem]">
         <article className={`${RF.panel} ${RF.panelBg} ${RF.onPanel} relative flex w-full flex-col`}>
           <div className="flex min-h-7 items-center justify-between gap-3">
             <h3 className="text-base font-extrabold !text-orange-400">{premium.name}</h3>
@@ -82,7 +82,7 @@ export default function PricingColumns({
           <p className={`${RF.small} ${RF.onPanelDim} mt-3 max-w-sm`}>{premium.description}</p>
           <FeatureList features={premium.features} dark />
           <div className="mt-9">
-            <Link href={premium.cta.href} className={`${RF.btnStd} ${RF.btnOrange} w-full sm:w-auto`}>
+            <Link href={premium.cta.href} className={`${RF.btnStd} ${RF.btnOrange} hrp-btn w-full sm:w-auto`}>
               {premium.cta.label}
               {premium.cta.arrow && <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />}
             </Link>
